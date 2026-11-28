@@ -157,6 +157,8 @@ const CriticalTheoryClass15Oct = lazy(() => import('./pages/CriticalTheoryClass1
 const CriticalTheoryClass20Oct = lazy(() => import('./pages/CriticalTheoryClass20Oct'))
 const CriticalTheoryClass22Oct = lazy(() => import('./pages/CriticalTheoryClass22Oct'))
 const CriticalTheoryClass29Oct = lazy(() => import('./pages/CriticalTheoryClass29Oct'))
+const CriticalTheoryClosure = lazy(() => import('./pages/CriticalTheoryClosure'))
+const CriticalFinalProject = lazy(() => import('./pages/CriticalTheoryClosure').then(module => ({ default: module.CriticalFinalProject })))
 const EthicsClassics = lazy(() => import('./pages/EthicsClassics'))
 const EthicsClass18Aug = lazy(() => import('./pages/EthicsClass18Aug'))
 const EthicsClass20Aug = lazy(() => import('./pages/EthicsClass20Aug'))
@@ -727,6 +729,8 @@ function App() {
           path="/semestre/5/teoria-critica/clase/29-octubre"
           element={<DialecticalSessionFrame id="29-octubre"><CriticalTheoryClass29Oct /></DialecticalSessionFrame>}
         />
+        <Route path="/semestre/5/teoria-critica/clase/cierre" element={<DialecticalSessionFrame id="cierre"><CriticalTheoryClosure /></DialecticalSessionFrame>} />
+        <Route path="/tareas/teoria-critica/proyecto-final" element={<CriticalFinalProject />} />
         <Route
           path="/semestre/5/etica"
           element={<EthicsClassics />}

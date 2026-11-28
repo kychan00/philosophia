@@ -98,6 +98,13 @@ export const dialecticalSessions = [
     before: 'Inconsciente, sentimiento oceánico, separación y principio de realidad', conflict: 'La búsqueda de satisfacción choca con vulnerabilidad corporal, naturaleza, vínculos y límites culturales', after: 'Cerrar Freud el 3 de noviembre; examen confirmado el 5 de noviembre',
     example: 'La profesora usa Roma y el iceberg para explicar la persistencia dinámica de huellas psíquicas, y patrones de pareja para ilustrar la repetición.',
     reading: 'Freud · El malestar en la cultura · continuidad sin rango de páginas confirmado', layers: 'Clase / ampliaciones docentes / reconstrucción editorial', status: 'Documentada'
+  },
+  {
+    id: 'cierre', date: 'Fecha por confirmar', title: 'Concepto de Ilustración y proyecto final', phase: 'Frankfurt',
+    question: '¿Cómo pueden coexistir progreso y barbarie, y qué formas de resistencia quedan abiertas?',
+    before: 'Razón instrumental y crítica de los fines', conflict: 'Mito e Ilustración comparten estructuras de dominio, destino y repetición', after: 'Autorreflexividad, memoria crítica, mímesis y exposiciones finales',
+    example: 'Odiseo y las sirenas permiten relacionar placer, represión y división social del trabajo.',
+    reading: 'Horkheimer y Adorno · Concepto de Ilustración', layers: 'Clase / síntesis editorial; fecha sin confirmar', status: 'Documentada'
   }
 ]
 
