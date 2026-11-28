@@ -1,5 +1,11 @@
 export const tasks = [
   {
+    id: 'teoria-critica-proyecto-final-2026b', subject: 'Teoría Crítica', subjectCode: 'FI265', assignedDate: null, dueDate: null,
+    title: 'Proyecto final · exposición y defensa', type: 'Exposición final', weight: null,
+    description: 'Elegir un tema y exponerlo: explicación de un autor, teoría o concepto, o aplicación de la teoría crítica a un fenómeno contemporáneo. Enviar la presentación o un resumen como parte de la evaluación. Fecha, extensión, duración y canal exacto por confirmar.',
+    sourceClass: 'Sesión de cierre · fecha por confirmar', sourceRoute: '/semestre/5/teoria-critica/clase/cierre', studyRoute: '/tareas/teoria-critica/proyecto-final',
+  },
+  {
     id: 'etica-2026-10-27-ejemplo-estoicismo',
     subject: 'Ética',
     subjectCode: 'FI194',

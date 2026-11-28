@@ -48,6 +48,9 @@ export const criticalTheoryImages = [
     alt: 'Diagrama que conecta principio del placer, frustración y principio de realidad con las fuentes del sufrimiento y dos respuestas: estrategias culturales y elaboración analítica.',
     pedagogicalPurpose: 'Resume el movimiento de la sesión desde deseo y límite hacia cuerpo, naturaleza, vínculos, cultura, transferencia y repetición.',
     sourceBoundary: 'Reconstrucción visual editorial basada en la sesión; no reproduce un pizarrón ni atribuye el esquema a Freud o a la profesora.',
+  },
+  {
+    id: 'critica-cierre-mito-ilustracion', classPath: '/semestre/5/teoria-critica/clase/cierre', imagePath: 'images/teoria-critica/cierre-mito-ilustracion.svg', imageType: 'original', imageSource: 'PHILOSOPHIA · dibujo vectorial para el cierre', imageAuthor: 'PHILOSOPHIA', imageLicense: 'ORIGINAL-OWNED', imageLicenseUrl: null, licenseEvidenceUrl: null, imageAttribution: 'Ilustración original de PHILOSOPHIA', modifications: 'ninguna', alt: 'Tres comparaciones visuales entre mito e Ilustración: mago y control técnico, oráculo y estructuras sociales, Sísifo y reproducción.', pedagogicalPurpose: 'Permite comparar dominio, destino y ciclo sin confundir sus formas históricas.', sourceBoundary: 'Comparación editorial de la explicación docente; no reproducción de la obra.'
   }
 ]
 
