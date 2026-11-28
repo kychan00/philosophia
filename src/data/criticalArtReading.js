@@ -83,3 +83,120 @@ export const readingEntries = [
     "Contexto de las transformaciones de la música como arte; pertinencia por comprobar en lectura."
   ]
 ]
+
+export const secondSearch = "Segunda ronda (28 de noviembre de 2026): Adorno autonomía estética música (85); Rap estética resistencia social (72); Negatividad estética música (97); Mercantilización de la música de protesta (123). Sumadas a los 87 resultados previos: 464 registros de búsqueda, no obras distintas. Se seleccionan 14 nuevas referencias con localización externa, sin atribuir lectura integral. No se duplican las diez referencias previas. El título y año exactos de los registros ambiguos se fijarán al fichar. La búsqueda semántica no estaba disponible en estas cuatro consultas; motor tradicional. Registro adicional por verificar en revista: Enrique Tonathiu Garrido de Anda, Pensar lo no-idéntico: Una aproximación a la dialéctica negativa de Theodor W. Adorno, Protrepsis (2025), identificado en la lista de búsqueda, no confirmado en sitio editorial. No sumar automáticamente resultados con homónimos, textos marginales o registros de Internet Archive sin autoría y publicación verificadas."
+export const readingRoute = "Ruta mínima: Prestifilippo → Flores Ledesma → Videira → Godoy → Burnett → Miranda → Homann, junto con los pasajes primarios pertinentes de Adorno. Los demás textos son reservas para objeciones y contexto. Distinción de niveles: reconstrucción filosófica, análisis de forma y expresión, mediaciones de circulación y contexto histórico; estudios de otros repertorios no prueban nada por sí solos sobre Lechowski o Calle 13. No cerrar el problema ni la hipótesis antes de fichar las fuentes."
+export const secondReadingEntries = [
+  [
+    "Núcleo",
+    "Antonio Flores Ledesma (2020)",
+    "No participar. La idea de compromiso en la obra de arte de Theodor W. Adorno",
+    "Laocoonte 7, 173–188",
+    "https://rodrick.uv.es/items/b5fd51af-38c7-4058-8910-a56fd4d6a260",
+    "Compromiso en la obra: ¿cómo se diferencia de la intención política del artista?"
+  ],
+  [
+    "Núcleo",
+    "Mário Videira (2016)",
+    "Adorno, Hanslick e a questão da autonomia estética da música",
+    "Per Musi 35; portugués",
+    "https://periodicos.ufmg.br/index.php/permusi/article/view/5155",
+    "Autonomía y material musical: ¿cómo relacionar organización formal y mediación social?"
+  ],
+  [
+    "Complementaria",
+    "Jorge Mattos Brito de Almeida",
+    "Música e verdade: a estética negativa de Theodor Adorno",
+    "Tesis USP; registro digital 2022; verificar año de defensa",
+    "https://teses.usp.br/teses/disponiveis/8/8133/tde-31082022-110137/pt-br.html",
+    "Material, mediación, recepción y verdad estética: lectura selectiva, no artículo."
+  ],
+  [
+    "Núcleo",
+    "Henry Burnett (2010)",
+    "Adorno e Mário de Andrade: duas visões da criação pela música",
+    "Viso 8; portugués",
+    "https://revistaviso.com.br/article/90",
+    "Contrastar categorías adornianas con material musical popular brasileño; límites de transferencia."
+  ],
+  [
+    "Núcleo",
+    "Christian Giovanny Miranda Gaibor",
+    "La industria cultural musical y sus transformaciones: el caso de la música protesta en Ecuador",
+    "Chasqui; registro de búsqueda 2019",
+    "https://revistachasqui.org/index.php/chasqui/article/view/4055",
+    "Mediaciones de industria musical y protesta; no extrapolar los resultados al corpus sin justificación."
+  ],
+  [
+    "Núcleo",
+    "Florian Homann (2025)",
+    "Música contestataria y poesía performativa. El rap afrocolombiano en las redes durante el estallido social en Colombia",
+    "Revista Letral",
+    "https://revistaseug.ugr.es/index.php/letral/es/article/view/32980",
+    "Rap, poesía, circulación digital y resistencia: caso contextual distinto de las grabaciones candidatas."
+  ],
+  [
+    "Complementaria",
+    "Mario Alejandro Molano Vega (2009)",
+    "Apariencia estética y reconciliación: arte y política en Adorno",
+    "Revista de Estudios Sociales 34",
+    "https://dialnet.unirioja.es/servlet/articulo?codigo=3110544",
+    "Apariencia, verdad y reconciliación: revisar si toda reconciliación estética es neutralización."
+  ],
+  [
+    "Complementaria",
+    "Sergio Rojas (2011)",
+    "Música y autoconciencia. Sobre la filosofía de la música de Th. Adorno",
+    "Resonancias 28",
+    "https://resonancias.uc.cl/n-28/musica-y-autoconciencia-sobre-la-filoso-a-de-la-musica-de-th-adorno/",
+    "Distinguir significación musical de traducción narrativa; estudiar límites de trasladar Nueva Música a rap."
+  ],
+  [
+    "Complementaria",
+    "Pablo Augusto Silva (2010)",
+    "Da MPB ao rap – virtuosismo, técnica, julgamentos na estética musical",
+    "Divers@!; portugués",
+    "https://revistas.ufpr.br/diver/article/view/34063",
+    "Juicio estético, técnica y jerarquías musicales en música popular y rap brasileños."
+  ],
+  [
+    "Complementaria",
+    "Róbson Peres da Rocha y Enio Passiani (2025)",
+    "O Hip-Hop na linha do tiro: Rap noventista e a denúncia estética da necropolítica",
+    "PragMATIZES 28; portugués",
+    "https://periodicos.uff.br/pragmatizes/article/view/65176",
+    "Rap como forma estética de denuncia en Brasil; caso contextual."
+  ],
+  [
+    "Complementaria",
+    "Carlos Miñana Blasco (2020)",
+    "Más allá de la protesta. Música militante en Bogotá en los años setenta y la transformación de la ‘música colombiana’",
+    "Trashumante 15, 150–172",
+    "https://revistas.udea.edu.co/index.php/trashumante/article/view/340859",
+    "Distinguir prácticas musicales, elecciones estéticas, militancia e industria discográfica."
+  ],
+  [
+    "Complementaria",
+    "Dinora Hernández López (2023)",
+    "Theodor W. Adorno: resistencia y briznas de vida moral",
+    "Sincronía 83",
+    "https://revistasincronia.cucsh.udg.mx/index.php/sincronia/article/view/242",
+    "Libertad negativa y melancolía en Minima Moralia; apoyo moral, no estudio musical."
+  ],
+  [
+    "Complementaria",
+    "Marco Giusto (2025)",
+    "Entre lo posible y lo real. El arte autónomo como horizonte utópico",
+    "Sincronía 88",
+    "https://revistasincronia.cucsh.udg.mx/index.php/sincronia/issue/view/8",
+    "Autonomía, mercado y horizonte utópico; precisar la pertinencia en lectura integral."
+  ],
+  [
+    "Complementaria",
+    "Ricardo Barbosa (2021)",
+    "Linguagem e expressão na música",
+    "Viso 29; portugués",
+    "https://revistaviso.com.br/issue/29/",
+    "Expresión y lenguaje musical; el número reúne también respuestas críticas."
+  ]
+]
