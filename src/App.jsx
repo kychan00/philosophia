@@ -158,6 +158,7 @@ const CriticalTheoryClass20Oct = lazy(() => import('./pages/CriticalTheoryClass2
 const CriticalTheoryClass22Oct = lazy(() => import('./pages/CriticalTheoryClass22Oct'))
 const CriticalTheoryClass29Oct = lazy(() => import('./pages/CriticalTheoryClass29Oct'))
 const CriticalTheoryClosure = lazy(() => import('./pages/CriticalTheoryClosure'))
+const CriticalArtProtocol = lazy(() => import('./pages/CriticalArtProtocol'))
 const CriticalFinalProject = lazy(() => import('./pages/CriticalTheoryClosure').then(module => ({ default: module.CriticalFinalProject })))
 const EthicsClassics = lazy(() => import('./pages/EthicsClassics'))
 const EthicsClass18Aug = lazy(() => import('./pages/EthicsClass18Aug'))
@@ -731,6 +732,7 @@ function App() {
         />
         <Route path="/semestre/5/teoria-critica/clase/cierre" element={<DialecticalSessionFrame id="cierre"><CriticalTheoryClosure /></DialecticalSessionFrame>} />
         <Route path="/tareas/teoria-critica/proyecto-final" element={<CriticalFinalProject />} />
+        <Route path="/tareas/teoria-critica/proyecto-final/arte-contradiccion" element={<CriticalArtProtocol />} />
         <Route
           path="/semestre/5/etica"
           element={<EthicsClassics />}
