@@ -107,7 +107,7 @@ export const secondReadingEntries = [
     "Complementaria",
     "Jorge Mattos Brito de Almeida",
     "Música e verdade: a estética negativa de Theodor Adorno",
-    "Tesis USP; registro digital 2022; verificar año de defensa",
+    "Tesis doctoral USP, 2000; publicación digital 2022",
     "https://teses.usp.br/teses/disponiveis/8/8133/tde-31082022-110137/pt-br.html",
     "Material, mediación, recepción y verdad estética: lectura selectiva, no artículo."
   ],
@@ -198,5 +198,120 @@ export const secondReadingEntries = [
     "Viso 29; portugués",
     "https://revistaviso.com.br/issue/29/",
     "Expresión y lenguaje musical; el número reúne también respuestas críticas."
+  ]
+]
+
+export const selectedReadingIntro = "Selección personal confirmada por el estudiante el 28 de noviembre: 13 referencias (12 artículos y una tesis). Las colecciones son una propuesta editorial, no cambios realizados en el perfil de Investigación Filosófica. Los registros aportados y los DOI no acreditan lectura completa; las preguntas de lectura son orientativas. La selección de 24 referencias anteriores queda como historial y reserva, no como obligación de lectura."
+export const selectedReadingGroups = [
+  [
+    "Fundamentos de la dialéctica negativa",
+    [
+      [
+        "Enrique Tonathiu Garrido de Anda",
+        "Pensar lo no-idéntico: Una aproximación a la dialéctica negativa de Theodor W. Adorno",
+        "Protrepsis, 2025 según registro aportado; año editorial por cotejar",
+        "https://doi.org/10.32870/prot.i29.504",
+        "No-identidad y mediación social del objeto."
+      ],
+      [
+        "Dinora Hernández López",
+        "Theodor W. Adorno: resistencia y briznas de vida moral",
+        "Sincronía, 2023",
+        "https://doi.org/10.32870/sincronia.axxvii.n83.1a23",
+        "Libertad negativa y melancolía; relación entre sufrimiento y vida social."
+      ]
+    ]
+  ],
+  [
+    "Estética, negatividad y autonomía",
+    [
+      [
+        "Agustín Lucas Prestifilippo",
+        "Sistema de incompatibilidad: arte y sociedad en la estética de la negatividad",
+        "Enrahonar, 2019",
+        "https://doi.org/10.5565/rev/enrahonar.1234",
+        "Doble carácter del arte; primera lectura."
+      ],
+      [
+        "Gerard Vilar",
+        "Arte y negatividad: releyendo a Adorno",
+        "ArtCultura, 2018",
+        "https://doi.org/10.14393/artc-v20n36-2018-1-02",
+        "Dimensión cognitiva de la experiencia negativa."
+      ],
+      [
+        "Álvaro Arroyo",
+        "Hacer hablar a la naturaleza: autonomía estética y no-identidad",
+        "Trazos, 2021",
+        "https://ojs.unsj.edu.ar/index.php/trazos/article/view/714",
+        "Autonomía y no-identidad."
+      ],
+      [
+        "María Jesús Godoy Domínguez",
+        "Negatividad y recepción estética: Las emociones difíciles a la luz del pensamiento dialéctico de Adorno",
+        "Contrastes, vol. 23(1); registro 2019, año de fascículo por cotejar",
+        "https://doi.org/10.24310/contrastescontrastes.v23i1.5466",
+        "Experiencia estética del sufrimiento, sin presuponer efectos empíricos."
+      ],
+      [
+        "Gabriel Castillo Fadic",
+        "Negatividad, esperanza y margen en la estética de Theodor W. Adorno",
+        "Aisthesis 36 (2003), 29–48; registro de origen indica 35",
+        "https://revistaaisthesis.uc.cl/index.php/RAIT/article/view/9732",
+        "Límites de transferencia a contextos no centrales."
+      ]
+    ]
+  ],
+  [
+    "Filosofía de la música",
+    [
+      [
+        "Mário Videira",
+        "Adorno, Hanslick e a questão da autonomia estética da música",
+        "Per Musi, 2016",
+        "https://doi.org/10.1590/permusi20163504",
+        "Forma y material musical."
+      ],
+      [
+        "Jorge Mattos Brito de Almeida",
+        "Música e verdade: a estética negativa de Theodor Adorno",
+        "Tesis doctoral USP, 2000; publicación digital 2022",
+        "https://teses.usp.br/teses/disponiveis/8/8133/tde-31082022-110137/pt-br.html",
+        "Contenido de verdad, material y mediación; lectura selectiva."
+      ],
+      [
+        "Henry Burnett",
+        "Adorno e Mário de Andrade: duas visões da criação pela música",
+        "Viso, 2010",
+        "https://doi.org/10.22409/1981-4062/v8i/90",
+        "Contraste con música popular brasileña."
+      ]
+    ]
+  ],
+  [
+    "Compromiso, protesta e industria cultural",
+    [
+      [
+        "Antonio Flores Ledesma",
+        "No participar. La idea de compromiso en la obra de arte de Theodor W. Adorno",
+        "Laocoonte, 2020",
+        "https://doi.org/10.7203/laocoonte.0.7.17224",
+        "Compromiso de la obra frente al mensaje explícito."
+      ],
+      [
+        "Christian Miranda",
+        "La industria cultural musical y sus transformaciones: el caso de la música protesta en Ecuador",
+        "Chasqui, 2019 según registro aportado",
+        "https://doi.org/10.16921/chasqui.v1i142.4055",
+        "Producción y circulación de la protesta."
+      ],
+      [
+        "Florian Homann",
+        "Música contestataria y poesía performativa. El rap afrocolombiano en las redes durante el estallido social en Colombia",
+        "Revista Letral, 2025",
+        "https://doi.org/10.30827/rl.v0i36.32980",
+        "Rap, poesía performativa y circulación digital."
+      ]
+    ]
   ]
 ]
