@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { artProtocol as p } from '../data/criticalArtProtocol'
 import { readingIntro, readingNext, readingEntries, secondSearch, readingRoute, secondReadingEntries, selectedReadingIntro, selectedReadingGroups } from '../data/criticalArtReading'
 import { garridoReference, garridoLimits, garridoNotes } from '../data/criticalArtGarrido'
+import { artDefense as defense } from '../data/criticalArtDefense'
 import './CriticalTheoryClosure.css'
 
 export default function CriticalArtProtocol() {
@@ -17,6 +18,7 @@ export default function CriticalArtProtocol() {
     <section className="tcclose-panel"><h2>Biblioteca de trabajo · 13 referencias</h2><p>{selectedReadingIntro}</p>{selectedReadingGroups.map(([group,entries])=><div key={group}><h3>{group} · {entries.length}</h3><div className="tcclose-grid">{entries.map(([author,title,reference,url,purpose])=><article key={url}><small>{author}</small><h4>{title}</h4><p>{reference}</p><p>{purpose}</p><a href={url}>Consultar referencia ↗</a></article>)}</div></div>)}<p className="tcclose-note">Primera ficha de Garrido incorporada; las demás lecturas y el estado de la cuestión definitivo están pendientes.</p></section>
     <section className="tcclose-panel"><details><summary>Historial y reserva · cribado inicial</summary><p>{readingIntro}</p><p>{secondSearch}</p><p className="tcclose-note">{readingRoute}</p>{['Núcleo','Complementaria'].map(group=><div key={group}><h3>{group}</h3><div className="tcclose-grid">{[...readingEntries, ...secondReadingEntries].filter(e=>e[0]===group).map(([,author,title,reference,url,purpose])=><article key={url}><small>{author}</small><h4>{title}</h4><p>{reference}</p><p>{purpose}</p><a href={url}>Consultar fuente ↗</a></article>)}</div></div>)}<p className="tcclose-note">{readingNext}</p></details></section>
     <section className="tcclose-panel"><h2>Ficha 001 · Garrido de Anda</h2><p>{garridoReference}</p><p><a href="https://doi.org/10.32870/prot.i29.504">Consultar artículo ↗</a></p><div className="tcclose-grid">{garridoNotes.map(([page,title,idea,application],index)=><article key={title}><small>Nota {index+1} · p. {page}</small><h3>{title}</h3><p><strong>Reconstrucción:</strong> {idea}</p><p><strong>Aplicación propuesta:</strong> {application}</p></article>)}</div><p className="tcclose-note">{garridoLimits}</p></section>
+    <section className="tcclose-panel"><h2>{defense.title}</h2><p>{defense.context}</p><p><strong>Pregunta delimitada:</strong> {defense.question}</p><div className="tcclose-grid">{defense.findings.map(([title,body])=><article key={title}><h3>{title}</h3><p>{body}</p></article>)}</div><p className="tcclose-note">{defense.limits}</p><ul>{defense.sources.map(([label,url])=><li key={url}><a href={url}>{label}</a></li>)}</ul></section>
     <section className="tcclose-panel"><h2>Fuentes</h2><ul>{p.refs.map(([a,u])=><li key={u}><a href={u}>{a}</a></li>)}</ul><p>Fuentes primarias de Adorno pendientes de fichaje, ediciones y páginas por fijar. La reconstrucción estética se apoya en fuentes secundarias, no citas textuales de Adorno.</p></section>
   </main>
 }
