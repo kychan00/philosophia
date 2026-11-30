@@ -1,26 +1,38 @@
 export const artDefense = {
-  "title": "Defensa · estudio de un caso (propuesta)",
-  "context": "Por amor al odio (versión jazz), Rafael Lechowski y Glaç; video oficial publicado el 24 de junio de 2019. Se propone reducir el corpus a una grabación para la defensa, dejando el protocolo comparativo anterior como antecedente. La selección requiere confirmación.",
+  "title": "Defensa · estudio de un caso",
+  "context": "Por amor al odio (versión jazz), Rafael Lechowski y Glaç. Año 2011 según la referencia aportada; video oficial publicado el 24 de junio de 2019. Corpus delimitado para la defensa: una obra. Se conserva el protocolo comparativo anterior como antecedente. Análisis de la letra completa aportada, sin reproducirla.",
   "question": "¿Cómo se articulan las tensiones afectivas y las mediaciones sociales en la forma de esta obra musical, y qué potencia crítica puede atribuirse a esa articulación?",
   "findings": [
     [
-      "Antagonismo social",
-      "La letra representa una relación afectiva atravesada por diferencias de clase y oposición familiar. La desigualdad no aparece como un asunto ajeno a la intimidad."
+      "Adaptación e injusticia",
+      "El juego verbal entre ajustarse y justicia condensa la tensión entre adaptación individual y un orden experimentado como injusto (Garrido de Anda, pp. 150–153)."
     ],
     [
-      "Ambivalencia y forma verbal",
-      "Las inversiones y repeticiones de amor y odio, deseo y rechazo, organizan una voz que no se presenta como plenamente reconciliada. No toda tensión verbal es un antagonismo social."
+      "Primacía del dinero",
+      "La voz denuncia la centralidad del dinero; esta denuncia no es por sí misma una demostración de crítica estética. No confundir materialismo coloquial con materialismo filosófico (Garrido de Anda, p. 151)."
     ],
     [
-      "Mercancía y autonomía",
-      "La circulación comercial documentada no permite inferir por sí sola ni neutralización ni resistencia. La regrabación con un quinteto de jazz ofrece una pregunta formal, no una prueba de autonomía."
+      "Clase e intimidad",
+      "El contraste entre una joven privilegiada y un joven de origen popular, y la oposición paterna, representan una mediación de clase en una relación afectiva. La lectura de esa escena no prueba una causalidad general."
+    ],
+    [
+      "Sujeto contradictorio",
+      "La inversión entre odiar amar y desear ser amado configura una ambivalencia verbal. El yo también expresa rivalidad, posesividad y sospecha, lo cual impide idealizarlo como sujeto emancipado. Es una voz poética, no un diagnóstico del autor."
+    ],
+    [
+      "Reflexión sobre el arte",
+      "La metáfora de plantar flores en un jardín hostil pregunta por el sentido de escribir sobre el amor en condiciones de odio. El carácter interrogativo mantiene una tensión abierta, no garantiza resistencia efectiva."
+    ],
+    [
+      "Objeción y cierre",
+      "La reiteración final de que aún es pronto introduce esperanza y continuidad; no demuestra una reconciliación consumada. Debe contrastarse con la lectura de negatividad. La autocrítica exige no identificar ambivalencia, dolor o denuncia con negatividad estética de manera automática."
     ],
     [
       "Escucha estructural pendiente",
-      "Localizar y registrar tres momentos: representación de diferencias de clase, inversiones verbales y cierre. Describir voz, ritmo y arreglo con marcas temporales verificadas antes de inferir su función. No se ha escuchado directamente la grabación."
+      "Localizar los pasajes de adaptación e injusticia, barrera de clase y cierre. Registrar voz, ritmo, arreglo y marcas temporales reales. No se ha comprobado la dimensión sonora directamente."
     ]
   ],
-  "limits": "Resultado provisional: la dimensión verbal hace perceptibles conflictos entre afectividad y condiciones sociales; la potencia crítica específicamente musical aún exige comprobar la organización sonora. No se demuestra una transformación política, ni se generaliza a todo el rap.",
+  "limits": "Conclusión provisional: la configuración verbal articula tensiones afectivas y sociales y puede hacer perceptible la distancia entre deseos y condiciones de vida. La potencia crítica específicamente musical, la autonomía efectiva y las mediaciones mercantiles concretas requieren evidencia adicional. No se demuestra un efecto político ni se generaliza al rap. Las aplicaciones de Adorno son interpretaciones propias.",
   "sources": [
     [
       "Video oficial",
