@@ -28,11 +28,15 @@ export const artDefense = {
       "La reiteración final de que aún es pronto introduce esperanza y continuidad; no demuestra una reconciliación consumada. Debe contrastarse con la lectura de negatividad. La autocrítica exige no identificar ambivalencia, dolor o denuncia con negatividad estética de manera automática."
     ],
     [
-      "Escucha estructural pendiente",
-      "Localizar los pasajes de adaptación e injusticia, barrera de clase y cierre. Registrar voz, ritmo, arreglo y marcas temporales reales. No se ha comprobado la dimensión sonora directamente."
+      "Escucha · atmósfera y contraste",
+      "Observación de escucha aportada por el estudiante: acompañamiento jazzístico melancólico, que le recuerda a Chet Baker; el saxofón adquiere mayor presencia hacia el final. La semejanza es perceptiva, no una influencia histórica comprobada. Interpretación propuesta: la atmósfera melancólica puede desplazar la agresividad verbal hacia una expresión de vulnerabilidad. El contraste afectivo no constituye por sí solo una contradicción social."
+    ],
+    [
+      "Escucha · desenlace",
+      "La mayor presencia final del saxofón, según la escucha aportada, puede leerse junto a la reiteración verbal de que aún es pronto: la dimensión instrumental adquiere relieve allí donde la voz plantea una apertura temporal. No se afirma que el saxofón aparezca únicamente al final ni que el cierre carezca de resolución armónica. Falta fijar marcas temporales y cotejar el audio."
     ]
   ],
-  "limits": "Conclusión provisional: la configuración verbal articula tensiones afectivas y sociales y puede hacer perceptible la distancia entre deseos y condiciones de vida. La potencia crítica específicamente musical, la autonomía efectiva y las mediaciones mercantiles concretas requieren evidencia adicional. No se demuestra un efecto político ni se generaliza al rap. Las aplicaciones de Adorno son interpretaciones propias.",
+  "limits": "Conclusión interpretativa provisional: la forma verbal articula conflictos afectivos y mediaciones sociales; según la escucha del estudiante, la atmósfera jazzística melancólica y la mayor presencia final del saxofón permiten proponer una lectura de vulnerabilidad y apertura. El contraste sonoro no demuestra por sí solo negatividad estética, autonomía efectiva, resistencia mercantil o efectos políticos. No se ha verificado directamente el audio ni se generaliza al rap. Distinguir observación, inferencia y objeciones.",
   "sources": [
     [
       "Video oficial",
