@@ -1,0 +1,27 @@
+/* Capítulo IX: grabado industrial, acero, latón envejecido y película. */
+.art-expo .art-expo-modern{--modern-ink:#151b20;--modern-panel:#293239;--modern-line:#9c8964;--modern-gold:#efd5a0;--modern-text:#ede4d4;--modern-muted:#c5c9c9;box-sizing:border-box;min-width:0;margin:18px 0;padding:clamp(12px,3vw,34px);border:5px double var(--modern-line);background:radial-gradient(ellipse at top,#39444a,transparent 60%),var(--modern-ink);color:var(--modern-text);overflow-wrap:anywhere}
+.art-expo .art-expo-modern-credit{color:var(--modern-gold);font-style:italic}
+.art-expo .art-expo-modern-lead{max-width:74ch;color:var(--modern-muted);font-size:clamp(1rem,2vw,1.25rem)}
+.art-expo .art-expo-modern-engraving{display:block;width:100%;height:auto;max-width:850px;margin:auto}
+.art-expo .art-expo-modern-panel{opacity:.68}
+.art-expo .art-expo-modern-panel[data-active=true]{opacity:1}
+.art-expo .art-expo-modern-scenes,.art-expo .art-expo-modern-triptych{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.art-expo .art-expo-modern-scenes button,.art-expo .art-expo-modern-layers button{min-width:0;min-height:44px;border:1px solid var(--modern-line);background:var(--modern-ink);color:var(--modern-text);padding:12px;text-align:left;overflow-wrap:anywhere}
+.art-expo .art-expo-modern-scenes button{display:flex;flex-direction:column;gap:6px;min-height:100px}
+.art-expo .art-expo-modern-scenes button span,.art-expo .art-expo-modern h4,.art-expo .art-expo-modern-reading strong,.art-expo .art-expo-modern-observation strong{color:var(--modern-gold)}
+.art-expo .art-expo-modern-scenes button small{color:var(--modern-muted);font:400 .82rem/1.4 Arial,sans-serif}
+.art-expo .art-expo-modern-scenes button[aria-pressed=true],.art-expo .art-expo-modern-layers button[aria-pressed=true]{background:#48545b;border-color:var(--modern-gold);box-shadow:inset 0 0 0 1px var(--modern-gold)}
+.art-expo .art-expo-modern button:focus-visible,.art-expo .art-expo-modern a:focus-visible{outline:3px solid var(--modern-gold);outline-offset:3px}
+.art-expo .art-expo-modern-detail{min-width:0;border:1px solid var(--modern-line);padding:clamp(12px,3vw,28px);background:var(--modern-ink)}
+.art-expo .art-expo-modern-observation,.art-expo .art-expo-modern-reading{padding:14px;border-left:3px solid var(--modern-gold);background:var(--modern-panel);margin:14px 0;min-width:0}
+.art-expo .art-expo-modern-observation p,.art-expo .art-expo-modern-reading p{margin:8px 0 0;max-width:74ch}
+.art-expo .art-expo-modern-layers{display:flex;flex-wrap:wrap;gap:8px}
+.art-expo .art-expo-modern-layers button{flex:1 1 150px}
+.art-expo .art-expo-modern-synthesis{margin-top:26px;padding-top:20px;border-top:3px double var(--modern-line)}
+.art-expo .art-expo-modern-triptych{grid-template-columns:repeat(3,minmax(0,1fr))}
+.art-expo .art-expo-modern-triptych article{min-width:0;padding:14px;border:1px solid var(--modern-line);background:var(--modern-ink)}
+.art-expo .art-expo-modern-triptych h4{margin:0 0 8px}.art-expo .art-expo-modern-triptych p{margin:0}
+.art-expo .art-expo-modern .art-expo-fold{background:var(--modern-ink);border-color:var(--modern-line)}
+@media(max-width:900px){.art-expo .art-expo-modern-scenes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.art-expo .art-expo-modern-scenes,.art-expo .art-expo-modern-triptych{grid-template-columns:minmax(0,1fr)}.art-expo .art-expo-modern-scenes button{min-height:60px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 12px}.art-expo .art-expo-modern-scenes button small{grid-column:2}.art-expo .art-expo-modern-layers button{flex-basis:100%}}
+@media print{.art-expo .art-expo-modern{--modern-ink:#fff;--modern-panel:#fff;--modern-gold:#573a1f;--modern-text:#171717;--modern-muted:#444;background:#fff}.art-expo .art-expo-modern-scenes,.art-expo .art-expo-modern-layers{display:none}}

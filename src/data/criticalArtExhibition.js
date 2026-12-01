@@ -45,7 +45,7 @@ const registry = [
   {
     "id": "tiempos-modernos",
     "sourceTitle": "Tiempos modernos: Charles Chaplin",
-    "interactive": false
+    "interactive": true
   },
   {
     "id": "sintesis",

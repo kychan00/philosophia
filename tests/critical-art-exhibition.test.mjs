@@ -7,7 +7,7 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 test('registro único, contenido y navegación inversa',()=>{
   assert.equal(exhibitionChapters.length,11)
   assert.equal(new Set(exhibitionChapters.map(c=>c.id)).size,11)
-  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa','doble-caracter','lechowski'])
+  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa','doble-caracter','lechowski','tiempos-modernos'])
   for(const [i,c] of exhibitionChapters.entries()){
     assert.equal(c.number,i+1)
     assert.equal(c.paragraphs.join('\n\n'),monologue[i][2])
@@ -86,5 +86,18 @@ test('capítulo VI: escenas, ocho hallazgos y límites de la escucha',()=>{
   assert.deepEqual(lechowskiScenes.flatMap(s=>s.findings).sort(),artDefense.findings.map(([title])=>title).sort())
   const module=read('src/components/critical/exhibition/ExhibitionLechowski.jsx')
   for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionLechowski.css',"exhibitionRoute('nach')",'artDefense.findings','artDefense.sources','Sin reproducción automática'])assert.ok(module.includes(token))
+  assert.doesNotMatch(module,/<(?:audio|iframe|video)\b/)
+})
+
+import { modernTimesScenes, modernTimesSources } from '../src/data/criticalArtModernTimes.js'
+test('capítulo IX: cine, forma, interpretación y límite',()=>{
+  assert.deepEqual(modernTimesScenes.map(s=>s.id),['cadena','comida','engranajes','camino'])
+  assert.ok(modernTimesScenes.every(s=>s.observation&&s.form&&s.reading&&s.limit))
+  assert.equal(modernTimesSources.length,4)
+  assert.ok(modernTimesSources.every(s=>s.url.startsWith('https://')&&s.role))
+  assert.equal(exhibitionNeighbors('tiempos-modernos').previous.id,'guernica')
+  assert.equal(exhibitionNeighbors('tiempos-modernos').next.id,'sintesis')
+  const module=read('src/components/critical/exhibition/ExhibitionModernTimes.jsx')
+  for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionModernTimes.css',"exhibitionRoute('sintesis')",'Descripción narrativa cotejada'])assert.ok(module.includes(token))
   assert.doesNotMatch(module,/<(?:audio|iframe|video)\b/)
 })
