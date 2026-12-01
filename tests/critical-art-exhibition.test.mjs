@@ -169,3 +169,17 @@ test('tema y defensa: portada exclusiva de I, sin guion oral ni textos retirados
   assert.ok(object.includes('aria-label="Objeto de estudio y sus problemas"'))
   assert.ok(!read('src/data/criticalArtExhibition.js').includes('Delimitar el objeto no significa anticipar la respuesta.'))
 })
+
+import { criticalArtVisuals } from '../src/data/criticalArtVisuals.js'
+test('referencias visuales auténticas: cuatro obras, fuentes y alternativa accesible',()=>{
+  assert.deepEqual(Object.keys(criticalArtVisuals),['lechowski','nach','guernica','tiempos-modernos'])
+  for(const [id,name] of [['lechowski','Lechowski'],['nach','Nach'],['guernica','Guernica'],['tiempos-modernos','ModernTimes']]){
+    const item=criticalArtVisuals[id]
+    assert.ok(item.alt&&item.credit&&item.title&&item.creator)
+    assert.equal(new URL(item.src).protocol,'https:')
+    assert.equal(new URL(item.source).protocol,'https:')
+    assert.ok(read('src/components/critical/exhibition/Exhibition'+name+'.jsx').includes('<ExhibitionArtwork work="'+id+'"/>'))
+  }
+  const component=read('src/components/critical/exhibition/ExhibitionArtwork.jsx')
+  for(const token of ['<img src={item.src}','alt={item.alt}','onError=','item.source','art-expo-artwork-fallback'])assert.ok(component.includes(token))
+})

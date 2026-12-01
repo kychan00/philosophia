@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ExhibitionArtwork from './ExhibitionArtwork.jsx'
 import { Link } from 'react-router'
 import { exhibitionRoute, nachScenes, musicalContrast } from '../../../data/criticalArtExhibition.js'
 import { defenseGuide } from '../../../data/criticalArtDefenseGuide.js'
@@ -54,6 +55,7 @@ export default function ExhibitionNach(){
     <h2 id="nach-title">Esclavos del destino</h2>
     <p className="art-expo-nach-credit">Nach · Un día en suburbia · 2008</p>
     <p className="art-expo-nach-lead">La contradicción social expresada desde la indignación y la confrontación. El progreso y la libertad son puestos frente a sus propias promesas.</p>
+    <ExhibitionArtwork work="nach"/>
     <div className="art-expo-nach-listen"><div><strong>Escuchar la obra</strong><p>Enlace externo a la canción, sin reproducción automática.</p></div>{song&&<a href={song[2]} target="_blank" rel="noreferrer">Abrir canción ↗</a>}</div>
     <figure className="art-expo-figure"><IndustrialEngraving active={active}/><figcaption>Grabado vectorial original: fábrica, marioneta, megáfono y puerta abierta. Las imágenes son alegorías interpretativas, no documentación de hechos ni reproducciones de la portada.</figcaption></figure>
     <div className="art-expo-nach-scenes" role="group" aria-label="Escenas de Esclavos del destino">{nachScenes.map(s=><button key={s.id} type="button" aria-pressed={active===s.id} onClick={()=>{setActive(s.id);setLayer('forma')}}><span>{s.roman}</span><strong>{s.title}</strong><small>{s.subtitle}</small></button>)}</div>

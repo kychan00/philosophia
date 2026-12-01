@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ExhibitionArtwork from './ExhibitionArtwork.jsx'
 import { Link } from 'react-router'
 import { exhibitionRoute, lechowskiScenes } from '../../../data/criticalArtExhibition.js'
 import { artDefense } from '../../../data/criticalArtDefense.js'
@@ -60,6 +61,7 @@ export default function ExhibitionLechowski(){
     <h2 id="jazz-title">Por amor al odio</h2>
     <p className="art-expo-jazz-credit">Rafael Lechowski y Glaç · versión jazz (2011, según la referencia de trabajo)</p>
     <p className="art-expo-jazz-lead">La contradicción social experimentada desde la intimidad: una voz áspera en una atmósfera melancólica.</p>
+    <ExhibitionArtwork work="lechowski"/>
     <div className="art-expo-jazz-listen"><span aria-hidden="true">♫</span><div><strong>Escuchar la obra</strong><p>Enlace al video oficial. Sin reproducción automática ni cronometraje inventado.</p></div>{video&&<a href={video} target="_blank" rel="noreferrer">Abrir canción ↗</a>}</div>
     <figure className="art-expo-figure"><NightEngraving active={active}/><figcaption>Nocturno vectorial original. Ciudad, jardín, micrófono y saxofón son alegorías de la lectura propuesta, no imágenes del artista ni un registro literal de la grabación.</figcaption></figure>
     <div className="art-expo-jazz-scenes" role="group" aria-label="Escenas de la obra">{lechowskiScenes.map(s=><button key={s.id} type="button" aria-pressed={active===s.id} onClick={()=>{setActive(s.id);setLayer('forma')}}><span>{s.roman}</span><strong>{s.title}</strong><small>{s.subtitle}</small></button>)}</div>

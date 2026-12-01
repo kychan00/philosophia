@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ExhibitionArtwork from './ExhibitionArtwork.jsx'
 import { Link } from 'react-router'
 import { exhibitionRoute } from '../../../data/criticalArtExhibition.js'
 import { modernTimesScenes, modernTimesSources } from '../../../data/criticalArtModernTimes.js'
@@ -41,6 +42,7 @@ export default function ExhibitionModernTimes(){
     <h2 id="modern-title">Tiempos modernos</h2>
     <p className="art-expo-modern-credit">Charles Chaplin · 1936 · Modern Times</p>
     <p className="art-expo-modern-lead">Cuando el ritmo de la producción se impone al cuerpo, la risa puede volver visible una contradicción que parecía normal.</p>
+    <ExhibitionArtwork work="tiempos-modernos"/>
     <figure className="art-expo-figure"><IndustrialEngraving active={active}/><figcaption>Grabado vectorial original: cuatro alegorías de las escenas. No son fotogramas ni una reproducción de la imagen del actor. Seleccione un cuadro para estudiar su configuración.</figcaption></figure>
     <div className="art-expo-modern-scenes" role="group" aria-label="Escenas de Tiempos modernos">{modernTimesScenes.map(s=><button key={s.id} type="button" aria-pressed={active===s.id} onClick={()=>{setActive(s.id);setLayer('forma')}}><span>{s.roman}</span><strong>{s.title}</strong><small>{s.subtitle}</small></button>)}</div>
     <article className="art-expo-modern-detail" data-scene={scene.id}>
