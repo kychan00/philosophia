@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, Navigate, useParams } from 'react-router'
 import { exhibitionChapters, exhibitionChapter, exhibitionCourse, exhibitionNeighbors, exhibitionRoute } from '../data/criticalArtExhibition.js'
 import './CriticalArtExhibition.css'
 
-const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI']
+const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X']
 const protocolPath='/tareas/teoria-critica/proyecto-final/arte-contradiccion'
 
 // Los capítulos interactivos se incorporan como módulos independientes.
@@ -18,7 +18,6 @@ const chapterViews={
   guernica:lazy(()=>import('../components/critical/exhibition/ExhibitionGuernica.jsx')),
   'tiempos-modernos':lazy(()=>import('../components/critical/exhibition/ExhibitionModernTimes.jsx')),
   sintesis:lazy(()=>import('../components/critical/exhibition/ExhibitionSynthesis.jsx')),
-  conclusion:lazy(()=>import('../components/critical/exhibition/ExhibitionConclusion.jsx')),
 }
 
 function ChapterIndex({current}){
@@ -48,13 +47,14 @@ function Chapter({chapter}){
     <aside className="art-expo-source"><strong>Nota editorial</strong><p>Exposición de tema y defensa. Los ejemplos son interpretaciones propias, no citas de Adorno. <Link to={protocolPath}>Consultar protocolo y fuentes.</Link></p></aside>
     <nav className="art-expo-pagination" aria-label="Anterior y siguiente">
       <Link className="art-expo-prev" to={previous?exhibitionRoute(previous.id):exhibitionCourse}><small>← Anterior</small><strong>{previous?.title??'Teoría Crítica'}</strong></Link>
-      <span className="art-expo-pagecount" aria-label={'Capítulo '+chapter.number+' de '+exhibitionChapters.length}>{roman[chapter.number-1]} / XI</span>
-      <Link className="art-expo-next" to={next?exhibitionRoute(next.id):exhibitionCourse}><small>Siguiente →</small><strong>{next?.title??'Volver a la materia'}</strong></Link>
+      <span className="art-expo-pagecount" aria-label={'Capítulo '+chapter.number+' de '+exhibitionChapters.length}>{roman[chapter.number-1]} / {roman[exhibitionChapters.length-1]}</span>
+      <Link className="art-expo-next" to={next?exhibitionRoute(next.id):exhibitionCourse}><small>{next?'Siguiente →':'Finalizar →'}</small><strong>{next?.title??'Volver a la materia'}</strong></Link>
     </nav>
   </div></main>
 }
 export default function CriticalArtExhibition(){
   const {chapterId}=useParams()
+  if(chapterId==='conclusion')return <Navigate to={exhibitionRoute('sintesis')} replace/>
   const chapter=exhibitionChapter(chapterId??'introduccion')
   if(!chapter)return <main className="art-expo"><div className="art-expo-shell"><section className="art-expo-reading"><h1>Capítulo no encontrado</h1><p>El capítulo solicitado no existe en el índice.</p><Link className="art-expo-text-link" to={exhibitionRoute('introduccion')}>Volver a la introducción →</Link></section></div></main>
   return <Chapter key={chapter.id} chapter={chapter}/>
