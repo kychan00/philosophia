@@ -50,7 +50,7 @@ const registry = [
   {
     "id": "sintesis",
     "sourceTitle": "Síntesis",
-    "interactive": false
+    "interactive": true
   },
   {
     "id": "conclusion",

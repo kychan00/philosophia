@@ -7,7 +7,7 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 test('registro único, contenido y navegación inversa',()=>{
   assert.equal(exhibitionChapters.length,11)
   assert.equal(new Set(exhibitionChapters.map(c=>c.id)).size,11)
-  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa','doble-caracter','lechowski','nach'])
+  for(const id of ['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa','doble-caracter','lechowski','nach','sintesis'])assert.equal(exhibitionChapter(id)?.interactive,true,id)
   for(const [i,c] of exhibitionChapters.entries()){
     assert.equal(c.number,i+1)
     assert.equal(c.paragraphs.join('\n\n'),monologue[i][2])
@@ -98,4 +98,19 @@ test('capítulo VII: escenas, contraste musical y precaución crítica',()=>{
   const module=read('src/components/critical/exhibition/ExhibitionNach.jsx')
   for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionNach.css',"exhibitionRoute('guernica')","exhibitionRoute('lechowski')",'22229120','El gran dictador','origen zoonótico','sin reproducción automática'])assert.ok(module.includes(token))
   assert.doesNotMatch(module,/<(?:audio|iframe|video)\b/)
+})
+
+import { synthesisExamples, synthesisLenses, synthesisThreads } from '../src/data/criticalArtSynthesis.js'
+test('capítulo X: cuatro ejemplos, cuatro perspectivas y retorno a hipótesis',()=>{
+  assert.deepEqual(synthesisExamples.map(e=>e.id),['lechowski','nach','guernica','tiempos-modernos'])
+  assert.deepEqual(synthesisLenses.map(l=>l.id),['social','form','reading','limit'])
+  for(const e of synthesisExamples){
+    assert.ok(exhibitionChapter(e.id))
+    for(const l of synthesisLenses)assert.ok(e[l.id])
+  }
+  assert.equal(synthesisThreads.length,3)
+  assert.equal(exhibitionNeighbors('sintesis').previous.id,'tiempos-modernos')
+  assert.equal(exhibitionNeighbors('sintesis').next.id,'conclusion')
+  const module=read('src/components/critical/exhibition/ExhibitionSynthesis.jsx')
+  for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionSynthesis.css','defenseGuide.scope.hypothesis',"exhibitionRoute('conclusion')"])assert.ok(module.includes(token))
 })
