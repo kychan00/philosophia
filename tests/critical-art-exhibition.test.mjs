@@ -10,7 +10,8 @@ test('registro único, contenido y navegación inversa',()=>{
   assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa','doble-caracter','lechowski','nach','guernica','tiempos-modernos','sintesis','conclusion'])
   for(const [i,c] of exhibitionChapters.entries()){
     assert.equal(c.number,i+1)
-    assert.equal(c.paragraphs.join('\n\n'),monologue[i][2])
+    assert.equal(c.sourceTitle,monologue[i][0])
+    assert.ok(!Object.hasOwn(c,'paragraphs')&&!Object.hasOwn(c,'time'),'la exposición no contiene el guion ni su cronometraje')
     assert.equal(exhibitionChapter(c.id),c)
     assert.equal(exhibitionRoute(c.id),exhibitionBase+'/'+c.id)
     const {previous,next}=exhibitionNeighbors(c.id)
@@ -30,7 +31,7 @@ test('interacciones, entrada y estado de diseño',()=>{
   for(const c of exhibitionChapters.filter(c=>c.interactive))assert.ok(shell.includes(c.id+':lazy(')||shell.includes("'"+c.id+"':lazy("))
   assert.match(shell,/const InteractiveChapter=chapterViews\[chapter\.id\]/)
   assert.match(shell,/<Suspense/)
-  for(const token of ['role="img"','aria-pressed=','Anterior y siguiente','Lectura base · diseño individual pendiente','Capítulo no encontrado'])assert.ok(page.includes(token))
+  for(const token of ['role="img"','aria-pressed=','Anterior y siguiente','Capítulo interactivo no disponible.','Capítulo no encontrado'])assert.ok(page.includes(token))
   assert.ok(read('src/App.jsx').includes(exhibitionBase+'/:chapterId'))
   assert.ok(read('src/pages/DialecticalArchive.jsx').includes(exhibitionRoute('introduccion')))
   assert.ok(read('src/pages/CriticalArtProtocol.jsx').includes(exhibitionRoute('introduccion')))
@@ -40,11 +41,14 @@ import { researchStations } from '../src/data/criticalArtExhibition.js'
 import { defenseGuide } from '../src/data/criticalArtDefenseGuide.js'
 test('capítulo II: estaciones y formulaciones',()=>{
   assert.deepEqual(researchStations.map(s=>s.id),['objeto','problematica','problema'])
-  assert.ok(researchStations.every(s=>s.question&&s.body&&s.example&&s.key))
+  assert.ok(researchStations.every(s=>s.question&&s.body&&s.example))
   const module=read('src/components/critical/exhibition/ExhibitionResearchProblem.jsx')
   for(const field of ['object','problematic','question'])assert.ok(defenseGuide.scope[field]&&module.includes('defenseGuide.scope.'+field))
   for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionResearchProblem.css'])assert.ok(module.includes(token))
   assert.ok(module.includes("exhibitionRoute('hipotesis')"))
+  assert.equal(exhibitionChapter('objeto-problematica-problema').title,'Objeto de estudio y sus problemas')
+  assert.equal(researchStations[0].key,null)
+  assert.ok(researchStations.slice(1).every(s=>s.key))
 })
 
 import { hypothesisCases } from '../src/data/criticalArtExhibition.js'
@@ -151,4 +155,17 @@ test('capítulo XI: conclusión, alcance y regreso a la materia',()=>{
   assert.ok(exhibitionChapters.every(c=>c.interactive))
   const module=read('src/components/critical/exhibition/ExhibitionConclusion.jsx')
   for(const token of ['defenseGuide.scope.question','aria-pressed=','aria-live="polite"','role="img"','ExhibitionConclusion.css','El arte pertenece a la sociedad, pero no se agota en ella.',"exhibitionRoute('introduccion')",'exhibitionCourse'])assert.ok(module.includes(token))
+})
+
+test('tema y defensa: portada exclusiva de I, sin guion oral ni textos retirados',()=>{
+  const shell=read('src/pages/CriticalArtExhibition.jsx')
+  const intro=read('src/components/critical/exhibition/ExhibitionIntroduction.jsx')
+  const object=read('src/components/critical/exhibition/ExhibitionResearchProblem.jsx')
+  assert.ok(shell.includes("{chapter.id==='introduccion'&&<>"))
+  assert.ok(shell.includes('Exposición de tema y defensa · Teoría Crítica'))
+  assert.doesNotMatch(shell,/art-expo-script|Guion oral|chapter\.paragraphs|chapter\.time|Exposición de investigación/)
+  assert.doesNotMatch(intro,/Teatro de la contradicción|Grabado vectorial original · La partitura/)
+  assert.doesNotMatch(object,/Gabinete de investigación|No es lo mismo aquello|Alegoría vectorial original: la lente/)
+  assert.ok(object.includes('aria-label="Objeto de estudio y sus problemas"'))
+  assert.ok(!read('src/data/criticalArtExhibition.js').includes('Delimitar el objeto no significa anticipar la respuesta.'))
 })

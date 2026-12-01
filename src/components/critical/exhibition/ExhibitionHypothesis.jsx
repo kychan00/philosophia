@@ -35,7 +35,7 @@ export default function ExhibitionHypothesis(){
   return <section className="art-expo-hypothesis" aria-labelledby="hypothesis-title">
     <p className="art-expo-eyebrow">Cámara de la hipótesis · Una respuesta provisional</p>
     <h2 id="hypothesis-title">La contradicción adquiere una forma</h2>
-    <blockquote className="art-expo-hypothesis-thesis"><span>Hipótesis de la investigación</span><p>{defenseGuide.scope.hypothesis}</p></blockquote>
+    <blockquote className="art-expo-hypothesis-thesis"><span>Hipótesis que se defiende</span><p>{defenseGuide.scope.hypothesis}</p></blockquote>
     <p>El problema no se resuelve eligiendo entre forma y contenido. Se trata de examinar su relación y las condiciones sociales que constituyen la obra.</p>
     <figure className="art-expo-figure"><HypothesisEngraving active={active}/><figcaption>Tríptico vectorial original. Pergamino: mensaje; geometría: innovación; cintas entrelazadas y fractura: articulación formal de tensiones. Las figuras no representan niveles de criticidad.</figcaption></figure>
     <div className="art-expo-hypothesis-choices" role="group" aria-label="Contrastes de la hipótesis">

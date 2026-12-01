@@ -1,4 +1,3 @@
-import { monologue } from './criticalArtMonologue.js'
 export const exhibitionBase = "/semestre/5/teoria-critica/exposicion/arte-contradiccion"
 export const exhibitionCourse = '/semestre/5/teoria-critica'
 const registry = [
@@ -10,6 +9,7 @@ const registry = [
   {
     "id": "objeto-problematica-problema",
     "sourceTitle": "Objeto, problemática y problema",
+    "displayTitle": "Objeto de estudio y sus problemas",
     "interactive": true
   },
   {
@@ -58,11 +58,7 @@ const registry = [
     "interactive": true
   }
 ]
-export const exhibitionChapters = registry.map((entry,index)=>{
-  const source=monologue.find(([title])=>title===entry.sourceTitle)
-  if(!source)throw new Error('Falta el guion del capítulo: '+entry.id)
-  return {...entry,number:index+1,title:source[0],time:source[1],paragraphs:source[2].split('\n\n')}
-})
+export const exhibitionChapters = registry.map((entry,index)=>({...entry,number:index+1,title:entry.displayTitle??entry.sourceTitle}))
 export const exhibitionRoute=id=>exhibitionBase+'/'+id
 export const exhibitionChapter=id=>exhibitionChapters.find(c=>c.id===id)
 export function exhibitionNeighbors(id){
@@ -91,7 +87,7 @@ export const introductionLenses=[
     "label": "La contradicción",
     "number": "III",
     "title": "Pertenecer sin agotarse",
-    "body": "No se trata de escoger un polo. La investigación examina cómo una obra relativamente autónoma y socialmente constituida puede cuestionar las contradicciones de esa sociedad.",
+    "body": "No se trata de escoger un polo. El tema plantea cómo una obra relativamente autónoma y socialmente constituida puede cuestionar las contradicciones de esa sociedad.",
     "prompt": "¿Cómo puede el arte cuestionar a la misma sociedad que lo produce?"
   }
 ]
@@ -105,7 +101,7 @@ export const researchStations = [
     "question": "¿Qué relación quiero conocer?",
     "body": "El objeto no es una canción, un artista ni el arte en su totalidad. Es una relación filosófica delimitada: cómo se articulan la autonomía estética y la mediación social en el arte.",
     "example": "Una canción puede poseer una configuración poética y sonora propia, aunque sus materiales y su circulación sean históricos y sociales.",
-    "key": "Delimitar el objeto no significa anticipar la respuesta."
+    "key": null
   },
   {
     "id": "problematica",
@@ -118,9 +114,9 @@ export const researchStations = [
   },
   {
     "id": "problema",
-    "label": "Problema de investigación",
+    "label": "Problema",
     "number": "III",
-    "question": "¿Qué pregunta organiza la investigación?",
+    "question": "¿Qué pregunta organiza la defensa?",
     "body": "De esa tensión surge una cuestión rectora que exige una respuesta argumentada. No presupone que toda obra sea crítica ni que la autonomía garantice resistencia.",
     "example": "La pregunta permite interpretar obras musicales, pictóricas y cinematográficas sin convertir ninguna en el objeto central.",
     "key": "El problema organiza el argumento; la hipótesis propone una respuesta provisional."

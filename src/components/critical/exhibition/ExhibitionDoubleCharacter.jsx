@@ -53,7 +53,7 @@ export default function ExhibitionDoubleCharacter(){
   const lens=doubleCharacterPerspectives.find(item=>item.id===active)??doubleCharacterPerspectives[2]
   const example=doubleCharacterExamples.find(item=>item.id===exampleId)??doubleCharacterExamples[0]
   return <section className="art-expo-double" aria-labelledby="double-title">
-    <p className="art-expo-eyebrow">Galería del doble carácter · Núcleo de la investigación</p>
+    <p className="art-expo-eyebrow">Galería del doble carácter · Núcleo del tema</p>
     <h2 id="double-title">Una obra, dos determinaciones inseparables</h2>
     <p className="art-expo-double-lead">El arte pertenece a la sociedad, pero no se agota en ella. Su autonomía relativa es también una posibilidad históricamente constituida.</p>
     <figure className="art-expo-figure"><DoubleCharacterEngraving active={active}/><figcaption>Alegoría vectorial original. La fábrica y la partitura iluminan dimensiones de una misma obra; las cintas señalan sus relaciones. La fractura permanece abierta.</figcaption></figure>
@@ -75,9 +75,9 @@ export default function ExhibitionDoubleCharacter(){
       <p className="art-expo-eyebrow">Antesala de los ejemplos</p><h3 id="double-examples-title">La misma pregunta en distintas formas artísticas</h3>
       <div className="art-expo-double-example-buttons" role="group" aria-label="Ejemplos de la relación entre forma y sociedad">{doubleCharacterExamples.map(item=><button key={item.id} type="button" aria-pressed={exampleId===item.id} onClick={()=>setExampleId(item.id)}>{item.label}</button>)}</div>
       <div className="art-expo-double-example" data-example={example.id} aria-live="polite"><div><article><h4>Mediación social</h4><p>{example.social}</p></article><article><h4>Forma expresiva</h4><p>{example.form}</p></article></div><p className="art-expo-double-result">{example.reading}</p></div>
-      <p className="art-expo-caption">Ejemplos ilustrativos de la investigación, no un corpus representativo. La descripción sonora se basa en la escucha del estudiante; no es un análisis musicológico verificado. Guernica se desarrolla en su capítulo propio.</p>
+      <p className="art-expo-caption">Ejemplos ilustrativos del tema, no un corpus representativo. La descripción sonora se basa en la escucha del estudiante; no es un análisis musicológico verificado. Guernica se desarrolla en su capítulo propio.</p>
     </section>
-    <details className="art-expo-fold"><summary>Fuentes y alcance de la interpretación</summary><div><p>Fundamento: Adorno, Teoría estética (1970), reconstrucción conceptual según el guion vigente. Lecturas secundarias: <a href="https://doi.org/10.5565/rev/enrahonar.1234" target="_blank" rel="noreferrer">Prestifilippo (2019), Sistema de incompatibilidad</a>, pp. 105–119; <a href="https://ojs.unsj.edu.ar/index.php/trazos/article/view/714" target="_blank" rel="noreferrer">Arroyo (2021), Hacer hablar a la naturaleza</a>, pp. 9–23. Las paginaciones son rangos de los artículos, no páginas de citas literales. Las escenas y aplicaciones son elaboraciones propias.</p></div></details>
+    <details className="art-expo-fold"><summary>Fuentes y alcance de la interpretación</summary><div><p>Fundamento: Adorno, Teoría estética (1970), reconstrucción conceptual para la defensa. Lecturas secundarias: <a href="https://doi.org/10.5565/rev/enrahonar.1234" target="_blank" rel="noreferrer">Prestifilippo (2019), Sistema de incompatibilidad</a>, pp. 105–119; <a href="https://ojs.unsj.edu.ar/index.php/trazos/article/view/714" target="_blank" rel="noreferrer">Arroyo (2021), Hacer hablar a la naturaleza</a>, pp. 9–23. Las paginaciones son rangos de los artículos, no páginas de citas literales. Las escenas y aplicaciones son elaboraciones propias.</p></div></details>
     <Link className="art-expo-text-link" to={exhibitionRoute('lechowski')}>De la teoría a la escucha →</Link>
   </section>
 }
