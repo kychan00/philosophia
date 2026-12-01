@@ -50,7 +50,7 @@ function ConstellationScene({selected,expanded}){
   return <SceneFrame label={expanded?'Constelación dinámica de forma, expresión, sufrimiento, mercancía e historia alrededor de una obra':'Reducción de una obra a su condición de mercancía'}>
     <g stroke="#9b7650" fill="none">
       {constellationRelations.map(n=><path key={n.id} d={'M320 180L'+n.x+' '+n.y} opacity={expanded?1:n.id==='mercancia'?1:0.12} strokeWidth={selected===n.id?3:1.4}/>)}
-      {expanded&&constellationRelations.map((n,i)=>{const next=constellationRelations[(i+1)%constellationRelations.length];return <path key={n.id} d={'M'+n.x+' '+n.y+'L'+next.x+' '+next.y} stroke={selected===n.id||selected===next.id?'#e3c28a':'#88644c'} strokeDasharray="4 4" strokeWidth={selected===n.id||selected===next.id?2:1}/>})}
+      {expanded&&constellationRelations.map(n=>{const next=constellationRelations.find(item=>item.id===n.connectsTo);if(!next)return null;return <path key={n.id} d={'M'+n.x+' '+n.y+'L'+next.x+' '+next.y} stroke={selected===n.id||selected===next.id?'#e3c28a':'#88644c'} strokeDasharray="4 4" strokeWidth={selected===n.id||selected===next.id?2:1}/>})}
       <circle cx="320" cy="180" r="52" fill="#44272b" stroke="#d3af74" strokeWidth="2"/><circle cx="320" cy="180" r="43" strokeDasharray="2 4"/>
     </g>
     <text x="320" y="185" fill="#f3e6ce" fontSize="19" textAnchor="middle">OBRA</text>

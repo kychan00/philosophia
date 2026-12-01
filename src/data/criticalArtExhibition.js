@@ -208,7 +208,8 @@ export const constellationRelations = [
     "x": 320,
     "y": 54,
     "description": "Examinar la organización poética y sonora.",
-    "links": "Forma ↔ expresión: la organización artística configura cómo se experimenta el sufrimiento."
+    "links": "Forma ↔ expresión: la organización artística configura cómo se experimenta el sufrimiento.",
+    "connectsTo": "expresion"
   },
   {
     "id": "expresion",
@@ -216,7 +217,8 @@ export const constellationRelations = [
     "x": 525,
     "y": 140,
     "description": "Interpretar las tensiones expresivas de la obra.",
-    "links": "Expresión ↔ sufrimiento: no todo dolor expresado implica una contradicción social; debe justificarse el nexo."
+    "links": "Expresión ↔ sufrimiento: no todo dolor expresado implica una contradicción social; debe justificarse el nexo.",
+    "connectsTo": "sufrimiento"
   },
   {
     "id": "sufrimiento",
@@ -224,7 +226,8 @@ export const constellationRelations = [
     "x": 445,
     "y": 300,
     "description": "Preguntar por las condiciones que lo producen.",
-    "links": "Sufrimiento ↔ historia: las experiencias afectivas pueden estar socialmente mediadas."
+    "links": "Sufrimiento ↔ historia: las experiencias afectivas pueden estar socialmente mediadas.",
+    "connectsTo": "historia"
   },
   {
     "id": "mercancia",
@@ -232,7 +235,8 @@ export const constellationRelations = [
     "x": 195,
     "y": 300,
     "description": "Investigar las condiciones de producción y circulación.",
-    "links": "Mercancía ↔ forma: la circulación comercial no agota el sentido de la configuración artística."
+    "links": "Mercancía ↔ forma: la circulación comercial no agota el sentido de la configuración artística.",
+    "connectsTo": "forma"
   },
   {
     "id": "historia",
@@ -240,6 +244,7 @@ export const constellationRelations = [
     "x": 115,
     "y": 140,
     "description": "Reconstruir las condiciones históricas del material.",
-    "links": "Historia ↔ forma: las técnicas y géneros contienen determinaciones históricas sedimentadas."
+    "links": "Historia ↔ forma: las técnicas y géneros contienen determinaciones históricas sedimentadas.",
+    "connectsTo": "forma"
   }
 ]

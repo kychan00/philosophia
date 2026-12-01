@@ -62,6 +62,7 @@ test('capítulo IV: conceptos, fuente secundaria y constelación',()=>{
   assert.ok(dialecticConcepts.every(c=>c.definition&&c.example&&c.limit&&c.pages))
   assert.equal(constellationRelations.length,5)
   assert.equal(new Set(constellationRelations.map(n=>n.id)).size,5)
+  assert.deepEqual(Object.fromEntries(constellationRelations.map(n=>[n.id,n.connectsTo])),{forma:'expresion',expresion:'sufrimiento',sufrimiento:'historia',mercancia:'forma',historia:'forma'})
   assert.ok(constellationRelations.every(n=>n.links&&n.description&&n.x>=59&&n.x<=581&&n.y>=18&&n.y<=342))
   const module=read('src/components/critical/exhibition/ExhibitionNegativeDialectics.jsx')
   for(const token of ['Adorno: fundamento filosófico','fuente secundaria','aria-pressed=','aria-live="polite"','role="img"','ExhibitionNegativeDialectics.css',"exhibitionRoute('doble-caracter')"])assert.ok(module.includes(token))
