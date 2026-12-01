@@ -99,6 +99,26 @@ try{
   }
   await click('.art-expo-next')
   await until(()=>chapterReady('doble-caracter'),'capítulo V')
+  await until(()=>evaluate("Boolean(document.querySelector('.art-expo-double-choices'))"),'capítulo V interactivo')
+  for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
+    await until(()=>evaluate('innerWidth==='+width),'viewport V')
+    for(const [i,id] of [[0,'social'],[1,'autonomia'],[2,'tension']]){
+      await evaluate("document.querySelectorAll('.art-expo-double-choices button')["+i+"].click()")
+      await until(()=>evaluate("document.querySelector('.art-expo-double-detail').dataset.perspective==="+JSON.stringify(id)),'perspectiva '+id)
+      assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+3 && [...document.querySelectorAll('.art-expo-double,.art-expo-double-detail,.art-expo-double-choices button')].every(el=>el.scrollWidth<=el.clientWidth+3)"),'desborde V '+width+' '+id)
+    }
+    for(const [i,id] of [[0,'lechowski'],[1,'nach'],[2,'chaplin']]){
+      await evaluate("document.querySelectorAll('.art-expo-double-example-buttons button')["+i+"].click()")
+      await until(()=>evaluate("document.querySelector('.art-expo-double-example').dataset.example==="+JSON.stringify(id)),'ejemplo '+id)
+      assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+3 && [...document.querySelectorAll('.art-expo-double-example article,.art-expo-double-example-buttons button,.art-expo-double-result')].every(el=>el.scrollWidth<=el.clientWidth+3)"),'desborde ejemplo V '+width+' '+id)
+    }
+    console.log('OK capítulo V',width,height)
+  }
+  await click('.art-expo-next')
+  await until(()=>chapterReady('lechowski'),'capítulo VI')
+  await click('.art-expo-prev')
+  await until(()=>chapterReady('doble-caracter'),'volver a capítulo V')
   await click('.art-expo-prev')
   await until(()=>chapterReady('dialectica-negativa'),'volver a capítulo IV')
   await click('.art-expo-prev')

@@ -25,7 +25,7 @@ const registry = [
   {
     "id": "doble-caracter",
     "sourceTitle": "El doble carácter del arte",
-    "interactive": false
+    "interactive": true
   },
   {
     "id": "lechowski",
@@ -246,5 +246,59 @@ export const constellationRelations = [
     "description": "Reconstruir las condiciones históricas del material.",
     "links": "Historia ↔ forma: las técnicas y géneros contienen determinaciones históricas sedimentadas.",
     "connectsTo": "forma"
+  }
+]
+
+// Reconstrucción del guion vigente. Las aplicaciones son interpretaciones propias.
+export const doubleCharacterPerspectives = [
+  {
+    "id": "social",
+    "roman": "I",
+    "label": "Hecho social",
+    "question": "¿De qué mundo procede la obra?",
+    "body": "Los materiales, las técnicas, los géneros y las condiciones de producción y circulación están históricamente determinados. La sociedad no es únicamente un escenario que rodea a la obra: interviene en su constitución.",
+    "example": "Una canción presupone instrumentos, convenciones musicales, técnicas de grabación y condiciones de circulación. Su contenido puede expresar experiencias socialmente mediadas.",
+    "limit": "La procedencia social de la obra no permite deducir mecánicamente cada rasgo de su forma."
+  },
+  {
+    "id": "autonomia",
+    "roman": "II",
+    "label": "Autonomía estética",
+    "question": "¿Qué hace la obra con esos materiales?",
+    "body": "La obra posee una organización relativamente propia. Sus materiales adquieren relaciones formales que no se reducen a su función comercial, política o comunicativa inmediata. Incluso la posibilidad histórica de esa autonomía está socialmente mediada.",
+    "example": "Un acompañamiento melancólico puede modificar el sentido expresivo de una letra áspera; la configuración musical no se agota en el mensaje verbal.",
+    "limit": "Autonomía relativa no significa independencia económica ni ausencia de mediaciones sociales."
+  },
+  {
+    "id": "tension",
+    "roman": "III",
+    "label": "Doble carácter",
+    "question": "¿Cómo puede pertenecer y oponerse?",
+    "body": "No hay dos obras distintas ni una separación absoluta entre un interior puro y un exterior social. La misma obra es socialmente constituida y relativamente autónoma. Sus antagonismos históricos pueden reaparecer como tensiones de su configuración formal; allí se abre una posibilidad de crítica.",
+    "example": "La tensión entre una letra de resentimiento y una música melancólica puede permitir interpretar el odio como vulnerabilidad. La relación con las condiciones sociales requiere una argumentación adicional.",
+    "limit": "No toda tensión formal representa un antagonismo social ni toda obra autónoma posee necesariamente potencia crítica."
+  }
+]
+export const doubleCharacterExamples = [
+  {
+    "id": "lechowski",
+    "label": "Lechowski",
+    "social": "Desigualdad y conflictos afectivos; la vida íntima está socialmente mediada.",
+    "form": "Contrastes poéticos, acompañamiento jazzístico melancólico y mayor relieve final del saxofón, según la escucha aportada.",
+    "reading": "Lectura propuesta: la dureza verbal y la melancolía pueden expresar vulnerabilidad."
+  },
+  {
+    "id": "nach",
+    "label": "Nach",
+    "social": "Tensión entre promesas de libertad y progreso y experiencias de precariedad y dominación.",
+    "form": "Preguntas retóricas, reiteración del estribillo y tono confrontativo, según la escucha aportada.",
+    "reading": "Lectura propuesta: la indignación confronta la normalización de la dominación; denunciar no garantiza la verdad de todas las afirmaciones."
+  },
+  {
+    "id": "chaplin",
+    "label": "Chaplin",
+    "social": "Subordinación del trabajador al ritmo industrial en Tiempos modernos.",
+    "form": "Repetición de gestos, exageración corporal y comedia.",
+    "reading": "Lectura propuesta: el humor puede hacer perceptible la reducción del trabajador a una función mecánica."
   }
 ]

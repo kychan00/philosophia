@@ -7,7 +7,7 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 test('registro único, contenido y navegación inversa',()=>{
   assert.equal(exhibitionChapters.length,11)
   assert.equal(new Set(exhibitionChapters.map(c=>c.id)).size,11)
-  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa'])
+  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa','doble-caracter'])
   for(const [i,c] of exhibitionChapters.entries()){
     assert.equal(c.number,i+1)
     assert.equal(c.paragraphs.join('\n\n'),monologue[i][2])
@@ -66,4 +66,14 @@ test('capítulo IV: conceptos, fuente secundaria y constelación',()=>{
   assert.ok(constellationRelations.every(n=>n.links&&n.description&&n.x>=59&&n.x<=581&&n.y>=18&&n.y<=342))
   const module=read('src/components/critical/exhibition/ExhibitionNegativeDialectics.jsx')
   for(const token of ['Adorno: fundamento filosófico','fuente secundaria','aria-pressed=','aria-live="polite"','role="img"','ExhibitionNegativeDialectics.css',"exhibitionRoute('doble-caracter')"])assert.ok(module.includes(token))
+})
+
+import { doubleCharacterPerspectives, doubleCharacterExamples } from '../src/data/criticalArtExhibition.js'
+test('capítulo V: doble carácter y ejemplos',()=>{
+  assert.deepEqual(doubleCharacterPerspectives.map(c=>c.id),['social','autonomia','tension'])
+  assert.ok(doubleCharacterPerspectives.every(c=>c.body&&c.example&&c.limit))
+  assert.deepEqual(doubleCharacterExamples.map(c=>c.id),['lechowski','nach','chaplin'])
+  assert.ok(doubleCharacterExamples.every(c=>c.social&&c.form&&c.reading))
+  const module=read('src/components/critical/exhibition/ExhibitionDoubleCharacter.jsx')
+  for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionDoubleCharacter.css',"exhibitionRoute('lechowski')",'Prestifilippo','Arroyo'])assert.ok(module.includes(token))
 })
