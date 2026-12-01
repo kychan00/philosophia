@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - 'release/**'
+      - 'feat/teoria-critica-protocolo-arte-20261128'
   workflow_dispatch:
 
 permissions:
@@ -113,6 +114,9 @@ jobs:
         env:
           VITE_ONESIGNAL_APP_ID: ${{ vars.ONESIGNAL_APP_ID }}
         run: npm run build
+
+      - name: Lint art synthesis
+        run: npx eslint src/data/criticalArtSynthesis.js src/components/critical/exhibition/ExhibitionSynthesis.jsx
 
       - name: Smoke responsive art exhibition
         run: node tests/critical-art-exhibition-browser-smoke.mjs

@@ -181,6 +181,34 @@ try{
   await until(()=>evaluate("Boolean(document.querySelector('.da-art-expo-entry a'))"),'entrada de materia')
   await click('.da-art-expo-entry a')
   await until(()=>chapterReady('introduccion'),'entrada de materia a introducción')
+  // La síntesis se prueba por ruta directa para no depender del diseño de otros chats.
+  await send('Page.navigate',{url:url.replace('/introduccion','/sintesis')})
+  await until(()=>chapterReady('sintesis'),'capítulo X')
+  await until(()=>evaluate("Boolean(document.querySelector('.art-expo-synthesis-choices'))"),'síntesis interactiva')
+  for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
+    await until(()=>evaluate('innerWidth==='+width),'viewport X')
+    for(const [i,id] of [[0,'lechowski'],[1,'nach'],[2,'guernica'],[3,'tiempos-modernos']]){
+      await evaluate("document.querySelectorAll('.art-expo-synthesis-choices button')["+i+"].click()")
+      await until(()=>evaluate("document.querySelector('.art-expo-synthesis-focus').dataset.work==="+JSON.stringify(id)),'obra '+id)
+      assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+3 && [...document.querySelectorAll('.art-expo-synthesis,.art-expo-synthesis-choices button,.art-expo-synthesis-focus-grid>div')].every(el=>el.scrollWidth<=el.clientWidth+3)"),'desborde X '+width+' '+id)
+    }
+    for(const [i,id] of [[0,'social'],[1,'form'],[2,'reading'],[3,'limit']]){
+      await evaluate("document.querySelectorAll('.art-expo-synthesis-lenses button')["+i+"].click()")
+      await until(()=>evaluate("document.querySelector('.art-expo-synthesis-matrix').dataset.lens==="+JSON.stringify(id)),'criterio '+id)
+      assert.equal(await evaluate("document.querySelectorAll('.art-expo-synthesis-matrix article').length"),4)
+      assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+3 && [...document.querySelectorAll('.art-expo-synthesis-matrix,.art-expo-synthesis-matrix article,.art-expo-synthesis-lenses button')].every(el=>el.scrollWidth<=el.clientWidth+3)"),'desborde comparación '+width+' '+id)
+    }
+    console.log('OK capítulo X',width,height)
+  }
+  await click('.art-expo-prev')
+  await until(()=>chapterReady('tiempos-modernos'),'anterior X')
+  await click('.art-expo-next')
+  await until(()=>chapterReady('sintesis'),'retorno X')
+  await click('.art-expo-next')
+  await until(()=>chapterReady('conclusion'),'siguiente X')
+  await click('.art-expo-prev')
+  await until(()=>chapterReady('sintesis'),'retorno desde conclusión')
   console.log('OK navegación, índice, estado y recuperación')
 } finally {
   ws?.close(); browser?.kill('SIGTERM'); server.kill('SIGTERM'); await sleep(180)
