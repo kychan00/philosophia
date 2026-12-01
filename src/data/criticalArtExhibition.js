@@ -55,7 +55,7 @@ const registry = [
   {
     "id": "conclusion",
     "sourceTitle": "Conclusión",
-    "interactive": false
+    "interactive": true
   }
 ]
 export const exhibitionChapters = registry.map((entry,index)=>{

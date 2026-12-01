@@ -18,6 +18,7 @@ const chapterViews={
   guernica:lazy(()=>import('../components/critical/exhibition/ExhibitionGuernica.jsx')),
   'tiempos-modernos':lazy(()=>import('../components/critical/exhibition/ExhibitionModernTimes.jsx')),
   sintesis:lazy(()=>import('../components/critical/exhibition/ExhibitionSynthesis.jsx')),
+  conclusion:lazy(()=>import('../components/critical/exhibition/ExhibitionConclusion.jsx')),
 }
 
 function ChapterIndex({current}){

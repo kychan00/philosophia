@@ -251,6 +251,25 @@ try{
   await until(()=>chapterReady('sintesis'),'retorno X')
   await click('.art-expo-next')
   await until(()=>chapterReady('conclusion'),'siguiente X')
+  await until(()=>evaluate("Boolean(document.querySelector('.art-expo-conclusion-moments'))"),'capítulo XI interactivo')
+  for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
+    await until(()=>evaluate('innerWidth==='+width),'viewport XI')
+    for(const [i,id] of [[0,'experiencia'],[1,'reconocimiento'],[2,'cuestionamiento']]){
+      await evaluate("document.querySelectorAll('.art-expo-conclusion-moments button')["+i+"].click()")
+      await until(()=>evaluate("document.querySelector('.art-expo-conclusion-detail').dataset.moment==="+JSON.stringify(id)),'momento XI '+id)
+      assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+3 && [...document.querySelectorAll('.art-expo-conclusion,.art-expo-conclusion-moments button,.art-expo-conclusion-detail,.art-expo-conclusion-finale,.art-expo-conclusion-links a')].every(el=>el.scrollWidth<=el.clientWidth+3)"),'desborde XI '+width+' '+id)
+    }
+    await evaluate("document.querySelectorAll('.art-expo-conclusion-defense details').forEach(el=>el.open=true)")
+    assert.ok(await evaluate("document.querySelectorAll('.art-expo-conclusion-defense details[open]').length===4 && document.documentElement.scrollWidth<=innerWidth+3"))
+    await evaluate("document.querySelectorAll('.art-expo-conclusion-defense details').forEach(el=>el.open=false)")
+    assert.ok(await evaluate("document.querySelector('.art-expo-progress').getAttribute('aria-valuenow')==='11' && document.querySelector('.art-expo-next').textContent.includes('Volver a la materia')"))
+    console.log('OK capítulo XI',width,height)
+  }
+  await click('.art-expo-conclusion-links a')
+  await until(()=>chapterReady('introduccion'),'reinicio desde conclusión')
+  await send('Page.navigate',{url:url.replace('/introduccion','/conclusion')})
+  await until(()=>chapterReady('conclusion'),'enlace directo XI')
   await click('.art-expo-prev')
   await until(()=>chapterReady('sintesis'),'retorno desde conclusión')
   console.log('OK navegación, índice, estado y recuperación')

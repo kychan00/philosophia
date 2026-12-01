@@ -7,7 +7,7 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 test('registro único, contenido y navegación inversa',()=>{
   assert.equal(exhibitionChapters.length,11)
   assert.equal(new Set(exhibitionChapters.map(c=>c.id)).size,11)
-  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa','doble-caracter','lechowski','nach','guernica','tiempos-modernos','sintesis'])
+  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa','doble-caracter','lechowski','nach','guernica','tiempos-modernos','sintesis','conclusion'])
   for(const [i,c] of exhibitionChapters.entries()){
     assert.equal(c.number,i+1)
     assert.equal(c.paragraphs.join('\n\n'),monologue[i][2])
@@ -138,4 +138,17 @@ test('capítulo X: cuatro ejemplos, cuatro perspectivas y retorno a hipótesis',
   assert.equal(exhibitionNeighbors('sintesis').next.id,'conclusion')
   const module=read('src/components/critical/exhibition/ExhibitionSynthesis.jsx')
   for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionSynthesis.css','defenseGuide.scope.hypothesis',"exhibitionRoute('conclusion')"])assert.ok(module.includes(token))
+})
+
+import { conclusionMoments, conclusionObjections } from '../src/data/criticalArtConclusion.js'
+test('capítulo XI: conclusión, alcance y regreso a la materia',()=>{
+  assert.deepEqual(conclusionMoments.map(m=>m.id),['experiencia','reconocimiento','cuestionamiento'])
+  assert.ok(conclusionMoments.every(m=>m.body&&m.limit&&exhibitionChapter(m.back)))
+  assert.equal(conclusionObjections.length,4)
+  assert.ok(conclusionObjections.every(o=>o.question&&o.answer))
+  assert.equal(exhibitionNeighbors('conclusion').previous.id,'sintesis')
+  assert.equal(exhibitionNeighbors('conclusion').next,null)
+  assert.ok(exhibitionChapters.every(c=>c.interactive))
+  const module=read('src/components/critical/exhibition/ExhibitionConclusion.jsx')
+  for(const token of ['defenseGuide.scope.question','aria-pressed=','aria-live="polite"','role="img"','ExhibitionConclusion.css','El arte pertenece a la sociedad, pero no se agota en ella.',"exhibitionRoute('introduccion')",'exhibitionCourse'])assert.ok(module.includes(token))
 })
