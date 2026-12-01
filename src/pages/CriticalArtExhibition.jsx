@@ -15,6 +15,9 @@ const chapterViews={
   'doble-caracter':lazy(()=>import('../components/critical/exhibition/ExhibitionDoubleCharacter.jsx')),
   lechowski:lazy(()=>import('../components/critical/exhibition/ExhibitionLechowski.jsx')),
   nach:lazy(()=>import('../components/critical/exhibition/ExhibitionNach.jsx')),
+  guernica:lazy(()=>import('../components/critical/exhibition/ExhibitionGuernica.jsx')),
+  'tiempos-modernos':lazy(()=>import('../components/critical/exhibition/ExhibitionModernTimes.jsx')),
+  sintesis:lazy(()=>import('../components/critical/exhibition/ExhibitionSynthesis.jsx')),
 }
 
 function ChapterIndex({current}){
