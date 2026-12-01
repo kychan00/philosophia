@@ -20,7 +20,7 @@ const registry = [
   {
     "id": "dialectica-negativa",
     "sourceTitle": "La dialéctica negativa",
-    "interactive": false
+    "interactive": true
   },
   {
     "id": "doble-caracter",
@@ -155,5 +155,91 @@ export const hypothesisCases = [
     "scene": "Una obra reelabora el sufrimiento y las tensiones sociales mediante su organización expresiva.",
     "reading": "Nuestra hipótesis examina si la configuración formal de la obra hace perceptibles antagonismos sociales sin reducirse a repetirlos, justificarlos o encubrirlos. Forma y contenido se determinan mutuamente; no son ingredientes independientes.",
     "limit": "Es una posibilidad que exige argumentación, no una prueba automática de criticidad."
+  }
+]
+
+// Reconstrucción secundaria: Garrido de Anda (2025), pp. 146–156. Ejemplos propios.
+export const dialecticConcepts = [
+  {
+    "id": "no-identidad",
+    "roman": "I",
+    "title": "No-identidad",
+    "question": "¿Qué escapa al concepto?",
+    "pages": "146–148",
+    "definition": "El concepto es necesario para conocer, pero no agota las determinaciones del objeto. La dialéctica negativa cuestiona la pretensión de identidad completa entre pensamiento y realidad: no elimina los conceptos, sino que los vuelve sensibles a aquello que excluyen.",
+    "example": "Clasificar una canción como mercancía puede ser pertinente. Sin embargo, esa clasificación no explica por sí sola su arreglo, las tensiones de su letra ni su posible carácter crítico.",
+    "limit": "No-identidad no significa renunciar a conocer ni que cualquier interpretación sea válida."
+  },
+  {
+    "id": "mediacion",
+    "roman": "II",
+    "title": "Mediación",
+    "question": "¿Cómo se constituye el objeto?",
+    "pages": "149–151",
+    "definition": "Las determinaciones históricas y sociales no son solamente factores externos que afectan una cosa ya formada. Participan en su constitución. La mediación es una relación dinámica y constitutiva, no un punto medio entre dos polos aislados.",
+    "example": "La configuración de una canción presupone técnicas, géneros, prácticas de escucha y condiciones históricas. La obra reorganiza esos materiales; su relativa autonomía no equivale a una existencia fuera de la sociedad.",
+    "limit": "La mediación social no permite deducir mecánicamente cada rasgo de una obra a partir de su contexto."
+  },
+  {
+    "id": "critica-inmanente",
+    "roman": "III",
+    "title": "Crítica inmanente",
+    "question": "¿Qué contradice sus propias premisas?",
+    "pages": "152–153",
+    "definition": "Procedimiento desarrollado por Adorno, con antecedentes en Hegel y Marx. En lugar de juzgar el objeto únicamente desde un criterio externo, reconstruye sus propias pretensiones, determinaciones y ley formal, para revelar las tensiones que las atraviesan.",
+    "example": "Si una sociedad proclama la libertad mientras sus condiciones materiales restringen la libertad efectiva, la crítica confronta esa promesa con la realidad. En una obra, también cabe examinar si su organización contradice o complica lo que declara explícitamente.",
+    "limit": "No basta detectar una incoherencia verbal: debe justificarse la relación entre la contradicción y las condiciones reales. La crítica no resuelve por sí sola el antagonismo material."
+  },
+  {
+    "id": "constelaciones",
+    "roman": "IV",
+    "title": "Constelaciones",
+    "question": "¿Cómo comprender sin reducir?",
+    "pages": "154–156",
+    "definition": "Adorno configura conceptos en torno al objeto, en diálogo con el pensamiento de Benjamin. Sus relaciones deben revelar las determinaciones históricas y singulares de lo estudiado, no imponerle una clasificación arbitraria. Una nueva determinación puede exigir reorganizar la configuración completa.",
+    "example": "Para interpretar una canción, podemos vincular forma, expresión, historia, sufrimiento y mercancía. La cuestión no es sumar etiquetas: hay que justificar por qué una relación concreta ilumina la obra y revisar la configuración cuando la evidencia lo exige.",
+    "limit": "Una constelación no es cualquier mapa de conceptos, ni una totalidad definitiva que agote al objeto."
+  }
+]
+export const constellationRelations = [
+  {
+    "id": "forma",
+    "label": "Forma",
+    "x": 320,
+    "y": 54,
+    "description": "Examinar la organización poética y sonora.",
+    "links": "Forma ↔ expresión: la organización artística configura cómo se experimenta el sufrimiento."
+  },
+  {
+    "id": "expresion",
+    "label": "Expresión",
+    "x": 525,
+    "y": 140,
+    "description": "Interpretar las tensiones expresivas de la obra.",
+    "links": "Expresión ↔ sufrimiento: no todo dolor expresado implica una contradicción social; debe justificarse el nexo."
+  },
+  {
+    "id": "sufrimiento",
+    "label": "Sufrimiento",
+    "x": 445,
+    "y": 300,
+    "description": "Preguntar por las condiciones que lo producen.",
+    "links": "Sufrimiento ↔ historia: las experiencias afectivas pueden estar socialmente mediadas."
+  },
+  {
+    "id": "mercancia",
+    "label": "Mercancía",
+    "x": 195,
+    "y": 300,
+    "description": "Investigar las condiciones de producción y circulación.",
+    "links": "Mercancía ↔ forma: la circulación comercial no agota el sentido de la configuración artística."
+  },
+  {
+    "id": "historia",
+    "label": "Historia",
+    "x": 115,
+    "y": 140,
+    "description": "Reconstruir las condiciones históricas del material.",
+    "links": "Historia ↔ forma: las técnicas y géneros contienen determinaciones históricas sedimentadas."
   }
 ]

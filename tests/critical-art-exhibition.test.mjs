@@ -7,7 +7,7 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 test('registro único, contenido y navegación inversa',()=>{
   assert.equal(exhibitionChapters.length,11)
   assert.equal(new Set(exhibitionChapters.map(c=>c.id)).size,11)
-  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis'])
+  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa'])
   for(const [i,c] of exhibitionChapters.entries()){
     assert.equal(c.number,i+1)
     assert.equal(c.paragraphs.join('\n\n'),monologue[i][2])
@@ -54,4 +54,15 @@ test('capítulo III: hipótesis vigente, contrastes y límites',()=>{
   assert.ok(defenseGuide.scope.hypothesis.includes('puede surgir'))
   const module=read('src/components/critical/exhibition/ExhibitionHypothesis.jsx')
   for(const token of ['defenseGuide.scope.hypothesis','aria-pressed=','aria-live="polite"','role="img"','ExhibitionHypothesis.css',"exhibitionRoute('dialectica-negativa')"])assert.ok(module.includes(token))
+})
+
+import { dialecticConcepts, constellationRelations } from '../src/data/criticalArtExhibition.js'
+test('capítulo IV: conceptos, fuente secundaria y constelación',()=>{
+  assert.deepEqual(dialecticConcepts.map(c=>c.id),['no-identidad','mediacion','critica-inmanente','constelaciones'])
+  assert.ok(dialecticConcepts.every(c=>c.definition&&c.example&&c.limit&&c.pages))
+  assert.equal(constellationRelations.length,5)
+  assert.equal(new Set(constellationRelations.map(n=>n.id)).size,5)
+  assert.ok(constellationRelations.every(n=>n.links&&n.description&&n.x>=59&&n.x<=581&&n.y>=18&&n.y<=342))
+  const module=read('src/components/critical/exhibition/ExhibitionNegativeDialectics.jsx')
+  for(const token of ['Adorno: fundamento filosófico','fuente secundaria','aria-pressed=','aria-live="polite"','role="img"','ExhibitionNegativeDialectics.css',"exhibitionRoute('doble-caracter')"])assert.ok(module.includes(token))
 })

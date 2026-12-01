@@ -11,6 +11,7 @@ const chapterViews={
   introduccion:lazy(()=>import('../components/critical/exhibition/ExhibitionIntroduction.jsx')),
   'objeto-problematica-problema':lazy(()=>import('../components/critical/exhibition/ExhibitionResearchProblem.jsx')),
   hipotesis:lazy(()=>import('../components/critical/exhibition/ExhibitionHypothesis.jsx')),
+  'dialectica-negativa':lazy(()=>import('../components/critical/exhibition/ExhibitionNegativeDialectics.jsx')),
 }
 
 function ChapterIndex({current}){

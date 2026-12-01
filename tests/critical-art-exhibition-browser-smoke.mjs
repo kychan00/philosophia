@@ -77,6 +77,30 @@ try{
   }
   await click('.art-expo-next')
   await until(()=>chapterReady('dialectica-negativa'),'capítulo IV')
+  await until(()=>evaluate("Boolean(document.querySelector('.art-expo-dialectic-choices'))"),'capítulo IV interactivo')
+  for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
+    await until(()=>evaluate('innerWidth==='+width),'viewport IV')
+    for(const [i,id] of [[0,'no-identidad'],[1,'mediacion'],[2,'critica-inmanente'],[3,'constelaciones']]){
+      await evaluate("document.querySelectorAll('.art-expo-dialectic-choices button')["+i+"].click()")
+      await until(()=>evaluate("document.querySelector('.art-expo-dialectic-detail').dataset.concept==="+JSON.stringify(id)),'concepto '+id)
+      await evaluate("document.querySelector('.art-expo-dialectic-action').click()")
+      await until(()=>evaluate("document.querySelector('.art-expo-dialectic-action').getAttribute('aria-pressed')==='true'"),'escena '+id)
+      if(id==='constelaciones'){
+        await until(()=>evaluate("document.querySelectorAll('.art-expo-constellation-buttons button').length===5"),'constelación')
+        for(const [j,key] of [[0,'forma'],[1,'expresion'],[2,'sufrimiento'],[3,'mercancia'],[4,'historia']]){
+          await evaluate("document.querySelectorAll('.art-expo-constellation-buttons button')["+j+"].click()")
+          await until(()=>evaluate("document.querySelector('.art-expo-constellation-reading').dataset.relation==="+JSON.stringify(key)),'mediación '+key)
+        }
+      }
+      assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+3 && [...document.querySelectorAll('.art-expo-dialectic,.art-expo-dialectic-choices button,.art-expo-dialectic-detail,.art-expo-constellation,.art-expo-constellation-buttons button')].every(el=>el.scrollWidth<=el.clientWidth+3)"),'desborde IV '+width+' '+id)
+    }
+    console.log('OK capítulo IV',width,height)
+  }
+  await click('.art-expo-next')
+  await until(()=>chapterReady('doble-caracter'),'capítulo V')
+  await click('.art-expo-prev')
+  await until(()=>chapterReady('dialectica-negativa'),'volver a capítulo IV')
   await click('.art-expo-prev')
   await until(()=>chapterReady('hipotesis'),'volver a capítulo III')
   await click('.art-expo-prev')
