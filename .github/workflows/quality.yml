@@ -32,6 +32,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Validate Pages artifact readiness guard
+        run: node --test tests/pages-artifact-readiness.test.mjs
+
       - name: Validate 2D invariants
         run: npm run test:2d
 
