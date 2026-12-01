@@ -193,3 +193,11 @@
 .da-evaluation strong small{display:block;color:var(--da-ink);font:700 .75rem Arial,sans-serif}
 .da-evaluation p{font:400 .95rem/1.7 Arial,sans-serif}
 @media(max-width:650px){.da-program-list article{grid-template-columns:35px 1fr;gap:8px}.da-program-list article b{grid-column:2}}
+
+.da .da-art-expo-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;background:#352023;color:#f2e6ce;border:5px double #b58d55;padding:clamp(18px,4vw,42px);overflow-wrap:anywhere}
+.da .da-art-expo-entry h2{font:400 clamp(1.8rem,4vw,3.2rem)/1.12 Georgia,serif;margin:12px 0}
+.da .da-art-expo-entry span{font:700 .72rem/1.5 Arial,sans-serif;letter-spacing:.09em;color:#e6c389}
+.da .da-art-expo-entry p{max-width:65ch;line-height:1.6}
+.da .da-art-expo-entry a{min-width:0;border:1px solid #e6c389;padding:15px;color:#f2e6ce;line-height:1.45;text-align:center}
+.da .da-art-expo-entry a:focus-visible{outline:3px solid #e6c389;outline-offset:3px}
+@media(max-width:700px){.da .da-art-expo-entry{grid-template-columns:minmax(0,1fr)}}

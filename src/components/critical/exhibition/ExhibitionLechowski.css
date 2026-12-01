@@ -1,0 +1,32 @@
+/* Capítulo VI: nocturno jazzístico dentro del marco barroco compartido. */
+.art-expo .art-expo-jazz{--jazz-night:#18232d;--jazz-panel:#24333e;--jazz-line:#8c795d;--jazz-gold:#e4c89b;--jazz-muted:#c4d2dc;margin:18px 0;padding:clamp(14px,3vw,34px);border:5px double var(--jazz-line);background:radial-gradient(ellipse at top,#2e404e 0,transparent 65%),var(--jazz-night)}
+.art-expo .art-expo-jazz-credit{color:var(--jazz-gold);font-style:italic}
+.art-expo .art-expo-jazz-lead{max-width:74ch;color:var(--jazz-muted);font-size:clamp(1.05rem,2vw,1.28rem)}
+.art-expo .art-expo-jazz-listen{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;border:1px solid var(--jazz-line);background:#111a22;padding:14px;margin:18px 0}
+.art-expo .art-expo-jazz-listen>span{font-size:2rem;color:var(--jazz-gold)}
+.art-expo .art-expo-jazz-listen p{color:var(--jazz-muted);font-size:.9rem;margin:4px 0 0}
+.art-expo .art-expo-jazz-listen a{border:1px solid var(--jazz-gold);padding:10px 14px;min-height:44px;text-align:center;text-decoration:none;color:var(--jazz-gold)}
+.art-expo .art-expo-jazz-engraving{display:block;width:100%;height:auto;max-width:850px;margin:auto;border:1px solid var(--jazz-line)}
+.art-expo .art-expo-jazz-symbol{opacity:.36}
+.art-expo .art-expo-jazz-symbol[data-active=true]{opacity:1}
+.art-expo .art-expo-jazz-scenes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 14px}
+.art-expo .art-expo-jazz-scenes button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:clamp(10px,2vw,18px);min-height:108px;border:1px solid var(--jazz-line);background:#111a22;overflow-wrap:anywhere}
+.art-expo .art-expo-jazz-scenes button>span{color:var(--jazz-gold);font-size:1.3rem}
+.art-expo .art-expo-jazz-scenes button strong{font-size:1.1rem}
+.art-expo .art-expo-jazz-scenes button small{font:400 .78rem/1.5 Arial,sans-serif;color:var(--jazz-muted)}
+.art-expo .art-expo-jazz-scenes button[aria-pressed=true],.art-expo .art-expo-jazz-layers button[aria-pressed=true]{background:#3a424b;border-color:var(--jazz-gold);box-shadow:inset 0 0 0 1px var(--jazz-gold)}
+.art-expo .art-expo-jazz-detail{padding:clamp(12px,3vw,28px);border:1px solid var(--jazz-line);background:#111a22}
+.art-expo .art-expo-jazz-layers{display:flex;flex-wrap:wrap;gap:8px}
+.art-expo .art-expo-jazz-layers button{flex:1 1 150px;min-height:44px;padding:10px 12px;border:1px solid var(--jazz-line);background:var(--jazz-panel);overflow-wrap:anywhere}
+.art-expo .art-expo-jazz-reading{padding:16px;border-left:3px solid var(--jazz-gold);background:var(--jazz-panel);margin-top:14px}
+.art-expo .art-expo-jazz-reading strong,.art-expo .art-expo-jazz h4{color:var(--jazz-gold)}
+.art-expo .art-expo-jazz-reading p{margin:8px 0 0;max-width:74ch}
+.art-expo .art-expo-jazz .art-expo-fold{background:#17232d;border-color:var(--jazz-line)}
+.art-expo .art-expo-jazz-synthesis{margin-top:26px;padding-top:24px;border-top:3px double var(--jazz-line)}
+.art-expo .art-expo-jazz-triptych{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.art-expo .art-expo-jazz-triptych article{padding:14px;border:1px solid var(--jazz-line);background:#111a22}
+.art-expo .art-expo-jazz-triptych h4{font-size:1.1rem;margin:0 0 8px}
+.art-expo .art-expo-jazz-triptych p{margin:0}
+@media(max-width:900px){.art-expo .art-expo-jazz-scenes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.art-expo .art-expo-jazz-scenes,.art-expo .art-expo-jazz-triptych{grid-template-columns:minmax(0,1fr)}.art-expo .art-expo-jazz-scenes button{min-height:60px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;align-items:center}.art-expo .art-expo-jazz-scenes button small{grid-column:2}.art-expo .art-expo-jazz-listen{grid-template-columns:auto minmax(0,1fr)}.art-expo .art-expo-jazz-listen a{grid-column:1/-1}.art-expo .art-expo-jazz-layers button{flex-basis:100%}}
+@media print{.art-expo .art-expo-jazz{--jazz-gold:#6b4320;--jazz-muted:#444;--jazz-panel:#fff;background:#fff}.art-expo .art-expo-jazz-detail,.art-expo .art-expo-jazz-listen,.art-expo .art-expo-jazz-triptych article,.art-expo .art-expo-jazz .art-expo-fold{background:#fff}.art-expo .art-expo-jazz-scenes,.art-expo .art-expo-jazz-layers{display:none}}
