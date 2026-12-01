@@ -15,7 +15,7 @@ const registry = [
   {
     "id": "hipotesis",
     "sourceTitle": "Hipótesis",
-    "interactive": false
+    "interactive": true
   },
   {
     "id": "dialectica-negativa",
@@ -124,5 +124,36 @@ export const researchStations = [
     "body": "De esa tensión surge una cuestión rectora que exige una respuesta argumentada. No presupone que toda obra sea crítica ni que la autonomía garantice resistencia.",
     "example": "La pregunta permite interpretar obras musicales, pictóricas y cinematográficas sin convertir ninguna en el objeto central.",
     "key": "El problema organiza el argumento; la hipótesis propone una respuesta provisional."
+  }
+]
+
+// Casos hipotéticos de contraste; elaboraciones propias, no ejemplos atribuidos a Adorno.
+export const hypothesisCases = [
+  {
+    "id": "mensaje",
+    "roman": "I",
+    "label": "Denuncia explícita",
+    "subtitle": "¿Basta lo que se dice?",
+    "scene": "Una canción afirma que la sociedad es injusta.",
+    "reading": "La denuncia proporciona un contenido que puede ser relevante, pero no demuestra por sí misma su verdad ni su negatividad estética. Es necesario examinar cómo está configurado ese contenido y qué contradicciones revela u oculta.",
+    "limit": "Protestar no equivale necesariamente a ejercer una crítica estética."
+  },
+  {
+    "id": "forma",
+    "roman": "II",
+    "label": "Innovación formal",
+    "subtitle": "¿Basta la novedad?",
+    "scene": "Una obra altera las convenciones de su género.",
+    "reading": "La innovación puede abrir posibilidades expresivas, pero no garantiza resistencia social. Una novedad también puede convertirse en una fórmula de consumo. Importa la relación concreta entre la organización de la obra y sus mediaciones.",
+    "limit": "Lo novedoso no es automáticamente crítico."
+  },
+  {
+    "id": "articulacion",
+    "roman": "III",
+    "label": "Forma y contradicción",
+    "subtitle": "¿Qué relación importa?",
+    "scene": "Una obra reelabora el sufrimiento y las tensiones sociales mediante su organización expresiva.",
+    "reading": "Nuestra hipótesis examina si la configuración formal de la obra hace perceptibles antagonismos sociales sin reducirse a repetirlos, justificarlos o encubrirlos. Forma y contenido se determinan mutuamente; no son ingredientes independientes.",
+    "limit": "Es una posibilidad que exige argumentación, no una prueba automática de criticidad."
   }
 ]

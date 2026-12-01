@@ -7,7 +7,7 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 test('registro único, contenido y navegación inversa',()=>{
   assert.equal(exhibitionChapters.length,11)
   assert.equal(new Set(exhibitionChapters.map(c=>c.id)).size,11)
-  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema'])
+  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis'])
   for(const [i,c] of exhibitionChapters.entries()){
     assert.equal(c.number,i+1)
     assert.equal(c.paragraphs.join('\n\n'),monologue[i][2])
@@ -45,4 +45,13 @@ test('capítulo II: estaciones y formulaciones',()=>{
   for(const field of ['object','problematic','question'])assert.ok(defenseGuide.scope[field]&&module.includes('defenseGuide.scope.'+field))
   for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionResearchProblem.css'])assert.ok(module.includes(token))
   assert.ok(module.includes("exhibitionRoute('hipotesis')"))
+})
+
+import { hypothesisCases } from '../src/data/criticalArtExhibition.js'
+test('capítulo III: hipótesis vigente, contrastes y límites',()=>{
+  assert.deepEqual(hypothesisCases.map(c=>c.id),['mensaje','forma','articulacion'])
+  assert.ok(hypothesisCases.every(c=>c.scene&&c.reading&&c.limit))
+  assert.ok(defenseGuide.scope.hypothesis.includes('puede surgir'))
+  const module=read('src/components/critical/exhibition/ExhibitionHypothesis.jsx')
+  for(const token of ['defenseGuide.scope.hypothesis','aria-pressed=','aria-live="polite"','role="img"','ExhibitionHypothesis.css',"exhibitionRoute('dialectica-negativa')"])assert.ok(module.includes(token))
 })

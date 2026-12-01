@@ -1,0 +1,27 @@
+/* Capítulo III. Estilos locales, sin dependencias ni posiciones fijas. */
+.art-expo .art-expo-hypothesis{margin:18px 0;padding:clamp(14px,3vw,34px);border:5px double var(--ae-line);background:var(--ae-panel)}
+.art-expo .art-expo-hypothesis>p:not(.art-expo-eyebrow){max-width:74ch;color:var(--ae-muted)}
+.art-expo .art-expo-hypothesis-thesis{margin:18px 0;padding:clamp(14px,3vw,26px);border:3px double var(--ae-gold);background:var(--ae-wine)}
+.art-expo .art-expo-hypothesis-thesis span{font:700 .75rem/1.5 Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ae-gold)}
+.art-expo .art-expo-hypothesis-thesis p{font-size:clamp(1.1rem,2.3vw,1.55rem);line-height:1.5;margin:10px 0 0}
+.art-expo .art-expo-hypothesis-engraving{display:block;width:100%;height:auto;border:1px solid var(--ae-line)}
+.art-expo .art-expo-hypothesis-symbol{opacity:.55}
+.art-expo .art-expo-hypothesis-symbol[data-active=true]{opacity:1}
+.art-expo .art-expo-hypothesis-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 14px}
+.art-expo .art-expo-hypothesis-choices button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;border:1px solid var(--ae-line);background:#21191a;padding:clamp(12px,2vw,20px);min-height:104px;overflow-wrap:anywhere}
+.art-expo .art-expo-hypothesis-choices button[aria-pressed=true]{background:var(--ae-wine);border-color:var(--ae-gold);box-shadow:inset 0 0 0 1px var(--ae-gold)}
+.art-expo .art-expo-hypothesis-choices button>span{font-size:1.4rem;color:var(--ae-gold)}
+.art-expo .art-expo-hypothesis-choices button strong{font-size:1.14rem}
+.art-expo .art-expo-hypothesis-choices button small{font:400 .78rem/1.5 Arial,sans-serif;color:var(--ae-muted)}
+.art-expo .art-expo-hypothesis-detail{padding:clamp(12px,3vw,28px);background:#21191a;border:1px solid var(--ae-line)}
+.art-expo .art-expo-hypothesis-detail>p:not(.art-expo-eyebrow){max-width:74ch;font-size:clamp(1rem,1.6vw,1.16rem)}
+.art-expo .art-expo-hypothesis-scene{border-bottom:1px solid var(--ae-line);padding-bottom:12px;font-style:italic}
+.art-expo .art-expo-hypothesis-relation{border-top:3px double var(--ae-line);padding-top:24px;margin-top:28px}
+.art-expo .art-expo-hypothesis-terms{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
+.art-expo .art-expo-hypothesis-terms article{padding:14px;border:1px solid var(--ae-line);background:var(--ae-bg)}
+.art-expo .art-expo-hypothesis-terms h4{font-size:1.1rem;color:var(--ae-gold);margin:0 0 8px}
+.art-expo .art-expo-hypothesis-terms p{margin:0;line-height:1.6}
+.art-expo .art-expo-hypothesis-terms>span{align-self:center;color:var(--ae-gold);font-size:1.6rem;text-align:center}
+.art-expo .art-expo-hypothesis-result{padding:14px;border:3px double var(--ae-gold);text-align:center;background:var(--ae-wine)}
+@media(max-width:700px){.art-expo .art-expo-hypothesis-choices,.art-expo .art-expo-hypothesis-terms{grid-template-columns:minmax(0,1fr)}.art-expo .art-expo-hypothesis-choices button{min-height:60px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 12px}.art-expo .art-expo-hypothesis-choices button small{grid-column:2}.art-expo .art-expo-hypothesis-terms>span{transform:rotate(90deg)}}
+@media print{.art-expo .art-expo-hypothesis-detail,.art-expo .art-expo-hypothesis-terms article{background:#fff}.art-expo .art-expo-hypothesis-choices{display:none}}

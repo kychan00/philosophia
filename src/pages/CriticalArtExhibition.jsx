@@ -10,6 +10,7 @@ const protocolPath='/tareas/teoria-critica/proyecto-final/arte-contradiccion'
 const chapterViews={
   introduccion:lazy(()=>import('../components/critical/exhibition/ExhibitionIntroduction.jsx')),
   'objeto-problematica-problema':lazy(()=>import('../components/critical/exhibition/ExhibitionResearchProblem.jsx')),
+  hipotesis:lazy(()=>import('../components/critical/exhibition/ExhibitionHypothesis.jsx')),
 }
 
 function ChapterIndex({current}){

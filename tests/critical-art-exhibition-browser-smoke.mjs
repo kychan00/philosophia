@@ -64,6 +64,21 @@ try{
   }
   await click('.art-expo-next')
   await until(()=>chapterReady('hipotesis'),'hipótesis')
+  await until(()=>evaluate("Boolean(document.querySelector('.art-expo-hypothesis-choices'))"),'capítulo III')
+  for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
+    await until(()=>evaluate('innerWidth==='+width),'viewport III')
+    for(const [i,id] of [[0,'mensaje'],[1,'forma'],[2,'articulacion']]){
+      await evaluate("document.querySelectorAll('.art-expo-hypothesis-choices button')["+i+"].click()")
+      await until(()=>evaluate("document.querySelectorAll('.art-expo-hypothesis-choices button')["+i+"].getAttribute('aria-pressed')==='true' && document.querySelector('.art-expo-hypothesis-detail').dataset.case==="+JSON.stringify(id)),'contraste '+id)
+      assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+3 && [...document.querySelectorAll('.art-expo-hypothesis,.art-expo-hypothesis-choices button,.art-expo-hypothesis-detail,.art-expo-hypothesis-thesis,.art-expo-hypothesis-terms article')].every(el=>el.scrollWidth<=el.clientWidth+3)"),'desborde III '+width+' '+id)
+    }
+    console.log('OK capítulo III',width,height)
+  }
+  await click('.art-expo-next')
+  await until(()=>chapterReady('dialectica-negativa'),'capítulo IV')
+  await click('.art-expo-prev')
+  await until(()=>chapterReady('hipotesis'),'volver a capítulo III')
   await click('.art-expo-prev')
   await until(()=>chapterReady('objeto-problematica-problema'),'volver a capítulo II')
   await click('.art-expo-prev')
