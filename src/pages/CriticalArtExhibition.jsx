@@ -13,6 +13,7 @@ const chapterViews={
   hipotesis:lazy(()=>import('../components/critical/exhibition/ExhibitionHypothesis.jsx')),
   'dialectica-negativa':lazy(()=>import('../components/critical/exhibition/ExhibitionNegativeDialectics.jsx')),
   'doble-caracter':lazy(()=>import('../components/critical/exhibition/ExhibitionDoubleCharacter.jsx')),
+  lechowski:lazy(()=>import('../components/critical/exhibition/ExhibitionLechowski.jsx')),
 }
 
 function ChapterIndex({current}){

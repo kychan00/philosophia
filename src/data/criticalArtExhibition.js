@@ -30,7 +30,7 @@ const registry = [
   {
     "id": "lechowski",
     "sourceTitle": "Rafael Lechowski: Por amor al odio",
-    "interactive": false
+    "interactive": true
   },
   {
     "id": "nach",
@@ -300,5 +300,61 @@ export const doubleCharacterExamples = [
     "social": "Subordinación del trabajador al ritmo industrial en Tiempos modernos.",
     "form": "Repetición de gestos, exageración corporal y comedia.",
     "reading": "Lectura propuesta: el humor puede hacer perceptible la reducción del trabajador a una función mecánica."
+  }
+]
+
+// Aplicaciones interpretativas del ejemplo musical; los hallazgos se consultan en criticalArtDefense.js.
+export const lechowskiScenes = [
+  {
+    "id": "injusticia",
+    "roman": "I",
+    "title": "Adaptarse a lo injusto",
+    "subtitle": "La vida social",
+    "findings": [
+      "Adaptación e injusticia",
+      "Primacía del dinero",
+      "Clase e intimidad"
+    ],
+    "form": "Juego verbal, contraste entre posiciones sociales y crítica de la primacía del dinero.",
+    "reading": "La tensión entre adaptación e injusticia y la desigualdad en una relación amorosa permiten investigar cómo lo social atraviesa la experiencia íntima.",
+    "limit": "La representación de diferencias de clase en una canción no demuestra una causalidad general."
+  },
+  {
+    "id": "ambivalencia",
+    "roman": "II",
+    "title": "Amar y odiar",
+    "subtitle": "El sujeto contradictorio",
+    "findings": [
+      "Sujeto contradictorio",
+      "Reflexión sobre el arte"
+    ],
+    "form": "Inversiones verbales, oposición de afectos y metáfora del jardín hostil.",
+    "reading": "La voz poética no es un sujeto emancipado ideal: sufre y también expresa rivalidad, sospecha y posesividad. La forma verbal mantiene abierta esa ambivalencia.",
+    "limit": "No confundir la voz poética con la biografía o psicología del autor."
+  },
+  {
+    "id": "melancolia",
+    "roman": "III",
+    "title": "El odio que suena triste",
+    "subtitle": "La configuración musical",
+    "findings": [
+      "Escucha · atmósfera y contraste"
+    ],
+    "form": "Contraste entre dureza verbal y acompañamiento jazzístico melancólico, según la escucha aportada.",
+    "reading": "La música puede alterar la experiencia del contenido verbal: el odio puede escucharse como vulnerabilidad, no únicamente como agresividad.",
+    "limit": "La semejanza perceptiva con Chet Baker no establece una influencia histórica; el audio no se ha cotejado independientemente."
+  },
+  {
+    "id": "apertura",
+    "roman": "IV",
+    "title": "Un final todavía abierto",
+    "subtitle": "La esperanza sin garantía",
+    "findings": [
+      "Objeción y cierre",
+      "Escucha · desenlace"
+    ],
+    "form": "Reiteración verbal de que aún es pronto y mayor presencia final del saxofón, según la escucha aportada.",
+    "reading": "El desenlace permite proponer una apertura temporal sin presentar las contradicciones sociales como materialmente superadas.",
+    "limit": "No afirmamos que exista una irresolución armónica ni que el saxofón aparezca sólo al final; faltan marcas temporales y cotejo sonoro."
   }
 ]

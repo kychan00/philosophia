@@ -117,6 +117,29 @@ try{
   }
   await click('.art-expo-next')
   await until(()=>chapterReady('lechowski'),'capítulo VI')
+  await until(()=>evaluate("Boolean(document.querySelector('.art-expo-jazz-scenes'))"),'capítulo VI interactivo')
+  assert.ok(await evaluate("document.querySelector('.art-expo-jazz-listen a').href.includes('9stvXyonnd8') && !document.querySelector('.art-expo-jazz iframe,.art-expo-jazz audio,.art-expo-jazz video')"))
+  for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
+    await until(()=>evaluate('innerWidth==='+width),'viewport VI')
+    for(const [i,id] of [[0,'injusticia'],[1,'ambivalencia'],[2,'melancolia'],[3,'apertura']]){
+      await evaluate("document.querySelectorAll('.art-expo-jazz-scenes button')["+i+"].click()")
+      await until(()=>evaluate("document.querySelector('.art-expo-jazz-detail').dataset.scene==="+JSON.stringify(id)),'escena '+id)
+      for(const [j,key] of [[0,'forma'],[1,'lectura'],[2,'limite']]){
+        await evaluate("document.querySelectorAll('.art-expo-jazz-layers button')["+j+"].click()")
+        await until(()=>evaluate("document.querySelector('.art-expo-jazz-reading').dataset.layer==="+JSON.stringify(key)),'capa '+key)
+        assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+3 && [...document.querySelectorAll('.art-expo-jazz,.art-expo-jazz-listen,.art-expo-jazz-scenes button,.art-expo-jazz-detail,.art-expo-jazz-layers button,.art-expo-jazz-reading,.art-expo-jazz-triptych article')].every(el=>el.scrollWidth<=el.clientWidth+3)"),'desborde VI '+width+' '+id+' '+key)
+      }
+      await evaluate("document.querySelector('.art-expo-jazz-detail details summary').click()")
+      assert.ok(await evaluate("document.querySelector('.art-expo-jazz-detail details').open && document.documentElement.scrollWidth<=innerWidth+3"))
+      await evaluate("document.querySelector('.art-expo-jazz-detail details summary').click()")
+    }
+    console.log('OK capítulo VI',width,height)
+  }
+  await click('.art-expo-next')
+  await until(()=>chapterReady('nach'),'capítulo VII')
+  await click('.art-expo-prev')
+  await until(()=>chapterReady('lechowski'),'volver a capítulo VI')
   await click('.art-expo-prev')
   await until(()=>chapterReady('doble-caracter'),'volver a capítulo V')
   await click('.art-expo-prev')

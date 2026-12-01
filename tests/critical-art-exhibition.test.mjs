@@ -7,7 +7,7 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 test('registro único, contenido y navegación inversa',()=>{
   assert.equal(exhibitionChapters.length,11)
   assert.equal(new Set(exhibitionChapters.map(c=>c.id)).size,11)
-  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa','doble-caracter'])
+  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa','doble-caracter','lechowski'])
   for(const [i,c] of exhibitionChapters.entries()){
     assert.equal(c.number,i+1)
     assert.equal(c.paragraphs.join('\n\n'),monologue[i][2])
@@ -76,4 +76,15 @@ test('capítulo V: doble carácter y ejemplos',()=>{
   assert.ok(doubleCharacterExamples.every(c=>c.social&&c.form&&c.reading))
   const module=read('src/components/critical/exhibition/ExhibitionDoubleCharacter.jsx')
   for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionDoubleCharacter.css',"exhibitionRoute('lechowski')",'Prestifilippo','Arroyo'])assert.ok(module.includes(token))
+})
+
+import { lechowskiScenes } from '../src/data/criticalArtExhibition.js'
+import { artDefense } from '../src/data/criticalArtDefense.js'
+test('capítulo VI: escenas, ocho hallazgos y límites de la escucha',()=>{
+  assert.deepEqual(lechowskiScenes.map(s=>s.id),['injusticia','ambivalencia','melancolia','apertura'])
+  assert.ok(lechowskiScenes.every(s=>s.form&&s.reading&&s.limit))
+  assert.deepEqual(lechowskiScenes.flatMap(s=>s.findings).sort(),artDefense.findings.map(([title])=>title).sort())
+  const module=read('src/components/critical/exhibition/ExhibitionLechowski.jsx')
+  for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionLechowski.css',"exhibitionRoute('nach')",'artDefense.findings','artDefense.sources','Sin reproducción automática'])assert.ok(module.includes(token))
+  assert.doesNotMatch(module,/<(?:audio|iframe|video)\b/)
 })
