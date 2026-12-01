@@ -103,10 +103,19 @@ jobs:
       - name: Lint Nietzsche canonical 2D
         run: npx eslint src/data/nietzscheTruthSystem24to33.js src/data/nietzscheTruthSystem33to37.js src/data/nietzscheTruthCrossRelations.js src/data/nietzscheTruthSystem2D.js src/components/nietzsche/NietzscheTruthNode.jsx src/components/nietzsche/NietzscheTruthSystem2D.jsx tests/nietzsche-truth-system-24-33.test.mjs tests/nietzsche-truth-system-33-37.test.mjs tests/nietzsche-cross-relations.test.mjs tests/nietzsche-system2d-canonical.test.mjs tests/nietzsche-system2d-browser-smoke.mjs tests/nietzsche-production-smoke.mjs
 
+      - name: Validate art exhibition registry and routes
+        run: node --test tests/critical-art-exhibition.test.mjs
+
+      - name: Lint art exhibition
+        run: npx eslint src/data/criticalArtExhibition.js src/pages/CriticalArtExhibition.jsx
+
       - name: Build
         env:
           VITE_ONESIGNAL_APP_ID: ${{ vars.ONESIGNAL_APP_ID }}
         run: npm run build
+
+      - name: Smoke responsive art exhibition
+        run: node tests/critical-art-exhibition-browser-smoke.mjs
 
       - name: Validate Ontología II class 4 November (desktop, iPad, phone)
         run: node tests/ontologia-class04nov-browser-smoke.mjs

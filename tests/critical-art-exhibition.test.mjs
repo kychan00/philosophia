@@ -1,0 +1,32 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {exhibitionBase,exhibitionChapters,exhibitionChapter,exhibitionNeighbors,exhibitionRoute,introductionLenses} from '../src/data/criticalArtExhibition.js'
+import {monologue} from '../src/data/criticalArtMonologue.js'
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
+test('registro único, contenido y navegación inversa',()=>{
+  assert.equal(exhibitionChapters.length,11)
+  assert.equal(new Set(exhibitionChapters.map(c=>c.id)).size,11)
+  assert.equal(exhibitionChapters.filter(c=>c.interactive).length,1)
+  for(const [i,c] of exhibitionChapters.entries()){
+    assert.equal(c.number,i+1)
+    assert.equal(c.paragraphs.join('\n\n'),monologue[i][2])
+    assert.equal(exhibitionChapter(c.id),c)
+    assert.equal(exhibitionRoute(c.id),exhibitionBase+'/'+c.id)
+    const {previous,next}=exhibitionNeighbors(c.id)
+    assert.equal(previous,exhibitionChapters[i-1]??null)
+    assert.equal(next,exhibitionChapters[i+1]??null)
+    if(next)assert.equal(exhibitionNeighbors(next.id).previous,c)
+  }
+  assert.equal(exhibitionChapter('no-existe'),undefined)
+  assert.deepEqual(exhibitionNeighbors('no-existe'),{previous:null,next:null})
+})
+test('interacciones, entrada y estado de diseño',()=>{
+  assert.deepEqual(introductionLenses.map(l=>l.id),['obra','sociedad','tension'])
+  assert.ok(introductionLenses.every(l=>l.body&&l.prompt))
+  const page=read('src/pages/CriticalArtExhibition.jsx')
+  for(const token of ['role="img"','aria-pressed=','Anterior y siguiente','Lectura base · diseño individual pendiente','Capítulo no encontrado'])assert.ok(page.includes(token))
+  assert.ok(read('src/App.jsx').includes(exhibitionBase+'/:chapterId'))
+  assert.ok(read('src/pages/DialecticalArchive.jsx').includes(exhibitionRoute('introduccion')))
+  assert.ok(read('src/pages/CriticalArtProtocol.jsx').includes(exhibitionRoute('introduccion')))
+})
