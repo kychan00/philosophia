@@ -1,0 +1,35 @@
+/* Capítulo VII: claroscuro industrial y acentos de cobre. Sin dependencias nuevas. */
+.art-expo .art-expo-nach{--nach-coal:#21191a;--nach-panel:#382626;--nach-line:#987451;--nach-gold:#e4c799;--nach-muted:#d6c2b4;margin:18px 0;padding:clamp(14px,3vw,34px);border:5px double var(--nach-line);background:radial-gradient(ellipse at top,#53332e 0,transparent 60%),var(--nach-coal)}
+.art-expo .art-expo-nach-credit{color:var(--nach-gold);font-style:italic}
+.art-expo .art-expo-nach-lead{max-width:74ch;color:var(--nach-muted);font-size:clamp(1.05rem,2vw,1.28rem)}
+.art-expo .art-expo-nach-listen{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;border:1px solid var(--nach-line);background:var(--nach-coal);padding:14px;margin:18px 0}
+.art-expo .art-expo-nach-listen p{margin:4px 0 0;color:var(--nach-muted);font-size:.9rem}
+.art-expo .art-expo-nach-listen a{min-height:44px;padding:10px 14px;border:1px solid var(--nach-gold);text-align:center;text-decoration:none;color:var(--nach-gold)}
+.art-expo .art-expo-nach-engraving{display:block;width:100%;height:auto;max-width:850px;margin:auto;border:1px solid var(--nach-line)}
+.art-expo .art-expo-nach-symbol{opacity:.36}
+.art-expo .art-expo-nach-symbol[data-active=true]{opacity:1}
+.art-expo .art-expo-nach-scenes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 14px}
+.art-expo .art-expo-nach-scenes button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:clamp(10px,2vw,18px);min-height:108px;border:1px solid var(--nach-line);background:var(--nach-coal);overflow-wrap:anywhere}
+.art-expo .art-expo-nach-scenes button>span{color:var(--nach-gold);font-size:1.3rem}
+.art-expo .art-expo-nach-scenes button strong{font-size:1.1rem}
+.art-expo .art-expo-nach-scenes button small{font:400 .78rem/1.5 Arial,sans-serif;color:var(--nach-muted)}
+.art-expo .art-expo-nach-scenes button[aria-pressed=true],.art-expo .art-expo-nach-layers button[aria-pressed=true],.art-expo .art-expo-nach-compare-buttons button[aria-pressed=true]{background:#633832;border-color:var(--nach-gold);box-shadow:inset 0 0 0 1px var(--nach-gold)}
+.art-expo .art-expo-nach-detail{padding:clamp(12px,3vw,28px);border:1px solid var(--nach-line);background:var(--nach-coal)}
+.art-expo .art-expo-nach-layers,.art-expo .art-expo-nach-compare-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.art-expo .art-expo-nach-layers button,.art-expo .art-expo-nach-compare-buttons button{flex:1 1 145px;min-height:44px;padding:10px 12px;border:1px solid var(--nach-line);background:var(--nach-panel);overflow-wrap:anywhere}
+.art-expo .art-expo-nach-reading{padding:16px;border-left:3px solid var(--nach-gold);background:var(--nach-panel);margin-top:14px}
+.art-expo .art-expo-nach-reading strong,.art-expo .art-expo-nach h4,.art-expo .art-expo-nach h5{color:var(--nach-gold)}
+.art-expo .art-expo-nach-reading p{margin:8px 0 0;max-width:74ch}
+.art-expo .art-expo-nach-contrast,.art-expo .art-expo-nach-context{margin-top:26px;padding-top:24px;border-top:3px double var(--nach-line)}
+.art-expo .art-expo-nach-compare-buttons button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+.art-expo .art-expo-nach-compare-buttons span{font:400 .8rem/1.5 Arial,sans-serif;color:var(--nach-muted)}
+.art-expo .art-expo-nach-comparison{margin:14px 0;padding:14px;border:1px solid var(--nach-line);background:var(--nach-coal)}
+.art-expo .art-expo-nach-comparison h4{margin:0 0 12px;font-size:1.3rem}
+.art-expo .art-expo-nach-triptych{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.art-expo .art-expo-nach-triptych article{padding:12px;border:1px solid var(--nach-line);background:var(--nach-panel)}
+.art-expo .art-expo-nach-triptych h5{font-size:1rem;margin:0 0 8px}
+.art-expo .art-expo-nach-triptych p{margin:0}
+.art-expo .art-expo-nach .art-expo-fold{background:var(--nach-coal);border-color:var(--nach-line)}
+@media(max-width:900px){.art-expo .art-expo-nach-scenes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.art-expo .art-expo-nach-scenes,.art-expo .art-expo-nach-triptych,.art-expo .art-expo-nach-listen{grid-template-columns:minmax(0,1fr)}.art-expo .art-expo-nach-scenes button{min-height:60px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;align-items:center}.art-expo .art-expo-nach-scenes button small{grid-column:2}.art-expo .art-expo-nach-layers button{flex-basis:100%}}
+@media print{.art-expo .art-expo-nach{--nach-coal:#fff;--nach-panel:#fff;--nach-gold:#6b4320;--nach-muted:#444;background:#fff}.art-expo .art-expo-nach-scenes,.art-expo .art-expo-nach-layers,.art-expo .art-expo-nach-compare-buttons{display:none}}
