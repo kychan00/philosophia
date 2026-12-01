@@ -175,6 +175,31 @@ try{
   await until(()=>chapterReady('objeto-problematica-problema'),'volver a capítulo II')
   await click('.art-expo-prev')
   await until(()=>chapterReady('introduccion'),'anterior')
+  await send('Page.navigate',{url:url.replace('/introduccion','/tiempos-modernos')})
+  await until(()=>chapterReady('tiempos-modernos'),'capítulo IX')
+  await until(()=>evaluate("Boolean(document.querySelector('.art-expo-modern-scenes'))"),'capítulo IX interactivo')
+  for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
+    await until(()=>evaluate('innerWidth==='+width),'viewport IX')
+    for(const [i,id] of [[0,'cadena'],[1,'comida'],[2,'engranajes'],[3,'camino']]){
+      await evaluate("document.querySelectorAll('.art-expo-modern-scenes button')["+i+"].click()")
+      await until(()=>evaluate("document.querySelector('.art-expo-modern-detail').dataset.scene==="+JSON.stringify(id)),'escena IX '+id)
+      for(const [j,key] of [[0,'forma'],[1,'lectura'],[2,'limite']]){
+        await evaluate("document.querySelectorAll('.art-expo-modern-layers button')["+j+"].click()")
+        await until(()=>evaluate("document.querySelector('.art-expo-modern-reading').dataset.layer==="+JSON.stringify(key)),'capa IX '+key)
+        assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+3 && [...document.querySelectorAll('.art-expo-modern,.art-expo-modern-scenes button,.art-expo-modern-detail,.art-expo-modern-layers button,.art-expo-modern-reading,.art-expo-modern-triptych article')].every(el=>el.scrollWidth<=el.clientWidth+3)"),'desborde IX '+width+' '+id+' '+key)
+      }
+    }
+    console.log('OK capítulo IX',width,height)
+  }
+  await click('.art-expo-prev')
+  await until(()=>chapterReady('guernica'),'IX a VIII')
+  await click('.art-expo-next')
+  await until(()=>chapterReady('tiempos-modernos'),'VIII a IX')
+  await click('.art-expo-next')
+  await until(()=>chapterReady('sintesis'),'IX a X')
+  await click('.art-expo-prev')
+  await until(()=>chapterReady('tiempos-modernos'),'X a IX')
   await send('Page.navigate',{url:url.replace('/introduccion','/no-existe')})
   await until(()=>evaluate("document.querySelector('.art-expo h1')?.textContent==='Capítulo no encontrado'"),'ruta desconocida')
   await send('Page.navigate',{url:url.split('#')[0]+'#/semestre/5/teoria-critica'})
