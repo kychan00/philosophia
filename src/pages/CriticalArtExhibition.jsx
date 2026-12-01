@@ -15,6 +15,7 @@ const chapterViews={
   'doble-caracter':lazy(()=>import('../components/critical/exhibition/ExhibitionDoubleCharacter.jsx')),
   lechowski:lazy(()=>import('../components/critical/exhibition/ExhibitionLechowski.jsx')),
   nach:lazy(()=>import('../components/critical/exhibition/ExhibitionNach.jsx')),
+  guernica:lazy(()=>import('../components/critical/exhibition/ExhibitionGuernica.jsx')),
 }
 
 function ChapterIndex({current}){

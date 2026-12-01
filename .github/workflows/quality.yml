@@ -107,7 +107,7 @@ jobs:
         run: node --test tests/critical-art-exhibition.test.mjs
 
       - name: Lint art exhibition
-        run: npx eslint src/data/criticalArtExhibition.js src/pages/CriticalArtExhibition.jsx src/components/critical/exhibition/ExhibitionIntroduction.jsx src/components/critical/exhibition/ExhibitionResearchProblem.jsx src/components/critical/exhibition/ExhibitionHypothesis.jsx src/components/critical/exhibition/ExhibitionNegativeDialectics.jsx src/components/critical/exhibition/ExhibitionDoubleCharacter.jsx src/components/critical/exhibition/ExhibitionLechowski.jsx src/components/critical/exhibition/ExhibitionNach.jsx
+        run: npx eslint src/data/criticalArtExhibition.js src/pages/CriticalArtExhibition.jsx src/components/critical/exhibition/ExhibitionIntroduction.jsx src/components/critical/exhibition/ExhibitionResearchProblem.jsx src/components/critical/exhibition/ExhibitionHypothesis.jsx src/components/critical/exhibition/ExhibitionNegativeDialectics.jsx src/components/critical/exhibition/ExhibitionDoubleCharacter.jsx src/components/critical/exhibition/ExhibitionLechowski.jsx src/components/critical/exhibition/ExhibitionNach.jsx src/components/critical/exhibition/ExhibitionGuernica.jsx src/data/criticalArtGuernica.js
 
       - name: Build
         env:
