@@ -6,7 +6,8 @@ import {existsSync,mkdtempSync,readFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
-const pageBase=process.argv[2]||'https://kychan00.github.io/philosophia/'
+const local=process.argv[2]==='--local'
+const pageBase=local?'http://127.0.0.1:4258/philosophia/':(process.argv[2]||'https://kychan00.github.io/philosophia/')
 const base=pageBase.split('#')[0]
 const classUrl=base+'#/semestre/5/teoria-critica/clase/29-octubre'
 const tasksUrl=base+'#/tareas'
@@ -15,7 +16,7 @@ const chrome=['google-chrome','google-chrome-stable','chromium','chromium-browse
 assert.ok(chrome,'Chromium no disponible en runner de Pages')
 
 const profile=mkdtempSync(join(tmpdir(),'philosophia-production-tc29-'))
-let browser,ws
+let browser,ws,server
 const pending=new Map()
 let serial=0
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
@@ -36,6 +37,7 @@ async function until(fn,label,checks=240){
 }
 
 try{
+  if(local)server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4258','--strictPort'],{stdio:'ignore'})
   await until(async()=>{
     const response=await fetch(base,{cache:'no-store'})
     return response.ok
@@ -117,30 +119,53 @@ try{
     console.log('PRODUCTION TC29 OK',width+'x'+height,JSON.stringify(state))
   }
 
+  // No depender del mes del runner ni de tareas pendientes/completadas.
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true})
   await send('Page.navigate',{url:tasksUrl})
-  await until(
-    ()=>evaluate("document.body.textContent.includes('Freud · continuar El malestar en la cultura para cerrar la discusión')"),
-    'tarea Freud 3 noviembre en calendario',
-  )
-  await until(
-    ()=>evaluate("document.body.textContent.includes('Examen de Teoría Crítica')"),
-    'examen 5 noviembre en calendario',
-  )
-  const calendar=await evaluate(`(()=>({
-    href:location.href,
-    reading:document.body.textContent.includes('Freud · continuar El malestar en la cultura para cerrar la discusión'),
-    exam:document.body.textContent.includes('Examen de Teoría Crítica'),
-    nov3:document.body.textContent.includes('3') && document.body.textContent.toLowerCase().includes('nov'),
-    nov5:document.body.textContent.includes('5') && document.body.textContent.toLowerCase().includes('nov'),
-    w:innerWidth,
-    scroll:document.documentElement.scrollWidth
-  }))()`)
-  assert.ok(calendar.reading&&calendar.exam,JSON.stringify(calendar))
-  assert.ok(calendar.scroll<=calendar.w+3,'desbordamiento calendario producción '+JSON.stringify(calendar))
-  console.log('PRODUCTION TC29 CALENDAR OK',JSON.stringify(calendar))
+  await until(()=>evaluate("Boolean(document.querySelector('.atelier-period-nav strong'))"),'calendario')
+  const months=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']
+  const period=()=>evaluate("document.querySelector('.atelier-period-nav strong')?.textContent.trim().toLowerCase()")
+  const index=label=>{
+    const [month,year]=label.split(/\s+/)
+    assert.ok(months.includes(month)&&/^\d{4}$/.test(year),'periodo inválido: '+label)
+    return Number(year)*12+months.indexOf(month)
+  }
+  const target=2026*12+10
+  let current=index(await period())
+  assert.ok(Math.abs(target-current)<=240,'fecha del runner fuera del rango de la prueba')
+  while(current!==target){
+    const direction=target<current?-1:1
+    const selector=direction===-1?'button[aria-label="Mes anterior"]':'button[aria-label="Mes siguiente"]'
+    await evaluate('document.querySelector('+JSON.stringify(selector)+').click()')
+    const expected=current+direction
+    await until(async()=>index(await period())===expected,'cambio de mes a '+expected)
+    current=expected
+  }
+  assert.equal(await period(),'noviembre 2026')
+  await evaluate("[...document.querySelectorAll('.atelier-filter-pills.is-status button')].find(b=>b.textContent.trim()==='Todas').click()")
+  await until(()=>evaluate("document.querySelector('.atelier-filter-pills.is-status .is-active')?.textContent.trim()==='Todas'"),'estado Todas')
+  const verified=[]
+  for(const [date,title] of [
+    ['martes, 3 de noviembre de 2026','Freud · continuar El malestar en la cultura para cerrar la discusión'],
+    ['jueves, 5 de noviembre de 2026','Examen de Teoría Crítica']
+  ]){
+    // El dossier diario evita el límite de tres tareas visibles por celda mensual.
+    await evaluate("[...document.querySelectorAll('.atelier-view-tabs button')].find(b=>b.textContent.trim()==='Mensual').click()")
+    const cell='[role="gridcell"][aria-label='+JSON.stringify(date)+']'
+    await until(()=>evaluate('Boolean(document.querySelector('+JSON.stringify(cell)+'))'),'celda '+date)
+    await evaluate('document.querySelector('+JSON.stringify(cell)+').click()')
+    await evaluate("[...document.querySelectorAll('.atelier-view-tabs button')].find(b=>b.textContent.trim()==='Diaria').click()")
+    await until(()=>evaluate("document.querySelector('.atelier-day-view-header h3')?.textContent.trim()==="+JSON.stringify(date)),'dossier '+date)
+    const result=await evaluate(`(()=>({date:document.querySelector('.atelier-day-view-header h3')?.textContent.trim(),titles:[...document.querySelectorAll('.atelier-day-card--task strong')].map(x=>x.textContent.trim()),w:innerWidth,scroll:document.documentElement.scrollWidth}))()`)
+    assert.equal(result.date,date)
+    assert.ok(result.titles.includes(title),'Tarea ausente en su fecha: '+JSON.stringify(result))
+    assert.ok(result.scroll<=result.w+3,'desbordamiento calendario '+JSON.stringify(result))
+    verified.push({date,title})
+  }
+  console.log('TC29 CALENDAR OK',JSON.stringify(verified))
 }finally{
   try{ws?.close()}catch{}
   browser?.kill('SIGKILL')
+  server?.kill('SIGTERM')
   rmSync(profile,{recursive:true,force:true})
 }

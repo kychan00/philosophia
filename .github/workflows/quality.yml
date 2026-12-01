@@ -115,6 +115,9 @@ jobs:
           VITE_ONESIGNAL_APP_ID: ${{ vars.ONESIGNAL_APP_ID }}
         run: npm run build
 
+      - name: Validate historical calendar dates on built artifact
+        run: node tests/critical-theory-29oct-production-smoke.mjs --local
+
       - name: Smoke responsive art exhibition
         run: node tests/critical-art-exhibition-browser-smoke.mjs
 
