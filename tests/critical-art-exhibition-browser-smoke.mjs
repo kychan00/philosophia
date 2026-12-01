@@ -125,6 +125,8 @@ try{
   await click('.art-expo-next')
   await until(()=>chapterReady('lechowski'),'capítulo VI')
   await until(()=>evaluate("Boolean(document.querySelector('.art-expo-jazz-scenes'))"),'capítulo VI interactivo')
+  assert.ok(await evaluate("Boolean(document.querySelector('.art-expo-artwork[data-work=lechowski] figcaption a')) && Boolean(document.querySelector('.art-expo-artwork img, .art-expo-artwork-fallback'))"))
+  assert.ok(await evaluate("document.querySelector('.art-expo-artwork').scrollWidth<=document.querySelector('.art-expo-artwork').clientWidth+3"))
   assert.ok(await evaluate("document.querySelector('.art-expo-jazz-listen a').href.includes('9stvXyonnd8') && !document.querySelector('.art-expo-jazz iframe,.art-expo-jazz audio,.art-expo-jazz video')"))
   for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
@@ -146,6 +148,8 @@ try{
   await click('.art-expo-next')
   await until(()=>chapterReady('nach'),'capítulo VII')
   await until(()=>evaluate("Boolean(document.querySelector('.art-expo-nach-scenes'))"),'capítulo VII interactivo')
+  assert.ok(await evaluate("Boolean(document.querySelector('.art-expo-artwork[data-work=nach] figcaption a')) && Boolean(document.querySelector('.art-expo-artwork img, .art-expo-artwork-fallback'))"))
+  assert.ok(await evaluate("document.querySelector('.art-expo-artwork').scrollWidth<=document.querySelector('.art-expo-artwork').clientWidth+3"))
   assert.ok(await evaluate("document.querySelector('.art-expo-nach-listen a').href.includes('1464505206') && !document.querySelector('.art-expo-nach iframe,.art-expo-nach audio,.art-expo-nach video')"))
   for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
@@ -169,6 +173,8 @@ try{
   await click('.art-expo-next')
   await until(()=>chapterReady('guernica'),'capítulo VIII')
   await until(()=>evaluate("Boolean(document.querySelector('.art-expo-guernica-scenes'))"),'capítulo VIII interactivo')
+  assert.ok(await evaluate("Boolean(document.querySelector('.art-expo-artwork[data-work=guernica] figcaption a')) && Boolean(document.querySelector('.art-expo-artwork img, .art-expo-artwork-fallback'))"))
+  assert.ok(await evaluate("document.querySelector('.art-expo-artwork').scrollWidth<=document.querySelector('.art-expo-artwork').clientWidth+3"))
   for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
     await until(()=>evaluate('innerWidth==='+width),'viewport VIII')
@@ -204,6 +210,8 @@ try{
   await send('Page.navigate',{url:url.replace('/introduccion','/tiempos-modernos')})
   await until(()=>chapterReady('tiempos-modernos'),'capítulo IX')
   await until(()=>evaluate("Boolean(document.querySelector('.art-expo-modern-scenes'))"),'capítulo IX interactivo')
+  assert.ok(await evaluate("Boolean(document.querySelector('.art-expo-artwork[data-work=tiempos-modernos] figcaption a')) && Boolean(document.querySelector('.art-expo-artwork img, .art-expo-artwork-fallback'))"))
+  assert.ok(await evaluate("document.querySelector('.art-expo-artwork').scrollWidth<=document.querySelector('.art-expo-artwork').clientWidth+3"))
   for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
     await until(()=>evaluate('innerWidth==='+width),'viewport IX')

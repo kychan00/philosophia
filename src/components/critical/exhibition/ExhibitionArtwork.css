@@ -1,0 +1,15 @@
+/* Referencias visuales auténticas, independientes de las alegorías interactivas. */
+.art-expo .art-expo-artwork{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(12px,3vw,28px);margin:18px 0 24px;padding:clamp(10px,2vw,22px);border:3px double var(--ae-line);background:var(--ae-bg)}
+.art-expo .art-expo-artwork-frame{display:grid;place-items:center;min-width:0;min-height:130px;background:#100d0e;padding:6px;border:1px solid var(--ae-line)}
+.art-expo .art-expo-artwork img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain}
+.art-expo .art-expo-artwork--album .art-expo-artwork-frame{max-width:320px;width:100%;margin:auto;aspect-ratio:1}
+.art-expo .art-expo-artwork--poster .art-expo-artwork-frame{max-width:280px;width:100%;margin:auto}
+.art-expo .art-expo-artwork--poster img{max-height:420px}
+.art-expo .art-expo-artwork--painting{grid-template-columns:minmax(0,1fr)}
+.art-expo .art-expo-artwork--painting img{max-height:none}
+.art-expo .art-expo-artwork figcaption{display:flex;flex-direction:column;gap:8px;text-align:center;overflow-wrap:anywhere}
+.art-expo .art-expo-artwork figcaption strong{font-size:clamp(1.2rem,2.5vw,1.9rem);font-weight:400;color:var(--ae-paper)}
+.art-expo .art-expo-artwork figcaption span,.art-expo .art-expo-artwork figcaption a{font:400 .8rem/1.5 Arial,sans-serif;color:var(--ae-muted)}
+.art-expo .art-expo-artwork-fallback{padding:14px;text-align:center;overflow-wrap:anywhere}
+.art-expo .art-expo-artwork-fallback span{color:var(--ae-gold);font-size:1.5rem}
+@media(max-width:650px){.art-expo .art-expo-artwork{grid-template-columns:minmax(0,1fr);gap:12px}.art-expo .art-expo-artwork--album .art-expo-artwork-frame{max-width:240px}.art-expo .art-expo-artwork--poster .art-expo-artwork-frame{max-width:220px}}

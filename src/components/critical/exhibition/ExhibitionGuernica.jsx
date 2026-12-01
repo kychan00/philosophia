@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ExhibitionArtwork from './ExhibitionArtwork.jsx'
 import { Link } from 'react-router'
 import { exhibitionRoute } from '../../../data/criticalArtExhibition.js'
 import { guernicaScenes, guernicaSources } from '../../../data/criticalArtGuernica.js'
@@ -35,7 +36,8 @@ export default function ExhibitionGuernica(){
     <h2 id="guernica-title">Guernica</h2>
     <p className="art-expo-guernica-credit">Pablo Picasso · 1937 · pintura al óleo</p>
     <p className="art-expo-guernica-lead">De la violencia histórica a una forma pictórica que no se reduce a narrarla. ¿Cómo se hace visible el sufrimiento sin convertirlo en una explicación que lo agote?</p>
-    <aside className="art-expo-guernica-source"><div><strong>Mirar la obra antes de interpretarla</strong><p>Consulta la pintura en la ficha del museo. Los grabados siguientes explican operaciones formales; no reproducen el lienzo.</p></div><a href={guernicaSources[0].url} target="_blank" rel="noreferrer">Ver obra original ↗</a></aside>
+    <ExhibitionArtwork work="guernica"/>
+    <aside className="art-expo-guernica-source"><div><strong>Mirar la obra antes de interpretarla</strong><p>La ficha del museo permite ampliar la consulta. Los grabados siguientes explican operaciones formales.</p></div><a href={guernicaSources[0].url} target="_blank" rel="noreferrer">Ver obra original ↗</a></aside>
     <figure className="art-expo-figure"><FracturedGallery active={active}/><figcaption>Políptico vectorial original: cuatro operaciones de lectura, no cuatro partes del cuadro. La selección destaca una alegoría sin ocultar el resto.</figcaption></figure>
     <div className="art-expo-guernica-scenes" role="group" aria-label="Perspectivas de análisis">{guernicaScenes.map(s=><button key={s.id} type="button" aria-pressed={active===s.id} onClick={()=>{setActive(s.id);setLayer('forma')}}><span>{s.roman}</span><strong>{s.title}</strong><small>{s.subtitle}</small></button>)}</div>
     <article className="art-expo-guernica-detail" data-scene={scene.id}>
