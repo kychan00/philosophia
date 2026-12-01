@@ -107,7 +107,7 @@ jobs:
         run: node --test tests/critical-art-exhibition.test.mjs
 
       - name: Lint art exhibition
-        run: npx eslint src/data/criticalArtExhibition.js src/pages/CriticalArtExhibition.jsx
+        run: npx eslint src/data/criticalArtExhibition.js src/pages/CriticalArtExhibition.jsx src/components/critical/exhibition/ExhibitionIntroduction.jsx
 
       - name: Build
         env:

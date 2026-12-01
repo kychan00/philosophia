@@ -24,7 +24,12 @@ test('registro único, contenido y navegación inversa',()=>{
 test('interacciones, entrada y estado de diseño',()=>{
   assert.deepEqual(introductionLenses.map(l=>l.id),['obra','sociedad','tension'])
   assert.ok(introductionLenses.every(l=>l.body&&l.prompt))
-  const page=read('src/pages/CriticalArtExhibition.jsx')
+  const shell=read('src/pages/CriticalArtExhibition.jsx')
+  const intro=read('src/components/critical/exhibition/ExhibitionIntroduction.jsx')
+  const page=shell+'\n'+intro
+  for(const c of exhibitionChapters.filter(c=>c.interactive))assert.ok(shell.includes(c.id+':lazy('))
+  assert.match(shell,/const InteractiveChapter=chapterViews\[chapter\.id\]/)
+  assert.match(shell,/<Suspense/)
   for(const token of ['role="img"','aria-pressed=','Anterior y siguiente','Lectura base · diseño individual pendiente','Capítulo no encontrado'])assert.ok(page.includes(token))
   assert.ok(read('src/App.jsx').includes(exhibitionBase+'/:chapterId'))
   assert.ok(read('src/pages/DialecticalArchive.jsx').includes(exhibitionRoute('introduccion')))
