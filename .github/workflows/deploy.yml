@@ -74,7 +74,7 @@ jobs:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node tests/nietzsche-production-smoke.mjs "${PAGE_URL}#/tareas/ontologia-ii/nietzsche-verdad-metafisica"
 
-      - name: Verify public art exhibition (11 chapters)
+      - name: Verify public art exhibition (10 chapters)
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node tests/critical-art-exhibition-browser-smoke.mjs "${PAGE_URL}"
