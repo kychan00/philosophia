@@ -7,7 +7,7 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 test('registro único, contenido y navegación inversa',()=>{
   assert.equal(exhibitionChapters.length,11)
   assert.equal(new Set(exhibitionChapters.map(c=>c.id)).size,11)
-  assert.equal(exhibitionChapters.filter(c=>c.interactive).length,1)
+  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema'])
   for(const [i,c] of exhibitionChapters.entries()){
     assert.equal(c.number,i+1)
     assert.equal(c.paragraphs.join('\n\n'),monologue[i][2])
@@ -27,11 +27,22 @@ test('interacciones, entrada y estado de diseño',()=>{
   const shell=read('src/pages/CriticalArtExhibition.jsx')
   const intro=read('src/components/critical/exhibition/ExhibitionIntroduction.jsx')
   const page=shell+'\n'+intro
-  for(const c of exhibitionChapters.filter(c=>c.interactive))assert.ok(shell.includes(c.id+':lazy('))
+  for(const c of exhibitionChapters.filter(c=>c.interactive))assert.ok(shell.includes(c.id+':lazy(')||shell.includes("'"+c.id+"':lazy("))
   assert.match(shell,/const InteractiveChapter=chapterViews\[chapter\.id\]/)
   assert.match(shell,/<Suspense/)
   for(const token of ['role="img"','aria-pressed=','Anterior y siguiente','Lectura base · diseño individual pendiente','Capítulo no encontrado'])assert.ok(page.includes(token))
   assert.ok(read('src/App.jsx').includes(exhibitionBase+'/:chapterId'))
   assert.ok(read('src/pages/DialecticalArchive.jsx').includes(exhibitionRoute('introduccion')))
   assert.ok(read('src/pages/CriticalArtProtocol.jsx').includes(exhibitionRoute('introduccion')))
+})
+
+import { researchStations } from '../src/data/criticalArtExhibition.js'
+import { defenseGuide } from '../src/data/criticalArtDefenseGuide.js'
+test('capítulo II: estaciones y formulaciones',()=>{
+  assert.deepEqual(researchStations.map(s=>s.id),['objeto','problematica','problema'])
+  assert.ok(researchStations.every(s=>s.question&&s.body&&s.example&&s.key))
+  const module=read('src/components/critical/exhibition/ExhibitionResearchProblem.jsx')
+  for(const field of ['object','problematic','question'])assert.ok(defenseGuide.scope[field]&&module.includes('defenseGuide.scope.'+field))
+  for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionResearchProblem.css'])assert.ok(module.includes(token))
+  assert.ok(module.includes("exhibitionRoute('hipotesis')"))
 })

@@ -7,7 +7,10 @@ const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI']
 const protocolPath='/tareas/teoria-critica/proyecto-final/arte-contradiccion'
 
 // Los capítulos interactivos se incorporan como módulos independientes.
-const chapterViews={introduccion:lazy(()=>import('../components/critical/exhibition/ExhibitionIntroduction.jsx'))}
+const chapterViews={
+  introduccion:lazy(()=>import('../components/critical/exhibition/ExhibitionIntroduction.jsx')),
+  'objeto-problematica-problema':lazy(()=>import('../components/critical/exhibition/ExhibitionResearchProblem.jsx')),
+}
 
 function ChapterIndex({current}){
   return <details className="art-expo-index"><summary><span>Índice de la exposición</span><span>{exhibitionChapters.length} capítulos</span></summary><nav aria-label="Capítulos de la exposición"><ol>{exhibitionChapters.map(c=><li key={c.id}><Link to={exhibitionRoute(c.id)} aria-current={current.id===c.id?'page':undefined}><span>{roman[c.number-1]}</span><span>{c.title}<small>{c.interactive?'Capítulo interactivo':'Lectura base'}</small></span></Link></li>)}</ol></nav></details>

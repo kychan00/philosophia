@@ -10,7 +10,7 @@ const registry = [
   {
     "id": "objeto-problematica-problema",
     "sourceTitle": "Objeto, problemática y problema",
-    "interactive": false
+    "interactive": true
   },
   {
     "id": "hipotesis",
@@ -93,5 +93,36 @@ export const introductionLenses=[
     "title": "Pertenecer sin agotarse",
     "body": "No se trata de escoger un polo. La investigación examina cómo una obra relativamente autónoma y socialmente constituida puede cuestionar las contradicciones de esa sociedad.",
     "prompt": "¿Cómo puede el arte cuestionar a la misma sociedad que lo produce?"
+  }
+]
+
+// Elaboración didáctica basada en el protocolo y la clase de Métodos del 14 de septiembre.
+export const researchStations = [
+  {
+    "id": "objeto",
+    "label": "Objeto de estudio",
+    "number": "I",
+    "question": "¿Qué relación quiero conocer?",
+    "body": "El objeto no es una canción, un artista ni el arte en su totalidad. Es una relación filosófica delimitada: cómo se articulan la autonomía estética y la mediación social en el arte.",
+    "example": "Una canción puede poseer una configuración poética y sonora propia, aunque sus materiales y su circulación sean históricos y sociales.",
+    "key": "Delimitar el objeto no significa anticipar la respuesta."
+  },
+  {
+    "id": "problematica",
+    "label": "Problemática",
+    "number": "II",
+    "question": "¿Qué dificultad aparece en esa relación?",
+    "body": "La obra recibe de la sociedad sus materiales y condiciones de existencia, pero no se reduce a ellos. Si su autonomía está socialmente constituida, ¿cómo puede oponerse a lo existente? ¿La circulación mercantil cancela necesariamente esa posibilidad?",
+    "example": "Una canción que critica el capitalismo circula como mercancía. Esta tensión no demuestra que su crítica sea imposible.",
+    "key": "La problemática es un conjunto de dificultades relacionadas."
+  },
+  {
+    "id": "problema",
+    "label": "Problema de investigación",
+    "number": "III",
+    "question": "¿Qué pregunta organiza la investigación?",
+    "body": "De esa tensión surge una cuestión rectora que exige una respuesta argumentada. No presupone que toda obra sea crítica ni que la autonomía garantice resistencia.",
+    "example": "La pregunta permite interpretar obras musicales, pictóricas y cinematográficas sin convertir ninguna en el objeto central.",
+    "key": "El problema organiza el argumento; la hipótesis propone una respuesta provisional."
   }
 ]
