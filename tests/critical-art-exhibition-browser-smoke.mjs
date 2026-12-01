@@ -23,6 +23,7 @@ async function viewport(width,height){
   await until(()=>evaluate("location.href==='about:blank'"),'reset')
   await send('Page.navigate',{url})
   await until(()=>evaluate("document.querySelector('.art-expo[data-chapter=introduccion]') && document.querySelectorAll('.art-expo-lenses button').length===3"),'introducción')
+  assert.ok(await evaluate("document.querySelectorAll('.art-expo-work').length===1 && document.querySelector('.art-expo-cover').textContent.includes('Exposición de tema y defensa') && !document.querySelector('.art-expo-script') && !document.body.textContent.includes('Teatro de la contradicción') && !document.body.textContent.includes('Grabado vectorial original · La partitura')"))
   const result=await evaluate(`(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth,overflows:[...document.querySelectorAll('.art-expo-cover,.art-expo-overture,.art-expo-theatre,.art-expo-lenses button,.art-expo-pagination a')].filter(el=>el.scrollWidth>el.clientWidth+3).map(el=>el.className)}))()`)
   assert.ok(result.scroll<=result.viewport+3,JSON.stringify(result))
   assert.deepEqual(result.overflows,[])
@@ -45,7 +46,11 @@ try{
   ws.addEventListener('message',event=>{const obj=JSON.parse(event.data);if(obj.id&&pending.has(obj.id)){const item=pending.get(obj.id);pending.delete(obj.id);obj.error?item.reject(Error(obj.error.message)):item.resolve(obj)}})
   await send('Page.enable'); await send('Runtime.enable')
   for(const size of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]])await viewport(...size)
-  const chapterReady=id=>evaluate('location.hash.endsWith("/'+id+'") && document.querySelector(".art-expo")?.dataset.chapter === "'+id+'"')
+  const chapterReady=async id=>{
+    const ready=await evaluate('location.hash.endsWith("/'+id+'") && document.querySelector(".art-expo")?.dataset.chapter === "'+id+'"')
+    if(!ready)return false
+    return evaluate('(()=>{const intro='+JSON.stringify(id==='introduccion')+';const cover=document.querySelector(".art-expo-cover");return !!cover && !!cover.querySelector("h1") && Boolean(cover.querySelector(".art-expo-work"))===intro && Boolean(cover.querySelector(".art-expo-subtitle"))===intro && !document.querySelector(".art-expo-script")})()')
+  }
   const click=async selector=>{
     const href=await evaluate('(()=>{const el=document.querySelector('+JSON.stringify(selector)+');if(!el)throw Error("Control ausente");el.scrollIntoView({block:"center",behavior:"instant"});el.click();return el.getAttribute("href")})()')
     console.log('Click',selector,href)
@@ -53,6 +58,7 @@ try{
   await click('.art-expo-next')
   await until(()=>chapterReady('objeto-problematica-problema'),'siguiente')
   await until(()=>evaluate("Boolean(document.querySelector('.art-expo-research-stations'))"),'capítulo II')
+  assert.ok(await evaluate("document.querySelector('.art-expo-cover h1').textContent==='Objeto de estudio y sus problemas' && !document.querySelector('.art-expo-research-head figcaption') && !document.body.textContent.includes('Gabinete de investigación') && !document.body.textContent.includes('Delimitar el objeto no significa anticipar la respuesta.')"))
   for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
     await until(()=>evaluate('innerWidth==='+width),'viewport II')

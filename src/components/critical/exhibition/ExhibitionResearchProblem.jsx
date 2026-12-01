@@ -33,12 +33,9 @@ function ResearchEngraving({active}){
 export default function ExhibitionResearchProblem(){
   const [active,setActive]=useState('objeto')
   const station=researchStations.find(s=>s.id===active)??researchStations[0]
-  return <section className="art-expo-research" aria-labelledby="research-title">
+  return <section className="art-expo-research" aria-label="Objeto de estudio y sus problemas">
     <div className="art-expo-research-head">
-      <p className="art-expo-eyebrow">Gabinete de investigación · Tres operaciones</p>
-      <h2 id="research-title">De la curiosidad a una pregunta filosófica</h2>
-      <p>No es lo mismo aquello que investigamos, la dificultad que encontramos y la pregunta que debemos responder. Explore las tres estaciones.</p>
-      <figure className="art-expo-figure"><ResearchEngraving active={active}/><figcaption>Alegoría vectorial original: la lente delimita, el nudo representa una tensión y la pluma formula la cuestión. No es una secuencia causal.</figcaption></figure>
+      <figure className="art-expo-figure"><ResearchEngraving active={active}/></figure>
     </div>
     <div className="art-expo-research-stations" role="group" aria-label="Estaciones de delimitación">
       {researchStations.map(s=><button key={s.id} type="button" aria-pressed={s.id===active} onClick={()=>setActive(s.id)}><span aria-hidden="true">{s.number}</span><strong>{s.label}</strong><small>{s.question}</small></button>)}
@@ -48,10 +45,10 @@ export default function ExhibitionResearchProblem(){
       <h3>{station.question}</h3><p>{station.body}</p>
       <div className="art-expo-research-formulation"><span>Formulación vigente</span><p>{formulations[station.id]}</p></div>
       <details className="art-expo-fold" key={station.id}><summary>Un ejemplo sencillo</summary><div><p>{station.example}</p></div></details>
-      <p className="art-expo-open-question">{station.key}</p>
+      {station.key&&<p className="art-expo-open-question">{station.key}</p>}
     </article>
-    <div className="art-expo-research-boundary"><p className="art-expo-eyebrow">El recorte de la investigación</p><h3>Lo que estudiamos y lo que no</h3>
-      <div><article><h4>Dentro del objeto</h4><p>La relación entre autonomía estética y mediación social en el arte, desde Adorno. Investigación teórico-conceptual.</p></article><article><h4>Ejemplos, no objeto</h4><p>Lechowski, Nach, Picasso y Chaplin ilustran la relación; no constituyen una muestra representativa ni un estudio comparativo exhaustivo.</p></article></div>
+    <div className="art-expo-research-boundary"><p className="art-expo-eyebrow">Delimitación del tema</p><h3>Lo que estudiamos y lo que no</h3>
+      <div><article><h4>Dentro del objeto</h4><p>La relación entre autonomía estética y mediación social en el arte, desde Adorno. Planteamiento teórico-conceptual.</p></article><article><h4>Ejemplos, no objeto</h4><p>Lechowski, Nach, Picasso y Chaplin ilustran la relación; no constituyen una muestra representativa ni un estudio comparativo exhaustivo.</p></article></div>
       <p className="art-expo-caption">Base: protocolo vigente y clase de Métodos de Investigación del 14 de septiembre de 2026. Los ejemplos y el grabado son elaboraciones didácticas propias, no citas de Barceló o Adorno.</p>
       <Link className="art-expo-text-link" to={exhibitionRoute('hipotesis')}>De la pregunta a la hipótesis →</Link>
     </div>

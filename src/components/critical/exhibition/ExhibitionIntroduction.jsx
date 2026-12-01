@@ -59,18 +59,17 @@ export default function ExhibitionIntroduction(){
         <p className="art-expo-eyebrow">Prólogo · Una pregunta abierta</p>
         <h2 id="art-expo-question">¿Cómo puede el arte cuestionar a la misma sociedad que lo produce?</h2>
         <p className="art-expo-dropcap">Pensemos en una canción que critica el capitalismo y, sin embargo, circula en el mercado. ¿Ser una mercancía invalida necesariamente su carácter crítico?</p>
-        <p>Esta tensión abre una investigación filosófica sobre la autonomía estética y la mediación social, no un juicio anticipado sobre una canción.</p>
-        <Link className="art-expo-text-link" to={exhibitionRoute('objeto-problematica-problema')}>Delimitar la investigación →</Link>
+        <p>Esta tensión plantea el tema de la autonomía estética y la mediación social, sin anticipar un juicio sobre una canción.</p>
+        <Link className="art-expo-text-link" to={exhibitionRoute('objeto-problematica-problema')}>Objeto de estudio y sus problemas →</Link>
       </div>
-      <figure className="art-expo-figure"><Engraving selected={active}/><figcaption>Grabado vectorial original · La partitura y el micrófono representan la obra; la fábrica y la moneda, sus mediaciones sociales. La fractura no equivale a una síntesis.</figcaption></figure>
+      <figure className="art-expo-figure"><Engraving selected={active}/></figure>
     </section>
     <section className="art-expo-theatre" aria-labelledby="art-expo-theatre-title">
-      <p className="art-expo-eyebrow">Teatro de la contradicción</p>
       <h2 id="art-expo-theatre-title">Tres entradas al mismo problema</h2>
       <p>Seleccione una perspectiva para iluminar sus relaciones. No hay una respuesta automática.</p>
       <div className="art-expo-lenses" role="group" aria-label="Perspectivas de la introducción">{introductionLenses.map(item=><button type="button" key={item.id} aria-pressed={active===item.id} onClick={()=>setActive(item.id)}><span aria-hidden="true">{item.number}</span><strong>{item.label}</strong><small>{active===item.id?'Perspectiva activa':'Explorar perspectiva'}</small></button>)}</div>
       <article className="art-expo-lens-detail" aria-live="polite"><p className="art-expo-eyebrow">{lens.number} · {lens.label}</p><h3>{lens.title}</h3><p>{lens.body}</p><p className="art-expo-open-question">{lens.prompt}</p></article>
-      <details className="art-expo-fold"><summary>¿Debemos escoger entre autonomía y sociedad?</summary><div><p>No es necesario decidir de antemano que una obra es pura autonomía o puro reflejo social. La hipótesis que investigaremos es precisamente su relación. La potencia crítica es una posibilidad que debe argumentarse, no una garantía.</p></div></details>
+      <details className="art-expo-fold"><summary>¿Debemos escoger entre autonomía y sociedad?</summary><div><p>No es necesario decidir de antemano que una obra es pura autonomía o puro reflejo social. La hipótesis que defendemos plantea precisamente su relación. La potencia crítica es una posibilidad que debe argumentarse, no una garantía.</p></div></details>
     </section>
   </>
 }

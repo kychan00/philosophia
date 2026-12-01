@@ -41,7 +41,7 @@ export default function ExhibitionSynthesis(){
       <blockquote className="art-expo-synthesis-thesis"><span>Hipótesis vigente · no conclusión demostrada</span><p>{defenseGuide.scope.hypothesis}</p></blockquote>
       {synthesisThreads.map(t=><details className="art-expo-fold" key={t.title}><summary>{t.title}</summary><div><p className="art-expo-caption">{t.authors}</p><p>{t.body}</p></div></details>)}
       <p className="art-expo-open-question">La comparación permite sostener la pertinencia de preguntar por la forma artística y sus mediaciones. No prueba que toda obra sea crítica ni que una forma de expresión sea superior a otra.</p>
-      <p className="art-expo-caption">Base: guion oral y protocolo vigentes, con las lecturas de Flores Ledesma, Videira, Godoy y Hernández López. Las aplicaciones son interpretaciones propias. Las observaciones sonoras proceden de la escucha aportada, sin cotejo independiente. Los ejemplos de Picasso y Chaplin son ilustraciones, no análisis exhaustivos.</p>
+      <p className="art-expo-caption">Base: planteamiento de la defensa y fuentes, con las lecturas de Flores Ledesma, Videira, Godoy y Hernández López. Las aplicaciones son interpretaciones propias. Las observaciones sonoras proceden de la escucha aportada, sin cotejo independiente. Los ejemplos de Picasso y Chaplin son ilustraciones, no análisis exhaustivos.</p>
       <Link className="art-expo-text-link" to={exhibitionRoute('conclusion')}>De la síntesis a la conclusión →</Link>
     </section>
   </section>

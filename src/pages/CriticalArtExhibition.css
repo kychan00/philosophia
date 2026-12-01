@@ -9,6 +9,8 @@
 .art-expo-masthead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid var(--ae-gold);border-bottom:3px double var(--ae-line);padding:14px 4px;font:600 .75rem/1.5 Arial,sans-serif;letter-spacing:.06em}
 .art-expo-masthead a{text-decoration:none}.art-expo-masthead>span{color:var(--ae-muted)}
 .art-expo-cover{padding:clamp(25px,5vw,60px) clamp(12px,4vw,50px);text-align:center;margin:18px 0;border:5px double var(--ae-line);background:radial-gradient(ellipse at top,#542b32 0,transparent 75%),var(--ae-panel)}
+.art-expo-cover--chapter{padding:clamp(16px,2.5vw,30px) clamp(12px,3vw,32px)}
+.art-expo-cover--chapter .art-expo-chapter-medal{width:48px;font-size:1.25rem;margin-bottom:10px}
 .art-expo-ornament{display:flex;gap:14px;align-items:center;justify-content:center;max-width:380px;margin:0 auto 20px;color:var(--ae-gold);font-size:1.8rem;line-height:1}
 .art-expo-ornament span{height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--ae-gold))}
 .art-expo-ornament span:last-child{transform:rotate(180deg)}
