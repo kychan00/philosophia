@@ -1,0 +1,24 @@
+/* Epílogo barroco: no hay alturas fijas ni animación automática. */
+.art-expo .art-expo-conclusion{margin:18px 0;padding:clamp(14px,3vw,34px);border:5px double var(--ae-line);background:radial-gradient(ellipse at top,#4c2b34 0,transparent 60%),var(--ae-panel)}
+.art-expo .art-expo-conclusion>p:not(.art-expo-eyebrow){max-width:74ch}
+.art-expo .art-expo-conclusion-question{padding:clamp(12px,3vw,26px);border:3px double var(--ae-gold);background:var(--ae-wine);margin:18px 0}
+.art-expo .art-expo-conclusion-question>p:last-child{font-size:clamp(1.15rem,2.2vw,1.5rem);margin:0}
+.art-expo .art-expo-conclusion-engraving{display:block;width:100%;height:auto;max-width:850px;margin:auto;border:1px solid var(--ae-line)}
+.art-expo .art-expo-conclusion-moments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 14px}
+.art-expo .art-expo-conclusion-moments button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:clamp(10px,2vw,18px);min-height:96px;border:1px solid var(--ae-line);background:var(--ae-bg);overflow-wrap:anywhere}
+.art-expo .art-expo-conclusion-moments button[aria-pressed=true]{background:var(--ae-wine);border-color:var(--ae-gold);box-shadow:inset 0 0 0 1px var(--ae-gold)}
+.art-expo .art-expo-conclusion-moments button span{font-size:1.3rem;color:var(--ae-gold)}
+.art-expo .art-expo-conclusion-moments button strong{font-size:1.15rem}
+.art-expo .art-expo-conclusion-moments button small{font:400 .78rem/1.5 Arial,sans-serif;color:var(--ae-muted)}
+.art-expo .art-expo-conclusion-detail{padding:clamp(12px,3vw,28px);border:1px solid var(--ae-line);background:var(--ae-bg)}
+.art-expo .art-expo-conclusion-detail>p{max-width:74ch}
+.art-expo .art-expo-conclusion-defense{margin:28px 0;padding-top:24px;border-top:3px double var(--ae-line)}
+.art-expo .art-expo-conclusion-finale{padding:clamp(16px,5vw,48px);border:5px double var(--ae-gold);background:radial-gradient(ellipse at top,#57333a 0,transparent 70%),var(--ae-bg);text-align:center}
+.art-expo .art-expo-conclusion-ornament{color:var(--ae-gold);font-size:2.3rem;line-height:1;margin:0 0 16px}
+.art-expo .art-expo-conclusion-finale>p:not(.art-expo-eyebrow){max-width:58ch;margin:16px auto}
+.art-expo .art-expo-conclusion-finale blockquote{font-size:clamp(1.55rem,4vw,3rem);line-height:1.3;margin:24px 0;color:var(--ae-gold);font-style:italic}
+.art-expo .art-expo-conclusion-thanks{font-size:1.2rem;color:var(--ae-muted)}
+.art-expo .art-expo-conclusion-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
+.art-expo .art-expo-conclusion-links a{padding:12px 16px;min-height:44px;border:1px solid var(--ae-gold);text-decoration:none}
+@media(max-width:650px){.art-expo .art-expo-conclusion-moments{grid-template-columns:minmax(0,1fr)}.art-expo .art-expo-conclusion-moments button{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 12px;min-height:60px}.art-expo .art-expo-conclusion-moments button small{grid-column:2}.art-expo .art-expo-conclusion-links a{flex:1 1 120px}}
+@media print{.art-expo .art-expo-conclusion,.art-expo .art-expo-conclusion-finale{background:#fff}.art-expo .art-expo-conclusion-moments,.art-expo .art-expo-conclusion-links{display:none}}
