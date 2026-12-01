@@ -7,9 +7,10 @@ import { join } from 'node:path'
 const chrome=['google-chrome','google-chrome-stable','chromium','chromium-browser'].find(bin=>spawnSync('which',[bin],{stdio:'ignore'}).status===0)
 assert.ok(chrome,'Chromium requerido para revisar el cierre de Teoría Crítica')
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
-const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4239','--strictPort'],{stdio:'ignore'})
+const base=process.argv[2]||'http://127.0.0.1:4239/philosophia/'
+const server=process.argv[2]?null:spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4239','--strictPort'],{stdio:'ignore'})
 const profile=mkdtempSync(join(tmpdir(),'philosophia-artexpo-'))
-const url='http://127.0.0.1:4239/philosophia/#/semestre/5/teoria-critica/exposicion/arte-contradiccion/introduccion'
+const url=base.replace(/\/?$/,'/')+'#/semestre/5/teoria-critica/exposicion/arte-contradiccion/introduccion'
 let browser,ws,seq=0
 const pending=new Map()
 function send(method,params={}){const id=++seq;return new Promise((resolve,reject)=>{pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}))})}
@@ -33,7 +34,7 @@ async function viewport(width,height){
   console.log('OK exposición',width,height)
 }
 try{
-  await until(async()=>{try{return (await fetch('http://127.0.0.1:4239/philosophia/')).ok}catch{return false}},'Vite')
+  await until(async()=>{try{return (await fetch(base,{cache:'no-store'})).ok}catch{return false}},'Vite')
   browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-setuid-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run','--disable-extensions','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'})
   const portFile=join(profile,'DevToolsActivePort')
   await until(()=>existsSync(portFile),'Chromium',180)
@@ -274,6 +275,6 @@ try{
   await until(()=>chapterReady('sintesis'),'retorno desde conclusión')
   console.log('OK navegación, índice, estado y recuperación')
 } finally {
-  ws?.close(); browser?.kill('SIGTERM'); server.kill('SIGTERM'); await sleep(180)
+  ws?.close(); browser?.kill('SIGTERM'); server?.kill('SIGTERM'); await sleep(180)
   try{rmSync(profile,{recursive:true,force:true,maxRetries:3,retryDelay:100})}catch{}
 }
