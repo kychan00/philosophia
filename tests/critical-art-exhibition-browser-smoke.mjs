@@ -150,6 +150,30 @@ try{
   await until(()=>chapterReady('objeto-problematica-problema'),'volver a capítulo II')
   await click('.art-expo-prev')
   await until(()=>chapterReady('introduccion'),'anterior')
+  // Capítulo VIII: entrada directa para aislar la contribución del desarrollo de VII.
+  await send('Page.navigate',{url:url.replace('/introduccion','/guernica')})
+  await until(()=>chapterReady('guernica'),'capítulo VIII')
+  await until(()=>evaluate("Boolean(document.querySelector('.art-expo-guernica-scenes'))"),'capítulo VIII interactivo')
+  for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
+    await until(()=>evaluate('innerWidth==='+width),'viewport VIII')
+    for(const [i,id] of [[0,'historia'],[1,'grisalla'],[2,'fragmentacion'],[3,'composicion']]){
+      await evaluate("document.querySelectorAll('.art-expo-guernica-scenes button')["+i+"].click()")
+      await until(()=>evaluate("document.querySelector('.art-expo-guernica-detail').dataset.scene==="+JSON.stringify(id)),'perspectiva VIII '+id)
+      for(const [j,key] of [[0,'forma'],[1,'lectura'],[2,'limite']]){
+        await evaluate("document.querySelectorAll('.art-expo-guernica-layers button')["+j+"].click()")
+        await until(()=>evaluate("document.querySelector('.art-expo-guernica-reading').dataset.layer==="+JSON.stringify(key)),'capa VIII '+key)
+        assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+3 && [...document.querySelectorAll('.art-expo-guernica,.art-expo-guernica-source,.art-expo-guernica-scenes button,.art-expo-guernica-detail,.art-expo-guernica-layers button,.art-expo-guernica-reading,.art-expo-guernica-triptych article')].every(el=>el.scrollWidth<=el.clientWidth+3)"),'desborde VIII '+width+' '+id+' '+key)
+      }
+    }
+    console.log('OK capítulo VIII',width,height)
+  }
+  await click('.art-expo-next')
+  await until(()=>chapterReady('tiempos-modernos'),'capítulo IX')
+  await click('.art-expo-prev')
+  await until(()=>chapterReady('guernica'),'volver a capítulo VIII')
+  await click('.art-expo-prev')
+  await until(()=>chapterReady('nach'),'volver a capítulo VII')
   await send('Page.navigate',{url:url.replace('/introduccion','/no-existe')})
   await until(()=>evaluate("document.querySelector('.art-expo h1')?.textContent==='Capítulo no encontrado'"),'ruta desconocida')
   await send('Page.navigate',{url:url.split('#')[0]+'#/semestre/5/teoria-critica'})

@@ -14,6 +14,7 @@ const chapterViews={
   'dialectica-negativa':lazy(()=>import('../components/critical/exhibition/ExhibitionNegativeDialectics.jsx')),
   'doble-caracter':lazy(()=>import('../components/critical/exhibition/ExhibitionDoubleCharacter.jsx')),
   lechowski:lazy(()=>import('../components/critical/exhibition/ExhibitionLechowski.jsx')),
+  guernica:lazy(()=>import('../components/critical/exhibition/ExhibitionGuernica.jsx')),
 }
 
 function ChapterIndex({current}){
