@@ -7,7 +7,7 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 test('registro único, contenido y navegación inversa',()=>{
   assert.equal(exhibitionChapters.length,11)
   assert.equal(new Set(exhibitionChapters.map(c=>c.id)).size,11)
-  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa','doble-caracter','lechowski','guernica'])
+  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa','doble-caracter','lechowski','nach','guernica'])
   for(const [i,c] of exhibitionChapters.entries()){
     assert.equal(c.number,i+1)
     assert.equal(c.paragraphs.join('\n\n'),monologue[i][2])
@@ -86,6 +86,17 @@ test('capítulo VI: escenas, ocho hallazgos y límites de la escucha',()=>{
   assert.deepEqual(lechowskiScenes.flatMap(s=>s.findings).sort(),artDefense.findings.map(([title])=>title).sort())
   const module=read('src/components/critical/exhibition/ExhibitionLechowski.jsx')
   for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionLechowski.css',"exhibitionRoute('nach')",'artDefense.findings','artDefense.sources','Sin reproducción automática'])assert.ok(module.includes(token))
+  assert.doesNotMatch(module,/<(?:audio|iframe|video)\b/)
+})
+
+import { nachScenes, musicalContrast } from '../src/data/criticalArtExhibition.js'
+test('capítulo VII: escenas, contraste musical y precaución crítica',()=>{
+  assert.deepEqual(nachScenes.map(s=>s.id),['progreso','libertad','voz','chaplin'])
+  assert.ok(nachScenes.every(s=>s.social&&s.form&&s.reading&&s.limit))
+  assert.deepEqual(musicalContrast.map(c=>c.id),['lechowski','nach'])
+  assert.ok(musicalContrast.every(c=>c.social&&c.form&&c.reading))
+  const module=read('src/components/critical/exhibition/ExhibitionNach.jsx')
+  for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionNach.css',"exhibitionRoute('guernica')","exhibitionRoute('lechowski')",'22229120','El gran dictador','origen zoonótico','sin reproducción automática'])assert.ok(module.includes(token))
   assert.doesNotMatch(module,/<(?:audio|iframe|video)\b/)
 })
 
