@@ -4,6 +4,7 @@ import { readingIntro, readingNext, readingEntries, secondSearch, readingRoute, 
 import { garridoReference, garridoLimits, garridoNotes } from '../data/criticalArtGarrido'
 import { artDefense as defense } from '../data/criticalArtDefense'
 import { defenseGuide } from '../data/criticalArtDefenseGuide'
+import { monologue } from '../data/criticalArtMonologue'
 import './CriticalTheoryClosure.css'
 
 export default function CriticalArtProtocol() {
@@ -23,6 +24,7 @@ export default function CriticalArtProtocol() {
     <section className="tcclose-panel"><h2>Ficha 001 · Garrido de Anda</h2><p>{garridoReference}</p><p><a href="https://doi.org/10.32870/prot.i29.504">Consultar artículo ↗</a></p><div className="tcclose-grid">{garridoNotes.map(([page,title,idea,application],index)=><article key={title}><small>Nota {index+1} · p. {page}</small><h3>{title}</h3><p><strong>Reconstrucción:</strong> {idea}</p><p><strong>Aplicación propuesta:</strong> {application}</p></article>)}</div><p className="tcclose-note">{garridoLimits}</p></section>
     <section className="tcclose-panel"><h2>Material de apoyo · ejemplo musical</h2><p>El análisis previo de Lechowski se conserva como ejemplo, no como objeto vigente.</p><p><strong>Pregunta delimitada:</strong> {defense.question}</p><div className="tcclose-grid">{defense.findings.map(([title,body])=><article key={title}><h3>{title}</h3><p>{body}</p></article>)}</div><p className="tcclose-note">{defense.limits}</p><ul>{defense.sources.map(([label,url])=><li key={url}><a href={url}>{label}</a></li>)}</ul></section>
     <section className="tcclose-panel"><h2>Guion de la defensa</h2><p>{defenseGuide.intro}</p><div className="tcclose-grid">{defenseGuide.guide.map(([title,time,body],index)=><article key={title}><small>{index+1} · {time} min</small><h3>{title}</h3><p>{body}</p></article>)}</div><h3>Preguntas de defensa</h3><div className="tcclose-grid">{defenseGuide.qa.map(([q,a])=><article key={q}><h4>{q}</h4><p>{a}</p></article>)}</div><p>{defenseGuide.lim}</p><a href={defenseGuide.src}>Teoría estética · fuente primaria ↗</a></section>
+    <section className="tcclose-panel"><details><summary>Monólogo oral · 10 minutos</summary><p>Guion de ensayo en primera persona para las diapositivas 1–11 de la versión 3.0. Tiempos orientativos, sin reproducir audio; anexos 12–13 para preguntas. Las observaciones de escucha son del estudiante, y las aplicaciones son interpretaciones propuestas.</p>{monologue.map(([title,time,body],i)=><article key={title}><h3>{i+1}. {title} · {time}</h3>{body.split('\n\n').map((paragraph,j)=><p key={j}>{paragraph}</p>)}</article>)}</details></section>
     <section className="tcclose-panel"><h2>Fuentes</h2><ul>{p.refs.map(([a,u])=><li key={u}><a href={u}>{a}</a></li>)}</ul><p>Pasaje de Teoría estética cotejado en edición digital sin paginación. Las demás fuentes primarias y sus ediciones impresas quedan pendientes.</p></section>
   </main>
 }
