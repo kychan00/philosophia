@@ -35,7 +35,7 @@ const registry = [
   {
     "id": "nach",
     "sourceTitle": "Nach: Esclavos del destino",
-    "interactive": false
+    "interactive": true
   },
   {
     "id": "guernica",
@@ -356,5 +356,69 @@ export const lechowskiScenes = [
     "form": "Reiteración verbal de que aún es pronto y mayor presencia final del saxofón, según la escucha aportada.",
     "reading": "El desenlace permite proponer una apertura temporal sin presentar las contradicciones sociales como materialmente superadas.",
     "limit": "No afirmamos que exista una irresolución armónica ni que el saxofón aparezca sólo al final; faltan marcas temporales y cotejo sonoro."
+  }
+]
+
+// Lectura interpretativa de la letra aportada y del guion vigente; no análisis sonoro independiente.
+export const nachScenes = [
+  {
+    "id": "progreso",
+    "roman": "I",
+    "title": "¿Qué progreso?",
+    "subtitle": "Razón y precariedad",
+    "social": "La letra enfrenta la abundancia tecnológica con la indigencia y contrapone el progreso proclamado a la ansiedad, el trabajo y la precariedad cotidiana.",
+    "form": "Preguntas retóricas, enumeración de situaciones y contraste entre ideales y experiencias.",
+    "reading": "La confrontación permite leer una crítica inmanente de las promesas del progreso. La racionalización técnica no equivale necesariamente a emancipación humana.",
+    "limit": "Es una interpretación del discurso poético, no una medición empírica del progreso ni una validación de todas sus generalizaciones."
+  },
+  {
+    "id": "libertad",
+    "roman": "II",
+    "title": "Los hilos invisibles",
+    "subtitle": "Libertad y dominación",
+    "social": "La letra representa la subordinación laboral, la presión del consumo y la normalización de la vigilancia y el control.",
+    "form": "Metáfora de las marionetas, interpelación al oyente y repetición del estribillo.",
+    "reading": "La reiteración configura una experiencia de encierro y cuestiona la distancia entre libertad proclamada y libertad efectiva.",
+    "limit": "No se deduce de esta representación la existencia de una conspiración coordinada ni se identifican metafóricamente instituciones distintas como equivalentes históricos."
+  },
+  {
+    "id": "voz",
+    "roman": "III",
+    "title": "La indignación toma la palabra",
+    "subtitle": "Forma confrontativa",
+    "social": "La voz poética desplaza la atención de la intimidad individual a las condiciones colectivas de existencia, sin dejar de hablar del sufrimiento cotidiano.",
+    "form": "Acumulación de ejemplos, preguntas dirigidas al oyente, reiteraciones y tono directo y brusco según la escucha aportada.",
+    "reading": "En contraste con Lechowski, la forma confrontativa puede hacer perceptible la dominación a través de la indignación. La diferencia expresiva es relevante, no una jerarquía de criticidad.",
+    "limit": "El audio no ha sido cotejado independientemente. Ni la intensidad ni la denuncia explícita garantizan verdad o negatividad estética."
+  },
+  {
+    "id": "chaplin",
+    "roman": "IV",
+    "title": "Una voz contra la servidumbre",
+    "subtitle": "Memoria y libertad",
+    "social": "La composición recupera el discurso final de El gran dictador (1940), situando las preguntas por el progreso, la dignidad y la libertad en un nuevo contexto.",
+    "form": "Reelaboración intertextual del discurso cinematográfico al comienzo y al final de la letra; encuadre de la denuncia mediante una apelación a la libertad.",
+    "reading": "El vínculo entre lenguajes artísticos permite interpretar una apertura hacia la emancipación. La denuncia no se limita a una descripción de la dominación.",
+    "limit": "La apelación a la libertad no demuestra una transformación real; no se afirma un procedimiento técnico de muestreo ni marcas temporales sin cotejo sonoro."
+  }
+]
+export const musicalContrast = [
+  {
+    "id": "lechowski",
+    "title": "Por amor al odio",
+    "artist": "Lechowski y Glaç",
+    "affect": "Melancolía",
+    "social": "Desigualdad y conflictos afectivos.",
+    "form": "Contrastes poéticos y jazz melancólico.",
+    "reading": "Vulnerabilidad detrás de la dureza verbal."
+  },
+  {
+    "id": "nach",
+    "title": "Esclavos del destino",
+    "artist": "Nach",
+    "affect": "Indignación",
+    "social": "Dominación, precariedad y promesas incumplidas.",
+    "form": "Preguntas retóricas, reiteraciones y tono confrontativo.",
+    "reading": "Cuestionamiento de la normalización de la dominación."
   }
 ]
