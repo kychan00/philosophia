@@ -1,20 +1,20 @@
 export const defenseGuide = {
-  "intro": "Guion de defensa del 1 de diciembre de 2026: diez momentos de exposición, 12–15 minutos propuestos, dos anexos de objeciones y bibliografía. Tiempo asignado no confirmado. Corpus definitivo para esta defensa: una obra. Se conservan como antecedentes las propuestas comparativas anteriores.",
+  "intro": "Guion de defensa del 1 de diciembre de 2026: investigación teórico-conceptual sobre autonomía estética y mediación social. Diez momentos, 12–15 minutos propuestos, tiempo asignado no confirmado. Tres ejemplos ilustrativos, no corpus comparativo.",
   "guide": [
     [
       "Apertura",
       "0:45",
-      "Presentar la pregunta arte y sociedad, no todo el sistema adorniano."
+      "Presentar el problema de estética filosófica."
     ],
     [
       "Delimitación",
       "1:30",
-      "Distinguir objeto, problemática y problema. Una grabación, no todo el rap."
+      "Distinguir objeto conceptual, problemática y problema."
     ],
     [
       "Hipótesis",
       "1:00",
-      "La protesta explícita no basta: la articulación estética puede hacer perceptibles antagonismos."
+      "La potencia crítica del arte puede surgir de la tensión entre autonomía estética y mediación social, en la medida en que su configuración formal hace perceptibles las contradicciones de la realidad sin reducirse a reproducirlas, justificarlas o encubrirlas."
     ],
     [
       "Dialéctica negativa",
@@ -24,32 +24,32 @@ export const defenseGuide = {
     [
       "Doble carácter",
       "1:45",
-      "Autonomía relativa y hecho social. Adorno, Teoría estética (edición digital sin página); Prestifilippo (2019), pp. 106, 113, 116."
+      "Autonomía relativa y hecho social. Adorno, Teoría estética; Prestifilippo y Arroyo."
     ],
     [
-      "Caso",
-      "0:55",
-      "Por amor al odio (versión jazz), 2011; video oficial de 2019. Descripción de escucha cualitativa, no influencia comprobada de Chet Baker."
-    ],
-    [
-      "Sociedad e intimidad",
+      "Ejemplo musical",
       "1:40",
-      "Analizar el juego verbal entre adaptación y justicia, la barrera de clase y la ambivalencia del yo poético."
+      "La desigualdad en la intimidad y la ambivalencia verbal se articulan con el acompañamiento melancólico descrito por el estudiante. Interpretación propuesta, no análisis musicológico completo."
     ],
     [
-      "Forma verbal y sonora",
-      "1:30",
-      "Contrastar dureza verbal y acompañamiento melancólico. Videira (2016), pp. 72–76; Flores Ledesma (2020), pp. 184–186."
+      "Ejemplo pictórico",
+      "1:15",
+      "El encargo republicano y la Guerra Civil median la obra; grisalla y figuras fragmentadas configuran el sufrimiento histórico. Su forma no se agota en la función del encargo."
     ],
     [
-      "Desenlace",
+      "Ejemplo cinematográfico",
+      "1:15",
+      "La repetición de gestos, la exageración y la comedia hacen perceptible la subordinación al ritmo industrial. Lectura ilustrativa de la secuencia de la fábrica."
+    ],
+    [
+      "Síntesis",
       "1:00",
-      "Mayor presencia final del saxofón según la escucha; lectura de apertura, no afirmación de irresolución armónica."
+      "La forma hace perceptible lo social; los ejemplos ilustran, no prueban una ley universal."
     ],
     [
       "Conclusión",
       "1:10",
-      "Posibilidad de conocimiento crítico sin transformación material demostrada; no generalizar al género."
+      "La potencia crítica es una posibilidad, no una garantía ni transformación material demostrada."
     ]
   ],
   "qa": [
@@ -70,10 +70,36 @@ export const defenseGuide = {
       "La potencia estética y la transformación material son niveles distintos."
     ],
     [
-      "¿Por qué una sola obra?",
-      "Por tractabilidad y precisión; es un caso interpretativo, no una muestra representativa."
+      "¿Por qué tres ejemplos de artes distintas?",
+      "Para aclarar la relación conceptual; no pretendo realizar una investigación comparativa ni demostrar una tesis universal."
     ]
   ],
-  "lim": "Fuentes: cuaderno de ocho lecturas y pasajes cotejados de Garrido, más Adorno, Teoría estética, versión digital sin paginación. El año de Godoy debe cotejarse con el fascículo. La observación sonora procede de la escucha del estudiante; no se realizó transcripción musical ni verificación independiente del audio. No se reproduce la letra completa ni se publica el cuaderno privado.",
-  "src": "https://www.marxists.org/espanol/adorno/1970/0001.htm"
+  "lim": "Fuentes: cuaderno de ocho lecturas y pasajes cotejados de Garrido, más Adorno, Teoría estética, versión digital sin paginación. El año de Godoy debe cotejarse con el fascículo. La observación sonora procede de la escucha del estudiante; no se realizó transcripción musical ni verificación independiente del audio. No se reproduce la letra completa ni se publica el cuaderno privado. Los ejemplos no constituyen el objeto de estudio ni una muestra representativa; no se demuestran efectos políticos, independencia del mercado ni validez universal. No toda denuncia, innovación formal o emoción negativa es crítica.",
+  "src": "https://www.marxists.org/espanol/adorno/1970/0001.htm",
+  "scope": {
+    "subtitle": "Autonomía estética, mediación social y negatividad en Theodor W. Adorno",
+    "object": "La relación entre autonomía estética y mediación social en el arte, desde la teoría estética de Theodor W. Adorno.",
+    "problematic": "La obra se constituye en relaciones históricas, económicas y sociales, pero posee una organización relativamente autónoma que impide reducirla a dichas relaciones. Su autonomía no significa independencia absoluta, ni su mediación implica ser un reflejo de la realidad. La tensión abre la posibilidad de una potencia crítica.",
+    "question": "¿Cómo puede el arte adquirir potencia crítica frente a la sociedad que constituye y condiciona su existencia?",
+    "hypothesis": "La potencia crítica del arte puede surgir de la tensión entre autonomía estética y mediación social, en la medida en que su configuración formal hace perceptibles las contradicciones de la realidad sin reducirse a reproducirlas, justificarlas o encubrirlas.",
+    "method": "Investigación teórico-conceptual delimitada a la estética de Adorno: reconstrucción de conceptos, argumentación, contraste con objeciones y ejemplos ilustrativos. No es un estudio comparativo exhaustivo ni se presupone que todas las obras sean críticas.",
+    "examples": [
+      [
+        "Por amor al odio (versión jazz) · Rafael Lechowski y Glaç (2011)",
+        "La desigualdad en la intimidad y la ambivalencia verbal se articulan con el acompañamiento melancólico descrito por el estudiante. Interpretación propuesta, no análisis musicológico completo.",
+        "https://www.youtube.com/watch?v=9stvXyonnd8"
+      ],
+      [
+        "Guernica · Pablo Picasso (1937)",
+        "El encargo republicano y la Guerra Civil median la obra; grisalla y figuras fragmentadas configuran el sufrimiento histórico. Su forma no se agota en la función del encargo.",
+        "https://www.museoreinasofia.es/colecciones/sala-205010/"
+      ],
+      [
+        "Tiempos modernos · Charles Chaplin (1936)",
+        "La repetición de gestos, la exageración y la comedia hacen perceptible la subordinación al ritmo industrial. Lectura ilustrativa de la secuencia de la fábrica.",
+        "https://www.bfi.org.uk/film/4cdccc6d-f143-506d-a2b1-4c34605cb088/modern-times"
+      ]
+    ],
+    "limit": "Los ejemplos no constituyen el objeto de estudio ni una muestra representativa; no se demuestran efectos políticos, independencia del mercado ni validez universal. No toda denuncia, innovación formal o emoción negativa es crítica."
+  }
 }
