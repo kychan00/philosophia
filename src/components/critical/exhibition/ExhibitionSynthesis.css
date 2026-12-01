@@ -1,0 +1,26 @@
+/* Capítulo X: galería comparativa, estilos aislados y contenido sin altura fija. */
+.art-expo .art-expo-synthesis{margin:18px 0;padding:clamp(14px,3vw,34px);border:5px double var(--ae-line);background:radial-gradient(ellipse at top,#503038 0,transparent 50%),var(--ae-panel)}
+.art-expo .art-expo-synthesis-lead{max-width:74ch;color:var(--ae-muted);font-size:clamp(1.05rem,2vw,1.28rem)}
+.art-expo .art-expo-synthesis-engraving{display:block;width:100%;height:auto;max-width:850px;margin:auto;border:1px solid var(--ae-line)}
+.art-expo .art-expo-synthesis-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 14px}
+.art-expo .art-expo-synthesis-choices button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:clamp(10px,2vw,18px);min-height:106px;border:1px solid var(--ae-line);border-top:3px solid var(--work-accent);background:var(--ae-bg);overflow-wrap:anywhere}
+.art-expo .art-expo-synthesis-choices button small{font:400 .76rem/1.5 Arial,sans-serif;color:var(--ae-muted)}
+.art-expo .art-expo-synthesis-choices button strong{font-size:1.12rem}
+.art-expo .art-expo-synthesis-choices button span{color:var(--work-accent);font-style:italic}
+.art-expo .art-expo-synthesis-choices button[aria-pressed=true],.art-expo .art-expo-synthesis-lenses button[aria-pressed=true]{background:var(--ae-wine);border-color:var(--ae-gold);box-shadow:inset 0 0 0 1px var(--ae-gold)}
+.art-expo .art-expo-synthesis-focus,.art-expo .art-expo-synthesis-matrix{padding:clamp(12px,3vw,28px);border:1px solid var(--ae-line);background:var(--ae-bg)}
+.art-expo .art-expo-synthesis-focus-grid,.art-expo .art-expo-synthesis-matrix>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.art-expo .art-expo-synthesis-focus-grid>div,.art-expo .art-expo-synthesis-matrix article{padding:14px;border:1px solid var(--ae-line);background:var(--ae-panel)}
+.art-expo .art-expo-synthesis-matrix article{border-top:3px solid var(--work-accent)}
+.art-expo .art-expo-synthesis h4,.art-expo .art-expo-synthesis h5{color:var(--ae-gold);font-size:1.1rem;margin:0 0 8px}
+.art-expo .art-expo-synthesis-focus-grid p,.art-expo .art-expo-synthesis-matrix article p{margin:0}
+.art-expo .art-expo-synthesis-section{margin-top:28px;padding-top:24px;border-top:3px double var(--ae-line)}
+.art-expo .art-expo-synthesis-lenses{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.art-expo .art-expo-synthesis-lenses button{flex:1 1 140px;min-height:44px;padding:10px 12px;border:1px solid var(--ae-line);background:var(--ae-panel);overflow-wrap:anywhere}
+.art-expo .art-expo-synthesis-thesis{margin:16px 0;padding:clamp(14px,3vw,26px);border:3px double var(--ae-gold);background:var(--ae-wine)}
+.art-expo .art-expo-synthesis-thesis span{font:700 .75rem/1.5 Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--ae-gold)}
+.art-expo .art-expo-synthesis-thesis p{font-size:clamp(1.1rem,2.3vw,1.5rem);line-height:1.5;margin:10px 0 0}
+@media(max-width:900px){.art-expo .art-expo-synthesis-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.art-expo .art-expo-synthesis-focus-grid,.art-expo .art-expo-synthesis-matrix>div{grid-template-columns:minmax(0,1fr)}.art-expo .art-expo-synthesis-choices button{min-height:88px;padding:10px}.art-expo .art-expo-synthesis-lenses button{flex:1 1 110px}}
+@media(max-width:360px){.art-expo .art-expo-synthesis-choices{grid-template-columns:minmax(0,1fr)}.art-expo .art-expo-synthesis-choices button{min-height:64px}}
+@media print{.art-expo .art-expo-synthesis{background:#fff}.art-expo .art-expo-synthesis-choices,.art-expo .art-expo-synthesis-lenses{display:none}}

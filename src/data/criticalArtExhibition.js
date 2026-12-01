@@ -40,17 +40,17 @@ const registry = [
   {
     "id": "guernica",
     "sourceTitle": "Guernica: Pablo Picasso",
-    "interactive": false
+    "interactive": true
   },
   {
     "id": "tiempos-modernos",
     "sourceTitle": "Tiempos modernos: Charles Chaplin",
-    "interactive": false
+    "interactive": true
   },
   {
     "id": "sintesis",
     "sourceTitle": "Síntesis",
-    "interactive": false
+    "interactive": true
   },
   {
     "id": "conclusion",

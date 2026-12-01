@@ -161,6 +161,25 @@ try{
   }
   await click('.art-expo-next')
   await until(()=>chapterReady('guernica'),'capítulo VIII')
+  await until(()=>evaluate("Boolean(document.querySelector('.art-expo-guernica-scenes'))"),'capítulo VIII interactivo')
+  for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
+    await until(()=>evaluate('innerWidth==='+width),'viewport VIII')
+    for(const [i,id] of [[0,'historia'],[1,'grisalla'],[2,'fragmentacion'],[3,'composicion']]){
+      await evaluate("document.querySelectorAll('.art-expo-guernica-scenes button')["+i+"].click()")
+      await until(()=>evaluate("document.querySelector('.art-expo-guernica-detail').dataset.scene==="+JSON.stringify(id)),'perspectiva VIII '+id)
+      for(const [j,key] of [[0,'forma'],[1,'lectura'],[2,'limite']]){
+        await evaluate("document.querySelectorAll('.art-expo-guernica-layers button')["+j+"].click()")
+        await until(()=>evaluate("document.querySelector('.art-expo-guernica-reading').dataset.layer==="+JSON.stringify(key)),'capa VIII '+key)
+        assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+3 && [...document.querySelectorAll('.art-expo-guernica,.art-expo-guernica-source,.art-expo-guernica-scenes button,.art-expo-guernica-detail,.art-expo-guernica-layers button,.art-expo-guernica-reading,.art-expo-guernica-triptych article')].every(el=>el.scrollWidth<=el.clientWidth+3)"),'desborde VIII '+width+' '+id+' '+key)
+      }
+    }
+    console.log('OK capítulo VIII',width,height)
+  }
+  await click('.art-expo-next')
+  await until(()=>chapterReady('tiempos-modernos'),'capítulo IX')
+  await click('.art-expo-prev')
+  await until(()=>chapterReady('guernica'),'volver a capítulo VIII')
   await click('.art-expo-prev')
   await until(()=>chapterReady('nach'),'volver a capítulo VII')
   await click('.art-expo-prev')
@@ -175,12 +194,65 @@ try{
   await until(()=>chapterReady('objeto-problematica-problema'),'volver a capítulo II')
   await click('.art-expo-prev')
   await until(()=>chapterReady('introduccion'),'anterior')
+  await send('Page.navigate',{url:url.replace('/introduccion','/tiempos-modernos')})
+  await until(()=>chapterReady('tiempos-modernos'),'capítulo IX')
+  await until(()=>evaluate("Boolean(document.querySelector('.art-expo-modern-scenes'))"),'capítulo IX interactivo')
+  for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
+    await until(()=>evaluate('innerWidth==='+width),'viewport IX')
+    for(const [i,id] of [[0,'cadena'],[1,'comida'],[2,'engranajes'],[3,'camino']]){
+      await evaluate("document.querySelectorAll('.art-expo-modern-scenes button')["+i+"].click()")
+      await until(()=>evaluate("document.querySelector('.art-expo-modern-detail').dataset.scene==="+JSON.stringify(id)),'escena IX '+id)
+      for(const [j,key] of [[0,'forma'],[1,'lectura'],[2,'limite']]){
+        await evaluate("document.querySelectorAll('.art-expo-modern-layers button')["+j+"].click()")
+        await until(()=>evaluate("document.querySelector('.art-expo-modern-reading').dataset.layer==="+JSON.stringify(key)),'capa IX '+key)
+        assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+3 && [...document.querySelectorAll('.art-expo-modern,.art-expo-modern-scenes button,.art-expo-modern-detail,.art-expo-modern-layers button,.art-expo-modern-reading,.art-expo-modern-triptych article')].every(el=>el.scrollWidth<=el.clientWidth+3)"),'desborde IX '+width+' '+id+' '+key)
+      }
+    }
+    console.log('OK capítulo IX',width,height)
+  }
+  await click('.art-expo-prev')
+  await until(()=>chapterReady('guernica'),'IX a VIII')
+  await click('.art-expo-next')
+  await until(()=>chapterReady('tiempos-modernos'),'VIII a IX')
+  await click('.art-expo-next')
+  await until(()=>chapterReady('sintesis'),'IX a X')
+  await click('.art-expo-prev')
+  await until(()=>chapterReady('tiempos-modernos'),'X a IX')
   await send('Page.navigate',{url:url.replace('/introduccion','/no-existe')})
   await until(()=>evaluate("document.querySelector('.art-expo h1')?.textContent==='Capítulo no encontrado'"),'ruta desconocida')
   await send('Page.navigate',{url:url.split('#')[0]+'#/semestre/5/teoria-critica'})
   await until(()=>evaluate("Boolean(document.querySelector('.da-art-expo-entry a'))"),'entrada de materia')
   await click('.da-art-expo-entry a')
   await until(()=>chapterReady('introduccion'),'entrada de materia a introducción')
+  // La síntesis se prueba por ruta directa para no depender del diseño de otros chats.
+  await send('Page.navigate',{url:url.replace('/introduccion','/sintesis')})
+  await until(()=>chapterReady('sintesis'),'capítulo X')
+  await until(()=>evaluate("Boolean(document.querySelector('.art-expo-synthesis-choices'))"),'síntesis interactiva')
+  for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,740]]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<769})
+    await until(()=>evaluate('innerWidth==='+width),'viewport X')
+    for(const [i,id] of [[0,'lechowski'],[1,'nach'],[2,'guernica'],[3,'tiempos-modernos']]){
+      await evaluate("document.querySelectorAll('.art-expo-synthesis-choices button')["+i+"].click()")
+      await until(()=>evaluate("document.querySelector('.art-expo-synthesis-focus').dataset.work==="+JSON.stringify(id)),'obra '+id)
+      assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+3 && [...document.querySelectorAll('.art-expo-synthesis,.art-expo-synthesis-choices button,.art-expo-synthesis-focus-grid>div')].every(el=>el.scrollWidth<=el.clientWidth+3)"),'desborde X '+width+' '+id)
+    }
+    for(const [i,id] of [[0,'social'],[1,'form'],[2,'reading'],[3,'limit']]){
+      await evaluate("document.querySelectorAll('.art-expo-synthesis-lenses button')["+i+"].click()")
+      await until(()=>evaluate("document.querySelector('.art-expo-synthesis-matrix').dataset.lens==="+JSON.stringify(id)),'criterio '+id)
+      assert.equal(await evaluate("document.querySelectorAll('.art-expo-synthesis-matrix article').length"),4)
+      assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+3 && [...document.querySelectorAll('.art-expo-synthesis-matrix,.art-expo-synthesis-matrix article,.art-expo-synthesis-lenses button')].every(el=>el.scrollWidth<=el.clientWidth+3)"),'desborde comparación '+width+' '+id)
+    }
+    console.log('OK capítulo X',width,height)
+  }
+  await click('.art-expo-prev')
+  await until(()=>chapterReady('tiempos-modernos'),'anterior X')
+  await click('.art-expo-next')
+  await until(()=>chapterReady('sintesis'),'retorno X')
+  await click('.art-expo-next')
+  await until(()=>chapterReady('conclusion'),'siguiente X')
+  await click('.art-expo-prev')
+  await until(()=>chapterReady('sintesis'),'retorno desde conclusión')
   console.log('OK navegación, índice, estado y recuperación')
 } finally {
   ws?.close(); browser?.kill('SIGTERM'); server.kill('SIGTERM'); await sleep(180)

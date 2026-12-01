@@ -7,7 +7,7 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 test('registro único, contenido y navegación inversa',()=>{
   assert.equal(exhibitionChapters.length,11)
   assert.equal(new Set(exhibitionChapters.map(c=>c.id)).size,11)
-  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa','doble-caracter','lechowski','nach'])
+  assert.deepEqual(exhibitionChapters.filter(c=>c.interactive).map(c=>c.id),['introduccion','objeto-problematica-problema','hipotesis','dialectica-negativa','doble-caracter','lechowski','nach','guernica','tiempos-modernos','sintesis'])
   for(const [i,c] of exhibitionChapters.entries()){
     assert.equal(c.number,i+1)
     assert.equal(c.paragraphs.join('\n\n'),monologue[i][2])
@@ -98,4 +98,44 @@ test('capítulo VII: escenas, contraste musical y precaución crítica',()=>{
   const module=read('src/components/critical/exhibition/ExhibitionNach.jsx')
   for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionNach.css',"exhibitionRoute('guernica')","exhibitionRoute('lechowski')",'22229120','El gran dictador','origen zoonótico','sin reproducción automática'])assert.ok(module.includes(token))
   assert.doesNotMatch(module,/<(?:audio|iframe|video)\b/)
+})
+
+import { guernicaScenes, guernicaSources } from '../src/data/criticalArtGuernica.js'
+test('capítulo VIII: cuatro perspectivas, capas y fuentes museísticas',()=>{
+  assert.deepEqual(guernicaScenes.map(s=>s.id),['historia','grisalla','fragmentacion','composicion'])
+  assert.ok(guernicaScenes.every(s=>s.observation&&s.form&&s.reading&&s.limit))
+  assert.ok(guernicaSources.every(s=>new URL(s.url).hostname.endsWith('museoreinasofia.es')))
+  assert.equal(exhibitionNeighbors('guernica').previous.id,'nach')
+  assert.equal(exhibitionNeighbors('guernica').next.id,'tiempos-modernos')
+  const module=read('src/components/critical/exhibition/ExhibitionGuernica.jsx')
+  for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionGuernica.css',"exhibitionRoute('tiempos-modernos')",'guernicaSources','Punto de partida documentado'])assert.ok(module.includes(token))
+  assert.doesNotMatch(module,/<(?:img|iframe|video|audio)\b/)
+})
+
+import { modernTimesScenes, modernTimesSources } from '../src/data/criticalArtModernTimes.js'
+test('capítulo IX: cine, forma, interpretación y límite',()=>{
+  assert.deepEqual(modernTimesScenes.map(s=>s.id),['cadena','comida','engranajes','camino'])
+  assert.ok(modernTimesScenes.every(s=>s.observation&&s.form&&s.reading&&s.limit))
+  assert.equal(modernTimesSources.length,4)
+  assert.ok(modernTimesSources.every(s=>s.url.startsWith('https://')&&s.role))
+  assert.equal(exhibitionNeighbors('tiempos-modernos').previous.id,'guernica')
+  assert.equal(exhibitionNeighbors('tiempos-modernos').next.id,'sintesis')
+  const module=read('src/components/critical/exhibition/ExhibitionModernTimes.jsx')
+  for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionModernTimes.css',"exhibitionRoute('sintesis')",'Descripción narrativa cotejada'])assert.ok(module.includes(token))
+  assert.doesNotMatch(module,/<(?:audio|iframe|video)\b/)
+})
+
+import { synthesisExamples, synthesisLenses, synthesisThreads } from '../src/data/criticalArtSynthesis.js'
+test('capítulo X: cuatro ejemplos, cuatro perspectivas y retorno a hipótesis',()=>{
+  assert.deepEqual(synthesisExamples.map(e=>e.id),['lechowski','nach','guernica','tiempos-modernos'])
+  assert.deepEqual(synthesisLenses.map(l=>l.id),['social','form','reading','limit'])
+  for(const e of synthesisExamples){
+    assert.ok(exhibitionChapter(e.id))
+    for(const l of synthesisLenses)assert.ok(e[l.id])
+  }
+  assert.equal(synthesisThreads.length,3)
+  assert.equal(exhibitionNeighbors('sintesis').previous.id,'tiempos-modernos')
+  assert.equal(exhibitionNeighbors('sintesis').next.id,'conclusion')
+  const module=read('src/components/critical/exhibition/ExhibitionSynthesis.jsx')
+  for(const token of ['aria-pressed=','aria-live="polite"','role="img"','ExhibitionSynthesis.css','defenseGuide.scope.hypothesis',"exhibitionRoute('conclusion')"])assert.ok(module.includes(token))
 })
