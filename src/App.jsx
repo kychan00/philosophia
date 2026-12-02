@@ -5,6 +5,7 @@ import {
   Navigate,
   Route,
   Routes,
+  useLocation,
 } from 'react-router'
 
 import ScrollToTop from './components/ScrollToTop'
@@ -193,20 +194,24 @@ const FrankfurtSystem = lazy(() => import('./pages/FrankfurtSystem'))
 const FrankfurtStudy = lazy(() => import('./pages/FrankfurtStudy'))
 const FrankfurtConcepts = lazy(() => import('./pages/FrankfurtConcepts'))
 const MondolfoEthicsTask = lazy(() => import('./pages/MondolfoEthicsTask'))
-function App() {
-  const isPublicCafeRoute =
-    typeof window !== 'undefined' &&
-    window.location.hash.startsWith('#/cafe-filosofico')
-  const isPublicPhenomenologyRoute =
-    typeof window !== 'undefined' &&
-    window.location.hash.startsWith('#/estudio/fenomenologia-metodo/sistema-2d')
+function RouteAcademicNotifications() {
+  const { pathname } = useLocation()
+  const exhibitionBase = '/semestre/5/teoria-critica/exposicion/arte-contradiccion'
+  const isExhibitionRoute =
+    pathname === exhibitionBase || pathname.startsWith(exhibitionBase + '/')
   const hideAcademicNotifications =
-    isPublicCafeRoute || isPublicPhenomenologyRoute
+    pathname.startsWith('/cafe-filosofico') ||
+    pathname.startsWith('/estudio/fenomenologia-metodo/sistema-2d') ||
+    isExhibitionRoute
 
+  return hideAcademicNotifications ? null : <AcademicNotifications />
+}
+
+function App() {
   return (
     <HashRouter>
       <ScrollToTop />
-      {!hideAcademicNotifications && (<AcademicNotifications />)}
+      <RouteAcademicNotifications />
       <Suspense
         fallback={
           <div className="route-loading" role="status" aria-live="polite">
