@@ -39,7 +39,7 @@ export const readingEntries = [
     "Gabriel Castillo Fadic (2003)",
     "Negatividad, esperanza y margen en la estética de Theodor W. Adorno",
     "Aisthesis 36 (el registro ORCID indica 35; corregido según revista)",
-    "https://revistaaisthesis.uc.cl/index.php/RAIT/article/view/9732",
+    "https://revistaaisthesis.uc.cl/index.php/RAIT/article/view/9732/9076",
     "Pertinencia relativa de la estética adorniana fuera de los centros industriales; límites de transferencia al contexto latinoamericano."
   ],
   [
@@ -210,14 +210,14 @@ export const selectedReadingGroups = [
         "Enrique Tonathiu Garrido de Anda",
         "Pensar lo no-idéntico: Una aproximación a la dialéctica negativa de Theodor W. Adorno",
         "Protrepsis, 2025 según registro aportado; año editorial por cotejar",
-        "https://doi.org/10.32870/prot.i29.504",
+        "http://protrepsis.cucsh.udg.mx/index.php/prot/article/view/504",
         "No-identidad y mediación social del objeto."
       ],
       [
         "Dinora Hernández López",
         "Theodor W. Adorno: resistencia y briznas de vida moral",
         "Sincronía, 2023",
-        "https://doi.org/10.32870/sincronia.axxvii.n83.1a23",
+        "https://revistasincronia.cucsh.udg.mx/index.php/sincronia/article/view/242/266",
         "Libertad negativa y melancolía; relación entre sufrimiento y vida social."
       ]
     ]
@@ -236,7 +236,7 @@ export const selectedReadingGroups = [
         "Gerard Vilar",
         "Arte y negatividad: releyendo a Adorno",
         "ArtCultura, 2018",
-        "https://doi.org/10.14393/artc-v20n36-2018-1-02",
+        "https://dialnet.unirioja.es/descarga/articulo/8227130.pdf",
         "Dimensión cognitiva de la experiencia negativa."
       ],
       [
@@ -250,14 +250,14 @@ export const selectedReadingGroups = [
         "María Jesús Godoy Domínguez",
         "Negatividad y recepción estética: Las emociones difíciles a la luz del pensamiento dialéctico de Adorno",
         "Contrastes, vol. 23(1); registro 2019, año de fascículo por cotejar",
-        "https://doi.org/10.24310/contrastescontrastes.v23i1.5466",
+        "https://dialnet.unirioja.es/descarga/articulo/6794923.pdf",
         "Experiencia estética del sufrimiento, sin presuponer efectos empíricos."
       ],
       [
         "Gabriel Castillo Fadic",
         "Negatividad, esperanza y margen en la estética de Theodor W. Adorno",
         "Aisthesis 36 (2003), 29–48; registro de origen indica 35",
-        "https://revistaaisthesis.uc.cl/index.php/RAIT/article/view/9732",
+        "https://revistaaisthesis.uc.cl/index.php/RAIT/article/view/9732/9076",
         "Límites de transferencia a contextos no centrales."
       ]
     ]
@@ -315,3 +315,16 @@ export const selectedReadingGroups = [
     ]
   ]
 ]
+
+// Solo lecturas documentadas como utilizadas para la defensa; el resto es reserva.
+const defenseReadingAuthors = new Set([
+  "Enrique Tonathiu Garrido de Anda",
+  "Dinora Hernández López",
+  "Agustín Lucas Prestifilippo",
+  "Gerard Vilar",
+  "Álvaro Arroyo",
+  "María Jesús Godoy Domínguez",
+  "Mário Videira",
+  "Antonio Flores Ledesma"
+])
+export const defenseReadingGroups = selectedReadingGroups.map(([group,entries])=>[group,entries.filter(([author])=>defenseReadingAuthors.has(author))]).filter(([,entries])=>entries.length)
