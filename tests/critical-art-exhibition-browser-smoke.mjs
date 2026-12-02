@@ -25,6 +25,7 @@ async function viewport(width,height){
   await until(()=>evaluate("document.querySelector('.art-expo[data-chapter=introduccion]') && document.querySelectorAll('.art-expo-lenses button').length===3"),'introducción')
   assert.ok(await evaluate("document.querySelectorAll('.art-expo-work').length===1 && document.querySelector('.art-expo-cover').textContent.includes('Exposición de tema y defensa') && !document.querySelector('.art-expo-script') && !document.body.textContent.includes('Teatro de la contradicción') && !document.body.textContent.includes('Grabado vectorial original · La partitura')"))
   assert.ok(await evaluate("!document.querySelector('.academic-bell,.academic-notifications-backdrop')"),'sin campana en introducción directa')
+  assert.ok(await evaluate("!document.querySelector('.art-expo-prev') && !document.querySelector('.art-expo a[href=\"#/semestre/5/teoria-critica\"]') && Boolean(document.querySelector('.art-expo-next'))"),'introducción sin retorno a la materia')
   const result=await evaluate(`(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth,overflows:[...document.querySelectorAll('.art-expo-cover,.art-expo-overture,.art-expo-theatre,.art-expo-lenses button,.art-expo-pagination a')].filter(el=>el.scrollWidth>el.clientWidth+3).map(el=>el.className)}))()`)
   assert.ok(result.scroll<=result.viewport+3,JSON.stringify(result))
   assert.deepEqual(result.overflows,[])
@@ -51,6 +52,7 @@ try{
     const ready=await evaluate('location.hash.endsWith("/'+id+'") && document.querySelector(".art-expo")?.dataset.chapter === "'+id+'"')
     if(!ready)return false
     assert.ok(await evaluate("!document.querySelector('.academic-bell,.academic-notifications-backdrop')"),'sin campana en '+id)
+    assert.ok(await evaluate("![...document.querySelectorAll('.art-expo a')].some(a=>a.getAttribute('href')==='#/semestre/5/teoria-critica')"),'sin retorno a la materia en '+id)
     return evaluate('(()=>{const intro='+JSON.stringify(id==='introduccion')+';const cover=document.querySelector(".art-expo-cover");return !!cover && !!cover.querySelector("h1") && Boolean(cover.querySelector(".art-expo-work"))===intro && Boolean(cover.querySelector(".art-expo-subtitle"))===intro && !document.querySelector(".art-expo-script")})()')
   }
   const click=async selector=>{
@@ -292,7 +294,10 @@ try{
   await evaluate("location.hash='#/semestre/5/teoria-critica/exposicion/arte-contradiccion/introduccion'")
   await until(()=>chapterReady('introduccion'),'entrada sin campana ni panel')
   assert.ok(await evaluate("!document.querySelector('.academic-bell,.academic-notifications-backdrop')"))
-  console.log('OK fin de exposición en capítulo X y campana por ruta')
+  await evaluate("location.hash='#/tareas/teoria-critica/proyecto-final/arte-contradiccion'")
+  await until(()=>evaluate("Boolean(document.querySelector('.tcclose-hero'))"),'protocolo sin bibliografía duplicada')
+  assert.ok(await evaluate("![...document.querySelectorAll('.tcclose h2,.tcclose summary')].some(el=>/Biblioteca de trabajo|Historial y reserva|^Fuentes$/.test(el.textContent.trim())) && Boolean(document.querySelector('.tcclose-link'))"))
+  console.log('OK fin de exposición en capítulo X, campana por ruta y bibliografía única')
   console.log('OK navegación, índice, estado y recuperación')
 } finally {
   ws?.close(); browser?.kill('SIGTERM'); server?.kill('SIGTERM'); await sleep(180)
