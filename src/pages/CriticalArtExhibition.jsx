@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
-import { exhibitionChapters, exhibitionChapter, exhibitionCourse, exhibitionNeighbors, exhibitionRoute } from '../data/criticalArtExhibition.js'
+import { exhibitionChapters, exhibitionChapter, exhibitionNeighbors, exhibitionRoute } from '../data/criticalArtExhibition.js'
 import { defenseReadingGroups } from '../data/criticalArtReading.js'
 import { defenseGuide } from '../data/criticalArtDefenseGuide.js'
 import './CriticalArtExhibition.css'
@@ -44,7 +44,7 @@ function Chapter({chapter}){
   const {previous,next}=exhibitionNeighbors(chapter.id)
   useEffect(()=>{window.scrollTo({top:0,left:0,behavior:'instant'});title.current?.focus({preventScroll:true})},[chapter.id])
   return <main className="art-expo" data-chapter={chapter.id}><div className="art-expo-shell">
-    <nav className="art-expo-masthead" aria-label="Ruta académica"><Link to={exhibitionCourse}>← Teoría Crítica</Link><span>PHILOSOPHIA · FI265</span><Link to={protocolPath}>Protocolo ↗</Link></nav>
+    <nav className="art-expo-masthead" aria-label="Ruta académica"><span>PHILOSOPHIA · FI265</span><Link to={protocolPath}>Protocolo ↗</Link></nav>
     <header className={chapter.id==='introduccion'?'art-expo-cover':'art-expo-cover art-expo-cover--chapter'}>
       {chapter.id==='introduccion'&&<>
         <div className="art-expo-ornament" aria-hidden="true"><span/>❦<span/></div>
@@ -59,9 +59,9 @@ function Chapter({chapter}){
     </header>
     <ChapterIndex current={chapter}/>
     {InteractiveChapter?<Suspense fallback={<section className="art-expo-reading" role="status">Cargando capítulo…</section>}><InteractiveChapter/></Suspense>:<section className="art-expo-reading" role="status"><p>Capítulo interactivo no disponible.</p><Link to={exhibitionRoute('introduccion')}>Volver a la introducción</Link></section>}
-    <aside className="art-expo-source"><strong>Nota editorial</strong><p>Exposición de tema y defensa. Los ejemplos son interpretaciones propias, no citas de Adorno. <Link to={protocolPath}>Consultar protocolo y fuentes.</Link></p></aside>
-    <nav className="art-expo-pagination" aria-label="Anterior y siguiente">
-      <Link className="art-expo-prev" to={previous?exhibitionRoute(previous.id):exhibitionCourse}><small>← Anterior</small><strong>{previous?.title??'Teoría Crítica'}</strong></Link>
+    <aside className="art-expo-source"><strong>Nota editorial</strong><p>Exposición de tema y defensa. Los ejemplos son interpretaciones propias, no citas de Adorno. <Link to={protocolPath}>Consultar protocolo.</Link></p></aside>
+    <nav className={previous?'art-expo-pagination':'art-expo-pagination art-expo-pagination--first'} aria-label="Anterior y siguiente">
+      {previous&&<Link className="art-expo-prev" to={exhibitionRoute(previous.id)}><small>← Anterior</small><strong>{previous.title}</strong></Link>}
       <span className="art-expo-pagecount" aria-label={'Capítulo '+chapter.number+' de '+exhibitionChapters.length}>{roman[chapter.number-1]} / {roman[exhibitionChapters.length-1]}</span>
       {next?<Link className="art-expo-next" to={exhibitionRoute(next.id)}><small>Siguiente →</small><strong>{next.title}</strong></Link>:<button type="button" className="art-expo-next art-expo-bibliography-toggle" aria-expanded={bibliographyOpen} aria-controls="art-expo-bibliography" onClick={()=>setBibliographyOpen(open=>!open)}><strong>Bibliografía</strong><small>{bibliographyOpen?'Ocultar referencias ↑':'Consultar referencias ↓'}</small></button>}
     </nav>
