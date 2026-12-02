@@ -142,10 +142,11 @@ test('La página está aislada de las hojas beige heredadas', () => {
 
 
 test('La ruta pública oculta el centro de notificaciones académicas', () => {
-  assert.match(app, /isPublicPhenomenologyRoute/)
-  assert.match(app, /#\/estudio\/fenomenologia-metodo\/sistema-2d/)
-  assert.match(app, /hideAcademicNotifications\s*=\s*[\s\S]*isPublicCafeRoute\s*\|\|\s*isPublicPhenomenologyRoute/)
-  assert.match(app, /!hideAcademicNotifications\s*&&\s*\(<AcademicNotifications/)
+  assert.match(app, /const \{ pathname \} = useLocation\(\)/)
+  assert.match(app, /pathname\.startsWith\('\/estudio\/fenomenologia-metodo\/sistema-2d'\)/)
+  assert.match(app, /hideAcademicNotifications\s*=\s*pathname\.startsWith\('\/cafe-filosofico'\)\s*\|\|\s*pathname\.startsWith\('\/estudio\/fenomenologia-metodo\/sistema-2d'\)\s*\|\|\s*isExhibitionRoute/)
+  assert.match(app, /return hideAcademicNotifications \? null : <AcademicNotifications \/>/)
+  assert.match(app, /<HashRouter>[\s\S]*<RouteAcademicNotifications \/>/)
 })
 
 
