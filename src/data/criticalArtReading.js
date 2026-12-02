@@ -108,7 +108,7 @@ export const secondReadingEntries = [
     "Jorge Mattos Brito de Almeida",
     "Música e verdade: a estética negativa de Theodor Adorno",
     "Tesis doctoral USP, 2000; publicación digital 2022",
-    "https://teses.usp.br/teses/disponiveis/8/8133/tde-31082022-110137/pt-br.html",
+    "https://teses.usp.br/teses/disponiveis/8/8133/tde-31082022-110137/publico/2000_JorgeMattosBritoDeAlmeida.pdf",
     "Material, mediación, recepción y verdad estética: lectura selectiva, no artículo."
   ],
   [
@@ -276,7 +276,7 @@ export const selectedReadingGroups = [
         "Jorge Mattos Brito de Almeida",
         "Música e verdade: a estética negativa de Theodor Adorno",
         "Tesis doctoral USP, 2000; publicación digital 2022",
-        "https://teses.usp.br/teses/disponiveis/8/8133/tde-31082022-110137/pt-br.html",
+        "https://teses.usp.br/teses/disponiveis/8/8133/tde-31082022-110137/publico/2000_JorgeMattosBritoDeAlmeida.pdf",
         "Contenido de verdad, material y mediación; lectura selectiva."
       ],
       [
