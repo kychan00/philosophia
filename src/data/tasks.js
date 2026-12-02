@@ -817,6 +817,23 @@ export const tasks = [
 
 
   {
+    id: 'etica-2026-09-30-ironia-socratica',
+    subject: 'Ética · Escuelas clásicas',
+    subjectCode: 'FI194',
+    assignedDate: '2026-09-30',
+    dueDate: null,
+    title: 'Ejemplos de ironía socrática',
+    type: 'Ejercicio de diálogo filosófico',
+    weight: '100 pts',
+    priority: 'Alta',
+    description: 'Elaborar ejemplos de ironía socrática. La consigna no establece cantidad ni fecha de entrega visible; se ofrecen cinco diálogos originales.',
+    readingScope: 'Ironía socrática · aparente ignorancia · interrogación · refutación',
+    sourceClass: 'Consigna del 30 de septiembre · aula virtual',
+    sourceRoute: '/tareas/etica/ironia-socratica',
+    studyRoute: '/tareas/etica/ironia-socratica',
+  },
+
+  {
     id: 'etica-2026-10-08-reduccion-absurdo',
     subject: 'Ética · Escuelas clásicas',
     subjectCode: 'FI194',
