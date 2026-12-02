@@ -64,3 +64,16 @@
 @media(max-width:760px){.art-expo-overture{grid-template-columns:minmax(0,1fr)}.art-expo-lenses button{padding:12px}.art-expo-index ol{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.art-expo-masthead{gap:8px;font-size:.68rem}.art-expo-masthead>span{order:3;flex-basis:100%}.art-expo-lenses{grid-template-columns:minmax(0,1fr)}.art-expo-lenses button{min-height:54px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 12px}.art-expo-lenses button small{grid-column:2}.art-expo-pagination{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.art-expo-pagecount{grid-row:2;grid-column:1/-1}.art-expo-pagination a{min-height:88px;padding:10px}.art-expo-work{font-size:2.15rem}.art-expo-cover{padding-inline:10px}}
 @media print{.art-expo{--ae-bg:#fff;--ae-panel:#fff;--ae-paper:#111;--ae-muted:#444;--ae-gold:#6b4320;--ae-line:#aaa;--ae-wine:#eee;background:#fff;padding:0}.art-expo-cover{background:#fff}.art-expo-masthead,.art-expo-index,.art-expo-pagination,.art-expo-lenses{display:none}.art-expo-lens-detail{background:#fff}.art-expo-overture,.art-expo-theatre{break-inside:avoid}}
+
+/* Cierre en Síntesis: bibliografía desplegable, sin capítulo adicional. */
+.art-expo-pagination .art-expo-bibliography-toggle{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:6px;min-height:76px;min-width:0;padding:12px;border:1px solid var(--ae-line);background:var(--ae-panel);color:var(--ae-paper);cursor:pointer;text-align:right;font-family:Georgia,serif;overflow-wrap:anywhere}
+.art-expo-bibliography-toggle strong{font-weight:400;font-size:clamp(.95rem,2vw,1.2rem)}
+.art-expo-bibliography-toggle small{font:700 .75rem/1.5 Arial,sans-serif;color:var(--ae-gold)}
+.art-expo-bibliography-toggle:focus-visible,.art-expo-bibliography a:focus-visible{outline:2px solid var(--ae-gold);outline-offset:3px}
+.art-expo-bibliography{margin-top:18px;overflow-wrap:anywhere;scroll-margin-top:16px}
+.art-expo-bibliography[hidden]{display:none}
+.art-expo-bibliography h3{margin-top:24px;color:var(--ae-gold)}
+.art-expo-bibliography ul{padding-inline-start:1.25rem}
+.art-expo-bibliography li{margin-bottom:12px;line-height:1.6}
+.art-expo-bibliography a{color:var(--ae-gold);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:480px){.art-expo-pagination .art-expo-bibliography-toggle{min-height:88px;padding:10px}}
