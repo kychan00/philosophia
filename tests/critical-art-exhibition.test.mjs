@@ -183,12 +183,17 @@ test('referencias visuales auténticas: cuatro obras, fuentes y alternativa acce
   for(const token of ['<img src={item.src}','alt={item.alt}','onError=','item.source','art-expo-artwork-fallback'])assert.ok(component.includes(token))
 })
 
-import { selectedReadingGroups } from '../src/data/criticalArtReading.js'
-test('bibliografía final: 13 referencias sin capítulo adicional ni retorno a la materia',()=>{
+import { selectedReadingGroups, defenseReadingGroups } from '../src/data/criticalArtReading.js'
+test('bibliografía final: ocho lecturas utilizadas sin capítulo adicional ni retorno a la materia',()=>{
   assert.equal(selectedReadingGroups.flatMap(([,entries])=>entries).length,13)
+  const used=defenseReadingGroups.flatMap(([,entries])=>entries)
+  assert.deepEqual(used.map(e=>e[0]).sort(),["Agustín Lucas Prestifilippo","Antonio Flores Ledesma","Dinora Hernández López","Enrique Tonathiu Garrido de Anda","Gerard Vilar","María Jesús Godoy Domínguez","Mário Videira","Álvaro Arroyo"])
+  const all=selectedReadingGroups.flatMap(([,entries])=>entries)
+  for(const url of ["http://protrepsis.cucsh.udg.mx/index.php/prot/article/view/504","https://revistasincronia.cucsh.udg.mx/index.php/sincronia/article/view/242/266","https://dialnet.unirioja.es/descarga/articulo/8227130.pdf","https://dialnet.unirioja.es/descarga/articulo/6794923.pdf","https://revistaaisthesis.uc.cl/index.php/RAIT/article/view/9732/9076"]) assert.ok(all.some(e=>e[3]===url),url)
+  assert.ok(!used.some(e=>e[0].includes('Castillo Fadic')))
   assert.equal(exhibitionChapters.length,10)
   assert.equal(exhibitionNeighbors('sintesis').next,null)
   const shell=read('src/pages/CriticalArtExhibition.jsx')
-  for(const token of ['selectedReadingGroups.map','artProtocol.refs.map','defenseGuide.src','aria-controls="art-expo-bibliography"','aria-expanded={bibliographyOpen}','<strong>Bibliografía</strong>','{!next&&<Bibliography'])assert.ok(shell.includes(token),token)
-  assert.doesNotMatch(shell,/Finalizar →|Volver a la materia/)
+  for(const token of ['defenseReadingGroups.map','defenseGuide.src','aria-controls="art-expo-bibliography"','aria-expanded={bibliographyOpen}','<strong>Bibliografía</strong>','{!next&&<Bibliography'])assert.ok(shell.includes(token),token)
+  assert.doesNotMatch(shell,/Finalizar →|Volver a la materia|artProtocol\.refs\.map|Fuentes complementarias/)
 })
