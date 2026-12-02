@@ -182,3 +182,13 @@ test('referencias visuales auténticas: cuatro obras, fuentes y alternativa acce
   const component=read('src/components/critical/exhibition/ExhibitionArtwork.jsx')
   for(const token of ['<img src={item.src}','alt={item.alt}','onError=','item.source','art-expo-artwork-fallback'])assert.ok(component.includes(token))
 })
+
+import { selectedReadingGroups } from '../src/data/criticalArtReading.js'
+test('bibliografía final: 13 referencias sin capítulo adicional ni retorno a la materia',()=>{
+  assert.equal(selectedReadingGroups.flatMap(([,entries])=>entries).length,13)
+  assert.equal(exhibitionChapters.length,10)
+  assert.equal(exhibitionNeighbors('sintesis').next,null)
+  const shell=read('src/pages/CriticalArtExhibition.jsx')
+  for(const token of ['selectedReadingGroups.map','artProtocol.refs.map','defenseGuide.src','aria-controls="art-expo-bibliography"','aria-expanded={bibliographyOpen}','<strong>Bibliografía</strong>','{!next&&<Bibliography'])assert.ok(shell.includes(token),token)
+  assert.doesNotMatch(shell,/Finalizar →|Volver a la materia/)
+})
