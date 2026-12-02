@@ -1,6 +1,9 @@
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { exhibitionChapters, exhibitionChapter, exhibitionCourse, exhibitionNeighbors, exhibitionRoute } from '../data/criticalArtExhibition.js'
+import { selectedReadingGroups } from '../data/criticalArtReading.js'
+import { artProtocol } from '../data/criticalArtProtocol.js'
+import { defenseGuide } from '../data/criticalArtDefenseGuide.js'
 import './CriticalArtExhibition.css'
 
 const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X']
@@ -23,8 +26,23 @@ const chapterViews={
 function ChapterIndex({current}){
   return <details className="art-expo-index"><summary><span>Índice de la exposición</span><span>{exhibitionChapters.length} capítulos</span></summary><nav aria-label="Capítulos de la exposición"><ol>{exhibitionChapters.map(c=><li key={c.id}><Link to={exhibitionRoute(c.id)} aria-current={current.id===c.id?'page':undefined}><span>{roman[c.number-1]}</span><span>{c.title}<small>{c.interactive?'Capítulo interactivo':'Lectura base'}</small></span></Link></li>)}</ol></nav></details>
 }
+function Bibliography({panelRef,open}){
+  return <section id="art-expo-bibliography" className="art-expo-reading art-expo-bibliography" aria-labelledby="art-expo-bibliography-title" hidden={!open} ref={panelRef}>
+    <p className="art-expo-eyebrow">Fuentes de la exposición</p>
+    <h2 id="art-expo-bibliography-title" tabIndex={-1}>Bibliografía</h2>
+    <h3>Fuente primaria</h3>
+    <p>Theodor W. Adorno. <a href={defenseGuide.src} target="_blank" rel="noreferrer">Teoría estética</a> · Edición digital consultada, sin paginación.</p>
+    {selectedReadingGroups.map(([group,entries])=><section key={group}><h3>{group}</h3><ul>{entries.map(([author,title,reference,url])=><li key={url} className="art-expo-bibliography-entry"><strong>{author}.</strong> <cite>{title}.</cite> {reference}. <a href={url} target="_blank" rel="noreferrer">Consultar referencia ↗</a></li>)}</ul></section>)}
+    <h3>Fuentes complementarias</h3>
+    <ul>{artProtocol.refs.map(([label,url])=><li key={url}><a href={url} target="_blank" rel="noreferrer">{label} ↗</a></li>)}</ul>
+    <p className="art-expo-caption">Biblioteca de trabajo: 13 referencias seleccionadas, de las cuales ocho sustentan la defensa. Se mantienen las reservas bibliográficas de las fichas originales.</p>
+  </section>
+}
 function Chapter({chapter}){
   const title=useRef(null)
+  const bibliographyRef=useRef(null)
+  const [bibliographyOpen,setBibliographyOpen]=useState(false)
+  useEffect(()=>{if(bibliographyOpen){bibliographyRef.current?.scrollIntoView({block:'start',behavior:'instant'});bibliographyRef.current?.querySelector('h2')?.focus({preventScroll:true})}},[bibliographyOpen])
   const InteractiveChapter=chapterViews[chapter.id]
   const {previous,next}=exhibitionNeighbors(chapter.id)
   useEffect(()=>{window.scrollTo({top:0,left:0,behavior:'instant'});title.current?.focus({preventScroll:true})},[chapter.id])
@@ -48,8 +66,9 @@ function Chapter({chapter}){
     <nav className="art-expo-pagination" aria-label="Anterior y siguiente">
       <Link className="art-expo-prev" to={previous?exhibitionRoute(previous.id):exhibitionCourse}><small>← Anterior</small><strong>{previous?.title??'Teoría Crítica'}</strong></Link>
       <span className="art-expo-pagecount" aria-label={'Capítulo '+chapter.number+' de '+exhibitionChapters.length}>{roman[chapter.number-1]} / {roman[exhibitionChapters.length-1]}</span>
-      <Link className="art-expo-next" to={next?exhibitionRoute(next.id):exhibitionCourse}><small>{next?'Siguiente →':'Finalizar →'}</small><strong>{next?.title??'Volver a la materia'}</strong></Link>
+      {next?<Link className="art-expo-next" to={exhibitionRoute(next.id)}><small>Siguiente →</small><strong>{next.title}</strong></Link>:<button type="button" className="art-expo-next art-expo-bibliography-toggle" aria-expanded={bibliographyOpen} aria-controls="art-expo-bibliography" onClick={()=>setBibliographyOpen(open=>!open)}><strong>Bibliografía</strong><small>{bibliographyOpen?'Ocultar referencias ↑':'Consultar referencias ↓'}</small></button>}
     </nav>
+    {!next&&<Bibliography panelRef={bibliographyRef} open={bibliographyOpen}/>}
   </div></main>
 }
 export default function CriticalArtExhibition(){
