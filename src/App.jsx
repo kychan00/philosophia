@@ -170,6 +170,8 @@ const EthicsClass01Sep = lazy(() => import('./pages/EthicsClass01Sep'))
 const EthicsClass03Sep = lazy(() => import('./pages/EthicsClass03Sep'))
 const EthicsClass10Sep = lazy(() => import('./pages/EthicsClass10Sep'))
 const EthicsClass08Oct = lazy(() => import('./pages/EthicsClass08Oct'))
+const EthicsSocraticIrony = lazy(() => import('./pages/EthicsSocraticIrony'))
+const EthicsContingentCases = lazy(() => import('./pages/EthicsContingentCases'))
 const EthicsClass13Oct = lazy(() => import('./pages/EthicsClass13Oct'))
 const EthicsClass15Oct = lazy(() => import('./pages/EthicsClass15Oct'))
 const EthicsClass20Oct = lazy(() => import('./pages/EthicsClass20Oct'))
@@ -834,6 +836,8 @@ function App() {
           path="/tareas/teoria-critica/escuela-de-frankfurt/conceptos"
           element={<FrankfurtConcepts />}
         />
+        <Route path="/tareas/etica/ironia-socratica" element={<EthicsSocraticIrony />} />
+        <Route path="/tareas/etica/casos-contingentes-virtud-bien" element={<EthicsContingentCases />} />
         <Route
           path="/tareas/etica/mondolfo-conciencia-moral"
           element={<MondolfoEthicsTask />}
