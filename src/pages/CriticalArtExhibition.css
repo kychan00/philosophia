@@ -77,3 +77,7 @@
 .art-expo-bibliography li{margin-bottom:12px;line-height:1.6}
 .art-expo-bibliography a{color:var(--ae-gold);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:480px){.art-expo-pagination .art-expo-bibliography-toggle{min-height:88px;padding:10px}}
+
+/* La introducción no tiene capítulo anterior ni salida a la materia. */
+.art-expo-pagination--first{grid-template-columns:auto minmax(0,1fr)}
+@media(max-width:480px){.art-expo-pagination--first{grid-template-columns:minmax(0,1fr)}.art-expo-pagination--first .art-expo-pagecount{grid-column:1;grid-row:2}.art-expo-pagination--first .art-expo-next{grid-column:1;grid-row:1}.art-expo-masthead>span{order:0;flex-basis:auto}}
