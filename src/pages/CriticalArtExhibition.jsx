@@ -1,8 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { exhibitionChapters, exhibitionChapter, exhibitionCourse, exhibitionNeighbors, exhibitionRoute } from '../data/criticalArtExhibition.js'
-import { selectedReadingGroups } from '../data/criticalArtReading.js'
-import { artProtocol } from '../data/criticalArtProtocol.js'
+import { defenseReadingGroups } from '../data/criticalArtReading.js'
 import { defenseGuide } from '../data/criticalArtDefenseGuide.js'
 import './CriticalArtExhibition.css'
 
@@ -32,10 +31,8 @@ function Bibliography({panelRef,open}){
     <h2 id="art-expo-bibliography-title" tabIndex={-1}>Bibliografía</h2>
     <h3>Fuente primaria</h3>
     <p>Theodor W. Adorno. <a href={defenseGuide.src} target="_blank" rel="noreferrer">Teoría estética</a> · Edición digital consultada, sin paginación.</p>
-    {selectedReadingGroups.map(([group,entries])=><section key={group}><h3>{group}</h3><ul>{entries.map(([author,title,reference,url])=><li key={url} className="art-expo-bibliography-entry"><strong>{author}.</strong> <cite>{title}.</cite> {reference}. <a href={url} target="_blank" rel="noreferrer">Consultar referencia ↗</a></li>)}</ul></section>)}
-    <h3>Fuentes complementarias</h3>
-    <ul>{artProtocol.refs.map(([label,url])=><li key={url}><a href={url} target="_blank" rel="noreferrer">{label} ↗</a></li>)}</ul>
-    <p className="art-expo-caption">Biblioteca de trabajo: 13 referencias seleccionadas, de las cuales ocho sustentan la defensa. Se mantienen las reservas bibliográficas de las fichas originales.</p>
+    {defenseReadingGroups.map(([group,entries])=><section key={group}><h3>{group}</h3><ul>{entries.map(([author,title,reference,url])=><li key={url} className="art-expo-bibliography-entry"><strong>{author}.</strong> <cite>{title}.</cite> {reference}. <a href={url} target="_blank" rel="noreferrer">Consultar referencia ↗</a></li>)}</ul></section>)}
+    <p className="art-expo-caption">Fuente primaria y ocho lecturas utilizadas en la defensa.</p>
   </section>
 }
 function Chapter({chapter}){
