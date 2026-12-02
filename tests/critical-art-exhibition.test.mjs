@@ -197,3 +197,12 @@ test('bibliografía final: ocho lecturas utilizadas sin capítulo adicional ni r
   for(const token of ['defenseReadingGroups.map','defenseGuide.src','aria-controls="art-expo-bibliography"','aria-expanded={bibliographyOpen}','<strong>Bibliografía</strong>','{!next&&<Bibliography'])assert.ok(shell.includes(token),token)
   assert.doesNotMatch(shell,/Finalizar →|Volver a la materia|artProtocol\.refs\.map|Fuentes complementarias/)
 })
+
+test('navegación sin retorno a Teoría Crítica en todos los capítulos',()=>{
+  const shell=read('src/pages/CriticalArtExhibition.jsx')
+  assert.doesNotMatch(shell,/exhibitionCourse|← Teoría Crítica/)
+  assert.ok(shell.includes('{previous&&<Link className="art-expo-prev" to={exhibitionRoute(previous.id)}>'))
+  assert.ok(shell.includes('art-expo-pagination--first'))
+  assert.ok(read('src/pages/CriticalArtExhibition.css').includes('.art-expo-pagination--first'))
+  assert.equal(exhibitionNeighbors('introduccion').previous,null)
+})
