@@ -529,6 +529,11 @@ export default function AnalyticPhilosophy() {
           </div>
           <div className="analytic-enter"><span>Abrir análisis</span><b>↗</b></div>
         </Link>
+        <Link to="/semestre/5/filosofia-analitica/clase/rawls-justicia-como-equidad" className="analytic-class-card">
+          <div className="analytic-date"><strong>RAWLS</strong><span>XII · MMXXVI</span></div>
+          <div className="analytic-class-copy"><span>Sesión de cierre · registro 3 diciembre</span><h3>John Rawls · Justicia como equidad</h3><p>Libertad igual, desigualdades justificables, crítica al utilitarismo y análisis de instituciones.</p></div>
+          <div className="analytic-enter"><span>Abrir análisis</span><b>↗</b></div>
+        </Link>
 
 
 </section>
