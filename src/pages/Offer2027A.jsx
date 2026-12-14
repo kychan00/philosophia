@@ -142,7 +142,7 @@ export default function Offer2027A(){
  const [stats,setStats]=useState(null)
  const [statsRefresh,setStatsRefresh]=useState(0)
  useEffect(()=>{if(!commentsEnabled)return;const controller=new AbortController();readOpinionStats(controller.signal).then(s=>{if(!controller.signal.aborted)setStats(s)}).catch(()=>{if(!controller.signal.aborted)setStats(null)});return()=>controller.abort()},[statsRefresh])
- const view=viewChoice??(compact?'list':'map')
+ const view=viewChoice??'list'
  const effectiveFilters=useMemo(()=>stats?filters:{...filters,opinions:'all',sort:filters.sort==='opinions'?'name':filters.sort},[filters,stats])
  const items=useMemo(()=>filterCourses(query,effectiveFilters,ids,stats),[query,effectiveFilters,ids,stats])
  const current=useMemo(()=>{const course=courses.find(c=>c.id===selected);const matched=items.find(c=>c.id===selected);if(!course||!matched)return course;const matching=new Set(matched.sections.map(s=>s.nrc));return {...course,sections:[...matched.sections,...course.sections.filter(s=>!matching.has(s.nrc))]}},[selected,items])
@@ -172,8 +172,8 @@ export default function Offer2027A(){
    </div>
    {view!=='schedule'&&<div className="oa-quick" role="group" aria-label="Filtros rápidos">
     <button type="button" aria-pressed={effectiveFilters.day==='all'&&effectiveFilters.period==='all'} onClick={()=>change({day:'all',period:'all'})}>Todos los días</button>
-    <button type="button" aria-pressed={effectiveFilters.day==='LI'} onClick={()=>change({day:effectiveFilters.day==='LI'?'all':'LI'})}>Lun/Mié</button>
-    <button type="button" aria-pressed={effectiveFilters.day==='MJ'} onClick={()=>change({day:effectiveFilters.day==='MJ'?'all':'MJ'})}>Mar/Jue</button>
+    <button type="button" aria-pressed={effectiveFilters.day==='LI'} onClick={()=>change({day:effectiveFilters.day==='LI'?'all':'LI'})}>Lun y Mié</button>
+    <button type="button" aria-pressed={effectiveFilters.day==='MJ'} onClick={()=>change({day:effectiveFilters.day==='MJ'?'all':'MJ'})}>Mar y Jue</button>
     <button type="button" aria-pressed={effectiveFilters.day==='V'} onClick={()=>change({day:effectiveFilters.day==='V'?'all':'V'})}>Viernes</button>
     <button type="button" aria-pressed={effectiveFilters.period==='night'} onClick={()=>change({period:effectiveFilters.period==='night'?'all':'night'})}>Desde 19:00</button>
    </div>}

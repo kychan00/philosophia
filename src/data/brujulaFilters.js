@@ -1,4 +1,4 @@
-import {areas,sections,searchCourses} from './offer2027a.js'
+import {areas,sections,searchCourses,normalize} from './offer2027a.js'
 import {conflict,minutes,selectedSections} from './brujulaSchedule.js'
 
 export const emptyFilters={area:'all',day:'all',period:'all',teacher:'all',credits:'all',start:'',end:'',schedule:'all',opinions:'all',sort:'name'}
@@ -26,9 +26,10 @@ export function filterLabel(key,value){switch(key){
 }}
 export function filterCourses(query,f,ids=[],stats=null){
  const chosen=selectedSections(ids)
+ const words=normalize(query.trim()).split(/\s+/).filter(Boolean)
  const start=f.start?minutes(f.start.replace(':','')):null
  const end=f.end?minutes(f.end.replace(':','')):null
- const result=searchCourses(query,f.area,'all').filter(c=>{
+ const result=searchCourses('',f.area,'all').filter(c=>{
   if(f.credits!=='all'&&(f.credits==='unknown'?c.credits!==null:String(c.credits)!==f.credits))return false
   const count=stats?.[c.id]||{total:0,yes:0,no:0}
   if(stats&&f.opinions==='with'&&!count.total)return false
@@ -36,6 +37,8 @@ export function filterCourses(query,f,ids=[],stats=null){
   if(stats&&f.opinions==='recommended'&&count.yes<=count.no)return false
   return true
  }).map(c=>({...c,sections:c.sections.filter(s=>{
+  const searchable=normalize([c.name,c.code,s.nrc,s.teacher,c.credits,areas[c.area],s.time,s.time.replace(/(\d{2})(\d{2})/g,'$1:$2')].join(' '))
+  if(!words.every(word=>searchable.includes(word)))return false
   const [a,b]=s.time.split('-').map(minutes)
   if(f.day!=='all'&&![...f.day].every(d=>s.days.includes(d)))return false
   if(f.period==='morning'&&a>=720||f.period==='afternoon'&&(a<720||a>=1140)||f.period==='night'&&a<1140)return false

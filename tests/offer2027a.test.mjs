@@ -207,13 +207,16 @@ test('persistencia local únicamente y recuperación segura',()=>{const values=n
 import {emptyFilters,filterCourses,activeFilters,summarizeOpinions} from '../src/data/brujulaFilters.js'
 test('filtros combinables: pares de días, intervalos y turno',()=>{
  const run=(f,q='',ids=[],stats=null)=>filterCourses(q,{...emptyFilters,...f},ids,stats)
- assert.equal(run({day:'LI'}).reduce((n,c)=>n+c.sections.length,0),67)
- assert.equal(run({day:'MJ'}).reduce((n,c)=>n+c.sections.length,0),81)
+ assert.equal(run({day:'LI'}).reduce((n,c)=>n+c.sections.length,0),65)
+ assert.equal(run({day:'MJ'}).reduce((n,c)=>n+c.sections.length,0),80)
  assert.equal(run({day:'V'}).reduce((n,c)=>n+c.sections.length,0),32)
  assert.ok(run({period:'night'}).every(c=>c.sections.every(s=>Number(s.time.slice(0,4))>=1900)))
  assert.ok(run({day:'V',start:'11:00',end:'14:00'}).some(c=>c.sections.some(s=>s.nrc==='55655')))
  assert.ok(run({day:'V',start:'11:00',end:'13:00'}).every(c=>c.sections.every(s=>s.nrc!=='55655')))
  assert.equal(run({day:'V'},'55732').length,0)
+ assert.ok(run({},'mente 55732').some(c=>c.sections.some(s=>s.nrc==='55732')))
+ assert.equal(run({day:'L'}).reduce((n,c)=>n+c.sections.length,0),66)
+ assert.equal(run({day:'J'}).reduce((n,c)=>n+c.sections.length,0),81)
 })
 test('créditos, docente y filtros de horario personal permanecen locales',()=>{
  const run=(f,ids=[])=>filterCourses('',{...emptyFilters,...f},ids)

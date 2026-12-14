@@ -24,7 +24,7 @@ export default function BrujulaFilters({filters,query,ids,stats,onApply,onClose}
      <Field name="day" label="Días de clase" value={draft.day} onChange={change}>{options(dayOptions)}</Field>
      <Field name="period" label="Turno (hora de inicio)" value={draft.period} onChange={change}>{options(periodOptions)}</Field>
      <div className="ba-time-range"><label className="ba-filter-field">Desde<input name="start" type="time" value={draft.start} onChange={e=>change('start',e.target.value)}/></label><label className="ba-filter-field">Hasta<input name="end" type="time" value={draft.end} onChange={e=>change('end',e.target.value)}/></label></div>
-     <small>El grupo debe quedar completamente dentro del intervalo.</small>{invalid&&<p role="alert" className="oa-warning">La hora final debe ser posterior a la inicial.</p>}
+     <small>Al elegir un par de días, el grupo debe impartirse ambos días. El grupo debe quedar completamente dentro del intervalo indicado.</small>{invalid&&<p role="alert" className="oa-warning">La hora final debe ser posterior a la inicial.</p>}
     </fieldset>
     <fieldset><legend><CarbonIcon name="calendar"/> Mi horario y comunidad</legend>
      <Field name="schedule" label="Mi selección" value={draft.schedule} onChange={change}>{options(scheduleOptions)}</Field>
