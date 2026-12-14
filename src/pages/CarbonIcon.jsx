@@ -2,6 +2,8 @@
 const paths={
  search:<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></>,
  filter:<><path d="M3 5h18M6 12h12M9 19h6"/><circle cx="8" cy="5" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/></>,
+ question:<><path d="M3 3h18v14H10l-5 4v-4H3z"/><path d="M9 7a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 14v1"/></>,
+ reply:<path d="m9 4-6 6 6 6m-6-6h10a7 7 0 0 1 7 7v3"/>,
  chat:<path d="M3 4h18v13H10l-5 4v-4H3zM7 8h10M7 12h7"/>,
  calendar:<><rect x="3" y="5" width="18" height="16"/><path d="M7 2v6M17 2v6M3 10h18M7 14h3M14 14h3M7 17h3"/></>,
  list:<path d="M8 5h13M8 12h13M8 19h13M3 5h2M3 12h2M3 19h2"/>,
