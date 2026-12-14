@@ -156,7 +156,7 @@ export default function Offer2027A(){
  const activeMapArea=mapArea==='all'||mapAreas.includes(mapArea)?mapArea:compact?mapAreas[0]:'all'
  const graphItems=useMemo(()=>activeMapArea==='all'?items:items.filter(c=>c.area===activeMapArea),[items,activeMapArea])
  const active=activeFilters(effectiveFilters)
- function clearQuestion(){setSharedQuestion(null);const url=new URL(window.location.href);if(url.searchParams.has('pregunta')||url.searchParams.has('grupo')){url.searchParams.delete('pregunta');url.searchParams.delete('grupo');window.history.replaceState(null,'',url.href)}}
+ function clearQuestion(){setSharedQuestion(null);const url=new URL(window.location.href);if(url.searchParams.has('pregunta')||url.searchParams.has('grupo')||url.searchParams.has('q')||url.pathname.endsWith('/p.html')){url.searchParams.delete('pregunta');url.searchParams.delete('grupo');url.searchParams.delete('q');if(url.pathname.endsWith('/p.html'))url.pathname=url.pathname.slice(0,-6)+'brujula.html';window.history.replaceState(null,'',url.href)}}
  function closeCourse(){clearQuestion();setSelected(null)}
  function openCourse(id,target='groups'){clearQuestion();setTab(target);setSelected(id)}
  function openRelated(id){if(!compact){const target=offeredGroups.find(c=>c.id===id);setFilters({...emptyFilters,area:target.area});setQuery('')}openCourse(id)}

@@ -1,6 +1,6 @@
 import {useEffect,useState,useRef} from 'react'
 import CarbonIcon from './CarbonIcon.jsx'
-import {questionLink} from '../data/brujulaFilters.js'
+import {shortQuestionLink,questionShareText,groupForNrc} from '../data/brujulaFilters.js'
 import {qaClient,questionsEnabled} from '../lib/brujulaQuestions.js'
 
 function useFeed(nrc,questionId){
@@ -40,14 +40,17 @@ function Thread({row,initialExpanded=false}){
  const [expanded,setExpanded]=useState(initialExpanded)
  const [shareStatus,setShareStatus]=useState('')
  const [showLink,setShowLink]=useState(false)
- const link=questionLink(new URL(import.meta.env.BASE_URL+'brujula.html',window.location.origin).href,row.nrc,row.id)
+ const group=groupForNrc(row.nrc)
+ const link=shortQuestionLink(new URL(import.meta.env.BASE_URL+'p.html',window.location.origin).href,row.nrc,row.id)
+ const shareText=questionShareText(group.name,group.sections[0].teacher,row.body)
+ const message=shareText+'\n'+link
  async function share(){
-  try{if(navigator.share){await navigator.share({title:'Pregunta de Horarios FILOSOFIA 2027-A',url:link});return}if(navigator.clipboard){await navigator.clipboard.writeText(link);setShareStatus('Enlace copiado.');return}}catch(e){if(e.name==='AbortError')return}
+  try{if(navigator.share){await navigator.share({text:shareText,url:link});return}if(navigator.clipboard){await navigator.clipboard.writeText(message);setShareStatus('Pregunta y enlace copiados.');return}}catch(e){if(e.name==='AbortError')return}
   setShowLink(true)
  }
  return <article className="ba-qa-thread">
   <Author row={row}/><p className="ba-qa-body">{row.body}</p>
-  <div className="ba-qa-thread-actions"><button type="button" className="oa-button ba-qa-thread-toggle" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}><CarbonIcon name="reply"/>{expanded?'Ocultar respuestas':'Ver respuestas / Responder'}</button><button type="button" className="oa-button ba-qa-share" onClick={share}><CarbonIcon name="copy"/> Compartir</button></div>{shareStatus&&<p role="status">{shareStatus}</p>}{showLink&&<label className="ba-qa-link">Enlace público<input readOnly value={link} onFocus={e=>e.target.select()}/></label>}
+  <div className="ba-qa-thread-actions"><button type="button" className="oa-button ba-qa-thread-toggle" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}><CarbonIcon name="reply"/>{expanded?'Ocultar respuestas':'Ver respuestas / Responder'}</button><button type="button" className="oa-button ba-qa-share" onClick={share}><CarbonIcon name="share"/> Compartir</button></div>{shareStatus&&<p role="status">{shareStatus}</p>}{showLink&&<label className="ba-qa-link">Mensaje para compartir<textarea readOnly rows={4} value={message} onFocus={e=>e.target.select()}/></label>}
   {expanded&&<Answers nrc={row.nrc} questionId={row.id}/>}
  </article>
 }

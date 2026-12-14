@@ -204,7 +204,7 @@ test('reemplaza otra sección de la misma clave y elimina datos inválidos',()=>
 test('conflictos: mismo día y solapamiento estricto',()=>{assert.equal(conflict({days:'....V.',time:'1100-1350'},{days:'....V.',time:'1300-1400'}),true);assert.equal(conflict({days:'....V.',time:'1100-1350'},{days:'....V.',time:'1350-1400'}),false);assert.equal(conflict({days:'....V.',time:'1100-1350'},{days:'L.I...',time:'1100-1350'}),false)})
 test('persistencia local únicamente y recuperación segura',()=>{const values=new Map();const storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};assert.equal(saveSchedule(storage,['55732','55655']),true);assert.deepEqual(loadSchedule(storage),['55732','55655']);values.set(storageKey,'broken');assert.deepEqual(loadSchedule(storage),[]);assert.equal(saveSchedule({setItem(){throw Error('blocked')}},[]),false)})
 
-import {emptyFilters,filterCourses,activeFilters,summarizeOpinions,offeredGroups,groupForNrc,groupNrcs,communityNrcFilter,parseQuestionLink,questionLink,normalizeTeacher} from '../src/data/brujulaFilters.js'
+import {emptyFilters,filterCourses,activeFilters,summarizeOpinions,offeredGroups,groupForNrc,groupNrcs,communityNrcFilter,parseQuestionLink,questionLink,normalizeTeacher,compactQuestionId,expandQuestionId,shortQuestionLink,questionShareText} from '../src/data/brujulaFilters.js'
 test('filtros combinables: pares de días, intervalos y turno',()=>{
  const run=(f,q='',ids=[],stats=null)=>filterCourses(q,{...emptyFilters,...f},ids,stats)
  assert.equal(run({day:'LI'}).reduce((n,c)=>n+c.sections.length,0),65)
@@ -316,4 +316,22 @@ test('pregunta compartida: URL canónica y lectura exacta sin depender de págin
  assert.equal(JSON.parse(calls[2].opts.body).nrc,'55691')
  await qa.answer('55704',id,{name:'Ana',body:'Respuesta de prueba',accepted:true})
  assert.equal(JSON.parse(calls[3].opts.body).nrc,'55704')
+})
+
+test('enlace corto reversible, compatible y mensaje listo para WhatsApp',()=>{
+ const id='b09c2ef2-ca53-40d3-b4b6-72a3174afe08'
+ const compact=compactQuestionId(id)
+ assert.equal(compact.length,22)
+ assert.equal(expandQuestionId(compact),id)
+ assert.equal(expandQuestionId(compact.slice(0,-1)+'_'),null)
+ assert.equal(expandQuestionId('invalid'),null)
+ const link=shortQuestionLink('https://example.invalid/philosophia/p.html','55655',id)
+ assert.equal(new URL(link).searchParams.get('q'),'55655.'+compact)
+ assert.deepEqual(parseQuestionLink(new URL(link).search),{nrc:'55655',id})
+ assert.deepEqual(parseQuestionLink('?grupo=55655&pregunta='+id),{nrc:'55655',id})
+ assert.equal(parseQuestionLink('?q=55655.invalid'),null)
+ assert.equal(parseQuestionLink('?q=999999.'+compact),null)
+ const text=questionShareText('Estética I','Docente','Recomiendan esta clase?')
+ assert.ok(text.includes('Recomiendan esta clase?')&&text.includes('Estética I')&&text.includes('Docente'))
+ assert.ok(questionShareText('Estética I','Docente','a'.repeat(500)).includes('…'))
 })
