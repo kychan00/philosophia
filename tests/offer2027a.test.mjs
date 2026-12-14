@@ -203,3 +203,53 @@ test('horario de cuatro grupos y 32 créditos sin empalmes',()=>{const r=schedul
 test('reemplaza otra sección de la misma clave y elimina datos inválidos',()=>{assert.deepEqual(addSection(['55654','55141'],'55655'),['55141','55655']);assert.deepEqual(sanitizeSchedule(['55742','55743','bogus',null]),['55742']);assert.equal(scheduleSummary(['235311']).unknown,1)})
 test('conflictos: mismo día y solapamiento estricto',()=>{assert.equal(conflict({days:'....V.',time:'1100-1350'},{days:'....V.',time:'1300-1400'}),true);assert.equal(conflict({days:'....V.',time:'1100-1350'},{days:'....V.',time:'1350-1400'}),false);assert.equal(conflict({days:'....V.',time:'1100-1350'},{days:'L.I...',time:'1100-1350'}),false)})
 test('persistencia local únicamente y recuperación segura',()=>{const values=new Map();const storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};assert.equal(saveSchedule(storage,['55732','55655']),true);assert.deepEqual(loadSchedule(storage),['55732','55655']);values.set(storageKey,'broken');assert.deepEqual(loadSchedule(storage),[]);assert.equal(saveSchedule({setItem(){throw Error('blocked')}},[]),false)})
+
+import {emptyFilters,filterCourses,activeFilters,summarizeOpinions,offeredGroups} from '../src/data/brujulaFilters.js'
+test('filtros combinables: pares de días, intervalos y turno',()=>{
+ const run=(f,q='',ids=[],stats=null)=>filterCourses(q,{...emptyFilters,...f},ids,stats)
+ assert.equal(run({day:'LI'}).reduce((n,c)=>n+c.sections.length,0),65)
+ assert.equal(run({day:'MJ'}).reduce((n,c)=>n+c.sections.length,0),80)
+ assert.equal(run({day:'V'}).reduce((n,c)=>n+c.sections.length,0),32)
+ assert.ok(run({period:'night'}).every(c=>c.sections.every(s=>Number(s.time.slice(0,4))>=1900)))
+ assert.ok(run({day:'V',start:'11:00',end:'14:00'}).some(c=>c.sections.some(s=>s.nrc==='55655')))
+ assert.ok(run({day:'V',start:'11:00',end:'13:00'}).every(c=>c.sections.every(s=>s.nrc!=='55655')))
+ assert.equal(run({day:'V'},'55732').length,0)
+ assert.ok(run({},'mente 55732').some(c=>c.sections.some(s=>s.nrc==='55732')))
+ assert.equal(run({day:'L'}).reduce((n,c)=>n+c.sections.length,0),66)
+ assert.equal(run({day:'J'}).reduce((n,c)=>n+c.sections.length,0),81)
+})
+test('créditos, docente y filtros de horario personal permanecen locales',()=>{
+ const run=(f,ids=[])=>filterCourses('',{...emptyFilters,...f},ids)
+ const teacher=sections.find(s=>s.nrc==='55732').teacher
+ assert.ok(run({teacher}).every(c=>c.sections.every(s=>s.teacher===teacher)))
+ assert.ok(run({credits:'unknown'}).every(c=>c.credits===null))
+ assert.deepEqual(run({schedule:'selected'},['55732']).flatMap(c=>c.sections.map(s=>s.nrc)),['55732'])
+ const compatible=run({schedule:'compatible'},['55732'])
+ const chosen=sections.find(s=>s.nrc==='55732')
+ assert.ok(compatible.every(c=>c.sections.every(s=>s.code===chosen.code||!conflict(s,chosen))))
+ assert.equal(activeFilters({...emptyFilters,day:'V',credits:'8'}).length,2)
+})
+test('recuentos comunitarios reales y filtros sin falsos ceros',()=>{
+ const c=offeredGroups[0], d=offeredGroups[1]
+ const stats=summarizeOpinions([{nrc:c.id,recommendation:'yes'},{nrc:c.id,recommendation:'neutral'},{nrc:d.id,recommendation:'no'}])
+ assert.equal(stats[c.id].total,2)
+ assert.deepEqual(filterCourses('',{...emptyFilters,opinions:'recommended'},[],stats).map(x=>x.id),[c.id])
+ assert.equal(filterCourses('',{...emptyFilters,opinions:'without'},[],stats).length,offeredGroups.length-2)
+ assert.equal(filterCourses('',{...emptyFilters,opinions:'with'},[],null).length,offeredGroups.length)
+ assert.equal(filterCourses('',{...emptyFilters,sort:'opinions'},[],stats)[0].id,c.id)
+})
+
+test('Liberalismo tiene dos tarjetas y opiniones independientes por NRC',()=>{
+ const groups=filterCourses('liberalismo',emptyFilters)
+ assert.deepEqual(groups.map(g=>g.id).sort(),['55176','55177'])
+ assert.equal(groups.find(g=>g.id==='55176').sections[0].teacher,'LOPEZ PALOMINO, GUSTAVO')
+ assert.equal(groups.find(g=>g.id==='55177').sections[0].teacher,'CARBAJAL RODRIGUEZ, ALDO')
+ assert.deepEqual(filterCourses('liberalismo aldo',emptyFilters).map(g=>g.id),['55177'])
+ const stats=summarizeOpinions([{nrc:'55176',recommendation:'yes'},{nrc:'55177',recommendation:'no'}])
+ assert.deepEqual(filterCourses('liberalismo',{...emptyFilters,opinions:'recommended'},[],stats).map(g=>g.id),['55176'])
+ assert.equal(stats['55176'].no,0)
+ assert.equal(stats['55177'].yes,0)
+ assert.equal(offeredGroups.length,180)
+ assert.equal(new Set(offeredGroups.map(g=>g.id)).size,180)
+ assert.equal(filterCourses('liberalismo',{...emptyFilters,schedule:'selected'},['55177']).length,1)
+})
