@@ -7,7 +7,7 @@ import BrujulaPlanner from './BrujulaPlanner.jsx'
 import BrujulaComments from './BrujulaComments.jsx'
 import BrujulaFilters from './BrujulaFilters.jsx'
 import CarbonIcon from './CarbonIcon.jsx'
-import {emptyFilters,activeFilters,filterLabel,filterCourses} from '../data/brujulaFilters.js'
+import {emptyFilters,activeFilters,filterLabel,filterCourses,offeredGroups} from '../data/brujulaFilters.js'
 import {commentsEnabled,readOpinionStats} from '../lib/brujulaComments.js'
 import './Offer2027A.css'
 
@@ -21,7 +21,7 @@ function CourseNode({data,selected}){
   return <div className={'oa-node'+(selected?' oa-node-selected':'')} style={{'--oa-accent':colors[c.area]}}>
     <Handle type="target" position={Position.Top}/>
     <div className="oa-node-top"><span>{c.code}</span><span>{creditLabel(c.credits)}</span></div>
-    <strong>{c.name}</strong>
+    <strong>{c.name}</strong><span className="oa-node-teacher">{c.sections[0].teacher}</span><span className="oa-node-teacher">{daysLabel(c.sections[0].days)} · {timeLabel(c.sections[0].time)}</span>
     <div className="oa-nrcs">{c.sections.map(s=><span key={s.nrc}>NRC {s.nrc}</span>)}</div>
     <Handle type="source" position={Position.Bottom}/>
   </div>
@@ -71,15 +71,15 @@ function Graph({items,selected,onSelect,showRelations,compact}){
 function Inspector({course,onSelect,onClose,compact=false,ids,onAdd,onRemove,tab,setTab,stats,onRefreshStats}){
   const [copyState,setCopyState]=useState('')
   if(!course)return <aside className="oa-inspector oa-empty"><h2>Ficha de materia</h2><p>Seleccione un nodo o resultado para consultar los grupos y las conexiones.</p></aside>
-  const links=related(course)
+  const links=related(course,offeredGroups)
   async function copy(nrc){try{await navigator.clipboard.writeText(nrc);setCopyState(nrc)}catch{setCopyState('error')}}
   return <aside className="oa-inspector" aria-label="Ficha de materia">
-    <div className="oa-inspector-header"><span>FICHA / {course.code}</span><button type="button" className="oa-button" onClick={onClose} aria-label="Cerrar ficha"><CarbonIcon name={compact?"arrow":"close"}/>{compact?"Volver a resultados":""}</button></div>
-    <h2 id={compact?"oa-detail-title":undefined}>{course.name}</h2><p className="oa-meta">{areas[course.area]} · {creditLabel(course.credits)}</p>
-    <div className="ba-detail-tabs" role="group" aria-label="Ficha"><button type="button" aria-pressed={tab==='groups'} onClick={()=>setTab('groups')}><CarbonIcon name="list"/> Grupos</button><button type="button" className="ba-opinions-tab" aria-pressed={tab==='comments'} onClick={()=>setTab('comments')}><CarbonIcon name="chat"/> Opiniones{stats&&<span className="ba-counter">{stats[course.id]?.total||0}</span>}</button></div>
+    <div className="oa-inspector-header"><span>FICHA / {course.code} · NRC {course.id}</span><button type="button" className="oa-button" onClick={onClose} aria-label="Cerrar ficha"><CarbonIcon name={compact?"arrow":"close"}/>{compact?"Volver a resultados":""}</button></div>
+    <h2 id={compact?"oa-detail-title":undefined}>{course.name}</h2><p className="oa-meta">{areas[course.area]} · {creditLabel(course.credits)}</p><p className="ba-group-context"><CarbonIcon name="user" size={16}/> {course.sections[0].teacher}<br/><CarbonIcon name="clock" size={16}/> {daysLabel(course.sections[0].days)} · {timeLabel(course.sections[0].time)}</p>
+    <div className="ba-detail-tabs" role="group" aria-label="Ficha"><button type="button" aria-pressed={tab==='groups'} onClick={()=>setTab('groups')}><CarbonIcon name="list"/> Grupo</button><button type="button" className="ba-opinions-tab" aria-pressed={tab==='comments'} onClick={()=>setTab('comments')}><CarbonIcon name="chat"/> Opiniones{stats&&<span className="ba-counter">{stats[course.id]?.total||0}</span>}</button></div>
     {tab==='comments'?<BrujulaComments key={course.id} course={course} summary={stats?(stats[course.id]||{total:0,yes:0,no:0,neutral:0}):null} onRefreshStats={onRefreshStats}/>:<>
-    <button type="button" className="ba-opinions-callout" onClick={()=>setTab('comments')}><CarbonIcon name="chat" size={24}/><span><strong>Opiniones de estudiantes</strong><small>Lee experiencias o comparte la tuya.</small></span><CarbonIcon name="forward"/></button>
-    <h3>Grupos ofertados ({course.sections.length})</h3><p className="oa-meta">Elija un NRC. Al seleccionar otro grupo de la misma clave, se sustituye el anterior.</p>
+    <button type="button" className="ba-opinions-callout" onClick={()=>setTab('comments')}><CarbonIcon name="chat" size={24}/><span><strong>Opiniones de estudiantes</strong><small>Opiniones exclusivas de este NRC y docente.</small></span><CarbonIcon name="forward"/></button>
+    <h3>Grupo ofertado</h3><p className="oa-meta">Elija un NRC. Al seleccionar otro grupo de la misma clave, se sustituye el anterior.</p>
     {course.sections.map(s=><section className="oa-section" key={s.nrc}>
       <div className="oa-section-head"><strong>NRC {s.nrc}</strong><button type="button" className="oa-button" onClick={()=>copy(s.nrc)}><CarbonIcon name={copyState===s.nrc?'check':'copy'} size={16}/>{copyState===s.nrc?'Copiado':'Copiar'}</button></div>
       <p>{daysLabel(s.days)} · {timeLabel(s.time)}</p><p>{s.teacher}</p>
@@ -89,7 +89,7 @@ function Inspector({course,onSelect,onClose,compact=false,ids,onAdd,onRemove,tab
     </section>)}
     {copyState==='error'&&<p role="status">No se pudo copiar; seleccione el NRC manualmente.</p>}
     <h3>Conexiones de estudio ({links.length})</h3><p className="oa-meta">Afinidades temáticas, no orden recomendado ni requisitos de inscripción.</p>
-    {links.length?links.map(r=>{const c=courses.find(v=>v.id===r.id);return <button key={r.id} className="oa-relation" type="button" onClick={()=>onSelect(r.id)}><span>{c.name}<small>{r.kind}</small></span><span aria-hidden="true">↗</span></button>}):<p>Sin conexiones específicas registradas.</p>}
+    {links.length?links.map(r=>{const c=offeredGroups.find(v=>v.id===r.id);return <button key={r.id} className="oa-relation" type="button" onClick={()=>onSelect(r.id)}><span>{c.name}<small>NRC {c.id} · {c.sections[0].teacher} · {r.kind}</small></span><span aria-hidden="true">↗</span></button>}):<p>Sin conexiones específicas registradas.</p>}
     <p className="oa-meta">Créditos: catálogo curricular de Filosofía. Grupos y horarios: exclusivamente los PDF del Departamento. No indican cupos.</p></>}
   </aside>
 }
@@ -111,7 +111,7 @@ function MobileInspector({course,onSelect,onClose,ids,onAdd,onRemove,tab,setTab,
 function CourseCards({items,onSelect,ids,stats,compact}){
  return <div className={'oa-course-cards'+(compact?' oa-mobile-cards':'')}>{items.map(c=>{
  const count=stats?.[c.id]?.total||0
- const picked=courses.find(v=>v.id===c.id)?.sections.some(s=>ids.includes(s.nrc))
+ const picked=ids.includes(c.id)
  const first=c.sections[0]
  return <article className="ba-course-tile" key={c.id} style={{'--oa-accent':colors[c.area]}}>
   <button className="oa-mobile-card" type="button" onClick={()=>onSelect(c.id,'groups')}>
@@ -119,9 +119,9 @@ function CourseCards({items,onSelect,ids,stats,compact}){
    <strong>{c.name}</strong>
    <span className="oa-card-nrcs"><span>{c.code}</span>{c.sections.slice(0,3).map(s=><span key={s.nrc}>NRC {s.nrc}</span>)}{c.sections.length>3&&<span>+{c.sections.length-3}</span>}</span>
    <span className="oa-card-preview"><span><CarbonIcon name="clock" size={16}/>{daysLabel(first.days)} · {timeLabel(first.time)}</span><span><CarbonIcon name="user" size={16}/>{first.teacher}</span></span>
-   <span className="oa-card-bottom">{c.sections.length} {c.sections.length===1?'grupo':'grupos'}{picked&&<span className="ba-picked-tag"><CarbonIcon name="check" size={16}/> En mi horario</span>}</span>
+   <span className="oa-card-bottom">Grupo independiente{picked&&<span className="ba-picked-tag"><CarbonIcon name="check" size={16}/> En mi horario</span>}</span>
   </button>
-  <div className="ba-course-actions"><button type="button" onClick={()=>onSelect(c.id,'groups')}><CarbonIcon name="list"/> Grupos <CarbonIcon name="forward" size={16}/></button><button type="button" className="ba-open-opinions" onClick={()=>onSelect(c.id,'comments')}><CarbonIcon name="chat"/> Opiniones{stats&&<span className="ba-counter">{count}</span>}</button></div>
+  <div className="ba-course-actions"><button type="button" onClick={()=>onSelect(c.id,'groups')}><CarbonIcon name="list"/> Ver grupo <CarbonIcon name="forward" size={16}/></button><button type="button" className="ba-open-opinions" onClick={()=>onSelect(c.id,'comments')}><CarbonIcon name="chat"/> Opiniones{stats&&<span className="ba-counter">{count}</span>}</button></div>
  </article>})}</div>
 }
 const compactQuery='(max-width: 1194px), (pointer: coarse)'
@@ -145,13 +145,13 @@ export default function Offer2027A(){
  const view=viewChoice??'list'
  const effectiveFilters=useMemo(()=>stats?filters:{...filters,opinions:'all',sort:filters.sort==='opinions'?'name':filters.sort},[filters,stats])
  const items=useMemo(()=>filterCourses(query,effectiveFilters,ids,stats),[query,effectiveFilters,ids,stats])
- const current=useMemo(()=>{const course=courses.find(c=>c.id===selected);const matched=items.find(c=>c.id===selected);if(!course||!matched)return course;const matching=new Set(matched.sections.map(s=>s.nrc));return {...course,sections:[...matched.sections,...course.sections.filter(s=>!matching.has(s.nrc))]}},[selected,items])
+ const current=offeredGroups.find(c=>c.id===selected)
  const mapAreas=Object.keys(areas).filter(a=>items.some(c=>c.area===a))
  const activeMapArea=mapAreas.includes(mapArea)?mapArea:mapAreas[0]
  const graphItems=useMemo(()=>compact?items.filter(c=>c.area===activeMapArea):items,[compact,items,activeMapArea])
  const active=activeFilters(effectiveFilters)
  function openCourse(id,target='groups'){setTab(target);setSelected(id)}
- function openRelated(id){if(!compact){const target=courses.find(c=>c.id===id);setFilters({...emptyFilters,area:target.area});setQuery('')}openCourse(id)}
+ function openRelated(id){if(!compact){const target=offeredGroups.find(c=>c.id===id);setFilters({...emptyFilters,area:target.area});setQuery('')}openCourse(id)}
  function add(nrc){setIds(old=>addSection(old,nrc))}
  function remove(nrc){setIds(old=>old.filter(id=>id!==nrc))}
  function openPlanner(){setSelected(null);setViewChoice('schedule')}
@@ -178,7 +178,7 @@ export default function Offer2027A(){
     <button type="button" aria-pressed={effectiveFilters.period==='night'} onClick={()=>change({period:effectiveFilters.period==='night'?'all':'night'})}>Desde 19:00</button>
    </div>}
    {view!=='schedule'&&active.length>0&&<div className="ba-active-filters" aria-label="Filtros activos">{active.map(k=><button type="button" key={k} onClick={()=>change({[k]:emptyFilters[k]})} aria-label={'Quitar filtro '+filterLabel(k,effectiveFilters[k])}>{filterLabel(k,effectiveFilters[k])}<CarbonIcon name="close" size={16}/></button>)}<button type="button" className="ba-clear" onClick={clear}>Limpiar todo</button></div>}
-   <div className="oa-viewbar"><div role="group" aria-label="Vista" className="ba-view-tabs"><button type="button" aria-pressed={view==='list'} onClick={()=>setViewChoice('list')}><CarbonIcon name="list"/> Lista</button><button type="button" aria-pressed={view==='map'} onClick={()=>setViewChoice('map')}><CarbonIcon name="map"/> Mapa 2D</button><button type="button" aria-pressed={view==='schedule'} onClick={openPlanner}><CarbonIcon name="calendar"/> Mi horario ({ids.length})</button></div>{view==='map'&&<label><input type="checkbox" checked={showRelations} onChange={e=>setShowRelations(e.target.checked)}/> Conexiones</label>}{view!=='schedule'&&<span className="ba-result-count" aria-live="polite">{items.length} materias · {items.reduce((n,c)=>n+c.sections.length,0)} grupos</span>}</div>
+   <div className="oa-viewbar"><div role="group" aria-label="Vista" className="ba-view-tabs"><button type="button" aria-pressed={view==='list'} onClick={()=>setViewChoice('list')}><CarbonIcon name="list"/> Lista</button><button type="button" aria-pressed={view==='map'} onClick={()=>setViewChoice('map')}><CarbonIcon name="map"/> Mapa 2D</button><button type="button" aria-pressed={view==='schedule'} onClick={openPlanner}><CarbonIcon name="calendar"/> Mi horario ({ids.length})</button></div>{view==='map'&&<label><input type="checkbox" checked={showRelations} onChange={e=>setShowRelations(e.target.checked)}/> Conexiones</label>}{view!=='schedule'&&<span className="ba-result-count" aria-live="polite">{new Set(items.map(c=>c.courseId)).size} materias · {items.length} grupos</span>}</div>
   </div>
   {filtersOpen&&<BrujulaFilters filters={effectiveFilters} query={query} ids={ids} stats={stats} onApply={apply} onClose={()=>setFiltersOpen(false)}/>}
   {view==='schedule'?<BrujulaPlanner ids={ids} onRemove={remove} onClear={()=>setIds([])} onBrowse={browse} storageOk={storageOk}/>:<div className="oa-layout">

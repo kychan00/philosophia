@@ -33,7 +33,7 @@ export default function BrujulaFilters({filters,query,ids,stats,onApply,onClose}
      <Field name="sort" label="Ordenar por" value={draft.sort} onChange={change}>{options(sortOptions.filter(([id])=>id!=='opinions'||stats))}</Field>
     </fieldset>
    </div>
-   <div className="ba-filter-footer"><button type="button" className="oa-button" onClick={()=>setDraft({...emptyFilters})}>Restablecer</button><button type="submit" className="ba-primary" disabled={invalid}>Ver {count} materias <CarbonIcon name="forward"/></button></div>
+   <div className="ba-filter-footer"><button type="button" className="oa-button" onClick={()=>setDraft({...emptyFilters})}>Restablecer</button><button type="submit" className="ba-primary" disabled={invalid}>Ver {count} grupos <CarbonIcon name="forward"/></button></div>
   </form>
  </dialog>
 }

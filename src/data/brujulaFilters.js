@@ -1,4 +1,4 @@
-import {areas,sections,searchCourses,normalize} from './offer2027a.js'
+import {areas,sections,normalize,courses} from './offer2027a.js'
 import {conflict,minutes,selectedSections} from './brujulaSchedule.js'
 
 export const emptyFilters={area:'all',day:'all',period:'all',teacher:'all',credits:'all',start:'',end:'',schedule:'all',opinions:'all',sort:'name'}
@@ -24,12 +24,14 @@ export function filterLabel(key,value){switch(key){
  case 'sort':return labelFor(sortOptions,value)
  default:return value
 }}
+export const offeredGroups=courses.flatMap(c=>c.sections.map(s=>({...c,id:s.nrc,courseId:c.id,sections:[s]})))
 export function filterCourses(query,f,ids=[],stats=null){
  const chosen=selectedSections(ids)
  const words=normalize(query.trim()).split(/\s+/).filter(Boolean)
  const start=f.start?minutes(f.start.replace(':','')):null
  const end=f.end?minutes(f.end.replace(':','')):null
- const result=searchCourses('',f.area,'all').filter(c=>{
+ const result=offeredGroups.filter(c=>{
+  if(f.area!=='all'&&c.area!==f.area)return false
   if(f.credits!=='all'&&(f.credits==='unknown'?c.credits!==null:String(c.credits)!==f.credits))return false
   const count=stats?.[c.id]||{total:0,yes:0,no:0}
   if(stats&&f.opinions==='with'&&!count.total)return false
@@ -50,7 +52,7 @@ export function filterCourses(query,f,ids=[],stats=null){
  })})).filter(c=>c.sections.length)
  const first=c=>Math.min(...c.sections.map(s=>minutes(s.time.split('-')[0])))
  const last=c=>Math.max(...c.sections.map(s=>minutes(s.time.split('-')[0])))
- const name=(a,b)=>a.name.localeCompare(b.name,'es')
+ const name=(a,b)=>a.name.localeCompare(b.name,'es')||a.sections[0].teacher.localeCompare(b.sections[0].teacher,'es')||a.id.localeCompare(b.id)
  return result.sort((a,b)=>{
   if(f.sort==='early')return first(a)-first(b)||name(a,b)
   if(f.sort==='late')return last(b)-last(a)||name(a,b)
@@ -61,7 +63,7 @@ export function filterCourses(query,f,ids=[],stats=null){
 }
 export function summarizeOpinions(rows){
  const out=Object.create(null)
- for(const row of rows){if(typeof row.course_id!=='string'||!['yes','no','neutral'].includes(row.recommendation))continue
- const s=out[row.course_id]??={total:0,yes:0,no:0,neutral:0};s.total++;s[row.recommendation]++}
+ for(const row of rows){if(typeof row.nrc!=='string'||!['yes','no','neutral'].includes(row.recommendation))continue
+ const s=out[row.nrc]??={total:0,yes:0,no:0,neutral:0};s.total++;s[row.recommendation]++}
  return out
 }
