@@ -27,8 +27,15 @@ export function createQuestionsClient(base,key,request=fetch){
   if(!accepted||display_name.length<2||display_name.length>60||message.length<10||message.length>1000)throw Error('Revise el nombre, el texto y la aceptación de reglas.')
   const payload={nrc:questionId===undefined?groupForNrc(nrc).id:nrc,display_name,body:message,accepted_rules:true}
   if(questionId!==undefined)payload.question_id=questionId
-  const res=await request(base+'/rest/v1/brujula_'+(questionId!==undefined?'answers':'questions')+'_2027a',{method:'POST',headers:{...headers,Prefer:'return=minimal'},body:JSON.stringify(payload)})
+  const isAnswer=questionId!==undefined
+  const select=isAnswer?'':'?'+new URLSearchParams({select:'id,nrc,display_name,body,created_at'})
+  const res=await request(base+'/rest/v1/brujula_'+(isAnswer?'answers':'questions')+'_2027a'+select,{method:'POST',headers:{...headers,Prefer:isAnswer?'return=minimal':'return=representation'},body:JSON.stringify(payload)})
   if(!res.ok)throw Error('No se pudo enviar. La pregunta puede haber dejado de estar disponible o se alcanzó un límite temporal.')
+  if(isAnswer)return
+  const rows=await res.json().catch(()=>null)
+  const row=Array.isArray(rows)&&rows.length===1?rows[0]:null
+  if(!row||row.nrc!==payload.nrc||!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(row.id)))return null
+  return row
  }
  async function question(nrc,id,signal){
   valid(nrc,id)

@@ -23,16 +23,16 @@ function Pager({feed}){
 function Composer({answer,onSend,onDone,onCancel}){
  const [name,setName]=useState(''),[body,setBody]=useState(''),[accepted,setAccepted]=useState(false),[sending,setSending]=useState(false),[error,setError]=useState('')
  const lock=useRef(false)
- async function submit(e){e.preventDefault();if(lock.current)return;lock.current=true;setSending(true);setError('');try{await onSend({name,body,accepted});onDone()}catch(e){setError(e.message)}finally{lock.current=false;setSending(false)}}
+ async function submit(e){e.preventDefault();if(lock.current)return;lock.current=true;setSending(true);setError('');try{const row=await onSend({name,body,accepted});onDone(row)}catch(e){setError(e.message)}finally{lock.current=false;setSending(false)}}
  return <form className="ba-comment-form ba-qa-composer" onSubmit={submit}>
   <strong>{answer?'Escribir respuesta':'Nueva pregunta'}</strong>
   <div className="ba-rules"><strong>Reglas de participación</strong><p>Respete a estudiantes y docentes. No publique insultos, datos privados ni rumores. Use su propio nombre o seudónimo. Las respuestas son aportaciones de alumnos, no información oficial.</p></div>
   <label>Nombre público o seudónimo<input required minLength={2} maxLength={60} value={name} onChange={e=>setName(e.target.value)} placeholder="Ej. Ana M." disabled={sending}/></label>
   <label>{answer?'Respuesta':'Pregunta'}<textarea required minLength={10} maxLength={1000} rows={4} value={body} onChange={e=>setBody(e.target.value)} placeholder={answer?'Comparta lo que sabe…':'Ej. ¿Qué lecturas suelen trabajar en clase?'} disabled={sending}/></label>
   <small>{body.length}/1000</small>
-  <label className="ba-consent"><input type="checkbox" required checked={accepted} onChange={e=>setAccepted(e.target.checked)} disabled={sending}/> Acepto las reglas y que mi publicación sea visible tras revisión.</label>
+  <label className="ba-consent"><input type="checkbox" required checked={accepted} onChange={e=>setAccepted(e.target.checked)} disabled={sending}/> {answer?'Acepto las reglas y que mi respuesta sea visible tras revisión.':'Acepto las reglas y entiendo que mi pregunta y nombre o seudónimo serán públicos inmediatamente.'}</label>
   {error&&<p role="alert" className="oa-warning">{error}</p>}
-  <div className="ba-qa-form-actions"><button type="button" className="oa-button" disabled={sending} onClick={onCancel}>Cancelar</button><button type="submit" className="ba-primary" disabled={sending||!accepted}>{sending?'Enviando…':answer?'Enviar respuesta':'Enviar pregunta'}</button></div>
+  <div className="ba-qa-form-actions"><button type="button" className="oa-button" disabled={sending} onClick={onCancel}>Cancelar</button><button type="submit" className="ba-primary" disabled={sending||!accepted}>{sending?'Enviando…':answer?'Enviar respuesta':'Publicar pregunta'}</button></div>
  </form>
 }
 function Author({row}){return <div className="ba-qa-author"><CarbonIcon name="user" size={16}/><strong>{row.display_name}</strong><small>{new Date(row.created_at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</small></div>}
@@ -72,15 +72,16 @@ function SharedQuestion({course,id,onBack}){
 }
 export default function BrujulaQuestions({course,sharedQuestion,onClearQuestion}){
  const feed=useFeed(course.id)
- const [writing,setWriting]=useState(false),[receipt,setReceipt]=useState('')
+ const [writing,setWriting]=useState(false),[receipt,setReceipt]=useState(''),[published,setPublished]=useState(null)
  return <section className="ba-questions" data-nrc={course.id} aria-label="Preguntas y respuestas del grupo">
   <h3 className="ba-conversation-heading"><CarbonIcon name="question" size={24}/> Preguntas y respuestas</h3>
-  <p className="oa-meta">{course.sections.length>1?'Conversación compartida entre los horarios de este docente.':'Conversación de esta materia y docente.'} Pregunte sobre lecturas, tareas, evaluaciones o dinámica de clase. Los estudiantes se responden entre sí; no es un canal oficial del docente.</p>
+  <p className="oa-meta">{course.sections.length>1?'Conversación compartida entre los horarios de este docente.':'Conversación de esta materia y docente.'} Pregunte sobre lecturas, tareas, evaluaciones o dinámica de clase. Las preguntas se publican al instante; las respuestas se revisan antes de aparecer. No es un canal oficial del docente.</p>
   {sharedQuestion?<SharedQuestion key={sharedQuestion} course={course} id={sharedQuestion} onBack={onClearQuestion}/>:!questionsEnabled?<p className="oa-warning">Preguntas todavía no disponibles en esta versión.</p>:<>
-  <div className="ba-comment-actions"><button type="button" className="ba-primary ba-qa-action" onClick={()=>{setWriting(v=>!v);setReceipt('')}}><CarbonIcon name={writing?'close':'add'}/>{writing?'Cancelar':'Hacer una pregunta'}</button><button type="button" className="oa-button ba-icon-button" aria-label="Actualizar preguntas" onClick={feed.reload}><CarbonIcon name="refresh"/></button></div>
+  <div className="ba-comment-actions"><button type="button" className="ba-primary ba-qa-action" onClick={()=>{setWriting(v=>!v);setReceipt('');setPublished(null)}}><CarbonIcon name={writing?'close':'add'}/>{writing?'Cancelar':'Hacer una pregunta'}</button><button type="button" className="oa-button ba-icon-button" aria-label="Actualizar preguntas" onClick={feed.reload}><CarbonIcon name="refresh"/></button></div>
   {receipt&&<p role="status" className="ba-notice">{receipt}</p>}
-  {writing&&<Composer onSend={input=>qaClient.ask(course.id,input)} onCancel={()=>setWriting(false)} onDone={()=>{setWriting(false);setReceipt('Pregunta recibida. Será visible después de aprobarse.')}}/>}
-  {feed.loading?<p role="status">Cargando preguntas…</p>:feed.error?<p role="alert" className="oa-warning">{feed.error}</p>:feed.rows.length?<div className="ba-qa-feed">{feed.rows.map(row=><Thread key={row.id} row={row}/>)}</div>:<div className="ba-community-empty"><CarbonIcon name="question" size={32}/><strong>Aún no hay preguntas publicadas.</strong><p>Sea la primera persona en preguntar.</p></div>}
+  {writing&&<Composer onSend={input=>qaClient.ask(course.id,input)} onCancel={()=>setWriting(false)} onDone={row=>{setWriting(false);setPublished(row);setReceipt(row?'¡Pregunta publicada! Ya puedes compartirla.':'Pregunta recibida. Actualiza el listado para encontrarla y compartirla.');if(feed.page!==0)feed.changePage(0);else feed.reload()}}/>}
+  {published&&<div className="ba-qa-new"><strong className="ba-qa-new-title">Tu pregunta publicada</strong><Thread key={published.id} row={published}/></div>}
+  {feed.loading?<p role="status">Cargando preguntas…</p>:feed.error?<p role="alert" className="oa-warning">{feed.error}</p>:feed.rows.length?<div className="ba-qa-feed">{feed.rows.filter(row=>row.id!==published?.id).map(row=><Thread key={row.id} row={row}/>)}</div>:<div className="ba-community-empty"><CarbonIcon name="question" size={32}/><strong>{published?'No hay otras preguntas publicadas.':'Aún no hay preguntas publicadas.'}</strong><p>Sea la primera persona en preguntar.</p></div>}
   {!feed.loading&&!feed.error&&<Pager feed={feed}/>}
   </>}
  </section>
