@@ -247,7 +247,7 @@ export default function Home() {
 
       <section className="library-home-card" aria-labelledby="offer-home-title">
         <div><span>CUCSH · 2027-A</span><h2 id="offer-home-title">Oferta académica</h2><p>Explore materias, NRC, horarios y conexiones en el mapa interactivo.</p></div>
-        <Link to="/oferta/2027-a">Consultar oferta 2D ↗</Link>
+        <Link to="/oferta/2027-a">Horarios FILOSOFIA 2027-A ↗</Link>
       </section>
 
       <footer className="site-footer">

@@ -204,9 +204,16 @@ function RouteAcademicNotifications() {
   const hideAcademicNotifications =
     pathname.startsWith('/cafe-filosofico') ||
     pathname.startsWith('/estudio/fenomenologia-metodo/sistema-2d') ||
-    isExhibitionRoute
+    isExhibitionRoute ||
+    pathname.startsWith('/oferta/')
 
   return hideAcademicNotifications ? null : <AcademicNotifications />
+}
+
+function RouteLoading() {
+  const { pathname } = useLocation()
+  const standalone = pathname.startsWith('/oferta/')
+  return <div className="route-loading" role="status" aria-live="polite">{!standalone&&<span className="route-loading-mark">Φ</span>}<span>{standalone?'Cargando Horarios FILOSOFIA 2027-A…':'Cargando Philosophia…'}</span></div>
 }
 
 function App() {
@@ -215,12 +222,7 @@ function App() {
       <ScrollToTop />
       <RouteAcademicNotifications />
       <Suspense
-        fallback={
-          <div className="route-loading" role="status" aria-live="polite">
-            <span className="route-loading-mark">Φ</span>
-            <span>Cargando Philosophia…</span>
-          </div>
-        }
+        fallback={<RouteLoading />}
       >
         <Routes>
         <Route path="/" element={<Home />} />

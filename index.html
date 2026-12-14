@@ -45,9 +45,13 @@
   <!-- CAFE_SOCIAL_PREVIEW_RUNTIME_TITLE -->
   <script>
     (() => {
+      const icon = document.querySelector('link[rel="icon"]')
+      const originalIcon = icon?.getAttribute('href')
       const syncTitle = () => {
         const isCafe = window.location.hash.startsWith('#/cafe-filosofico')
-        document.title = isCafe ? 'Café Filosófico' : 'PHILOSOPHIA'
+        const isOffer = window.location.hash.startsWith('#/oferta/')
+        document.title = isOffer ? 'Horarios FILOSOFIA 2027-A' : isCafe ? 'Café Filosófico' : 'PHILOSOPHIA'
+        if (icon) icon.setAttribute('href', isOffer ? '%BASE_URL%brujula.svg' : originalIcon)
       }
       window.addEventListener('hashchange', syncTitle)
       window.addEventListener('DOMContentLoaded', syncTitle)

@@ -196,3 +196,10 @@ const officialNrcs = {
   ]
 }
 test('la oferta contiene exactamente los NRC de los tres PDF departamentales',()=>{for(const [source,nrcs] of Object.entries(officialNrcs)){assert.deepEqual(sections.filter(s=>s.source===source).map(s=>s.nrc).sort(),nrcs)}assert.equal(sections.length,Object.values(officialNrcs).flat().length)})
+
+import {addSection,sanitizeSchedule,scheduleSummary,conflict,loadSchedule,saveSchedule,storageKey} from '../src/data/brujulaSchedule.js'
+test('sin secuencias sugeridas; solo afinidades o clave curricular',()=>{for(const c of courses)for(const r of related(c))assert.ok(['afinidad temática','misma clave curricular'].includes(r.kind))})
+test('horario de cuatro grupos y 32 créditos sin empalmes',()=>{const r=scheduleSummary(['55732','55655','55141','55162']);assert.equal(r.credits,32);assert.equal(r.groups.length,4);assert.deepEqual(r.pairs,[]);assert.equal(r.unknown,0)})
+test('reemplaza otra sección de la misma clave y elimina datos inválidos',()=>{assert.deepEqual(addSection(['55654','55141'],'55655'),['55141','55655']);assert.deepEqual(sanitizeSchedule(['55742','55743','bogus',null]),['55742']);assert.equal(scheduleSummary(['235311']).unknown,1)})
+test('conflictos: mismo día y solapamiento estricto',()=>{assert.equal(conflict({days:'....V.',time:'1100-1350'},{days:'....V.',time:'1300-1400'}),true);assert.equal(conflict({days:'....V.',time:'1100-1350'},{days:'....V.',time:'1350-1400'}),false);assert.equal(conflict({days:'....V.',time:'1100-1350'},{days:'L.I...',time:'1100-1350'}),false)})
+test('persistencia local únicamente y recuperación segura',()=>{const values=new Map();const storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};assert.equal(saveSchedule(storage,['55732','55655']),true);assert.deepEqual(loadSchedule(storage),['55732','55655']);values.set(storageKey,'broken');assert.deepEqual(loadSchedule(storage),[]);assert.equal(saveSchedule({setItem(){throw Error('blocked')}},[]),false)})

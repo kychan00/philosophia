@@ -1,0 +1,146 @@
+import assert from 'node:assert/strict'
+import { spawn, spawnSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const base='http://127.0.0.1:4193/philosophia/#'
+
+const chrome=['google-chrome','google-chrome-stable','chromium','chromium-browser']
+  .find(bin=>spawnSync('which',[bin],{stdio:'ignore'}).status===0)
+assert.ok(chrome,'Chromium no disponible')
+
+const preview=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4193','--strictPort'],{stdio:'ignore'})
+const profile=mkdtempSync(join(tmpdir(),'philosophia-offer-'))
+let browser,ws
+const pending=new Map()
+let seq=0
+const sleep=(ms)=>new Promise(resolve=>setTimeout(resolve,ms))
+
+function send(method,params={}){
+  const id=++seq
+  return new Promise((resolve,reject)=>{
+    pending.set(id,{resolve,reject})
+    ws.send(JSON.stringify({id,method,params}))
+  })
+}
+async function evaluate(expression){
+  const out=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})
+  if(out.exceptionDetails) throw new Error(out.exceptionDetails.text)
+  return out.result?.result?.value
+}
+async function until(fn,label,tries=180){
+  for(let i=0;i<tries;i++){
+    try{if(await fn())return}catch{}
+    await sleep(120)
+  }
+  throw new Error('Timeout: '+label)
+}
+async function open(width,height){
+  await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<=1024})
+  await send('Page.navigate',{url:'about:blank'})
+  await until(()=>evaluate("location.href==='about:blank'"),'reset')
+  await send('Page.navigate',{url:base+'/oferta/2027-a'})
+  await until(()=>evaluate("!!document.querySelector('.oa-shell')"),'offer')
+}
+async function click(selector){await evaluate('document.querySelector('+JSON.stringify(selector)+').click()')}
+async function query(value){await evaluate("(()=>{const el=document.querySelector('.oa-search input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,"+JSON.stringify(value)+");el.dispatchEvent(new Event('input',{bubbles:true}));})()")}
+async function noOverflow(){assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+2'),'overflow')}
+async function named(selector,label){await evaluate('[...document.querySelectorAll('+JSON.stringify(selector)+')].find(b=>b.textContent.trim()==='+JSON.stringify(label)+').click()')}
+try{
+  await until(async()=>{try{return(await fetch('http://127.0.0.1:4193/philosophia/')).ok}catch{return false}},'Vite preview')
+  browser=spawn(chrome,[
+    '--headless=new','--no-sandbox','--disable-setuid-sandbox','--disable-dev-shm-usage',
+    '--disable-gpu','--no-first-run','--disable-extensions','--remote-debugging-port=0',
+    '--user-data-dir='+profile,'about:blank'
+  ],{stdio:'ignore'})
+  const portFile=join(profile,'DevToolsActivePort')
+  await until(()=>existsSync(portFile),'CDP',220)
+  const port=Number(readFileSync(portFile,'utf8').split('\n')[0])
+  const tabs=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json()
+  ws=new WebSocket(tabs.find(tab=>tab.type==='page').webSocketDebuggerUrl)
+  await new Promise((resolve,reject)=>{
+    ws.addEventListener('open',resolve,{once:true})
+    ws.addEventListener('error',reject,{once:true})
+  })
+  ws.addEventListener('message',event=>{
+    const msg=JSON.parse(event.data)
+    if(msg.id&&pending.has(msg.id)){
+      const item=pending.get(msg.id)
+      pending.delete(msg.id)
+      msg.error?item.reject(new Error(msg.error.message)):item.resolve(msg)
+    }
+  })
+  await send('Page.enable')
+  await send('Runtime.enable')
+
+  for(const [width,height] of [[390,844],[600,800],[768,1024],[834,1194],[1024,768]]){
+    await open(width,height)
+    await until(()=>evaluate("document.querySelectorAll('.oa-mobile-card').length===109"),'lista inicial')
+    assert.equal(await evaluate("!!document.querySelector('.react-flow')"),false)
+    await noOverflow()
+    assert.ok(await evaluate("document.title.includes('Horarios FILOSOFIA 2027-A')"))
+    assert.ok(await evaluate("document.querySelector('.ba-disclaimer').innerText.includes('No registra materias')"))
+    await query('55732')
+    await until(()=>evaluate("document.querySelectorAll('.oa-mobile-card').length===1"),'búsqueda NRC')
+    await click('.oa-mobile-card')
+    await until(()=>evaluate("!!document.querySelector('dialog[open]')"),'ficha')
+    assert.ok(await evaluate("document.querySelector('dialog').innerText.includes('55732')"))
+    await click('dialog [aria-label="Cerrar ficha"]')
+    await until(()=>evaluate("!document.querySelector('dialog[open]')"),'cerrar ficha')
+    assert.equal(await evaluate("document.querySelector('.oa-search input').value"),'55732')
+    await query('')
+    await until(()=>evaluate("document.querySelectorAll('.oa-mobile-card').length===109"),'restaurar lista')
+    await named('.oa-quick button','Viernes')
+    await until(()=>evaluate("document.querySelector('.oa-viewbar').innerText.includes('32 grupos')"),'viernes')
+    await named('.oa-quick button','Todos los días')
+    await named('.oa-quick button','Desde 19:00')
+    await until(()=>evaluate("document.querySelector('.oa-quick button:last-child').getAttribute('aria-pressed')==='true'"),'filtro noche')
+    assert.ok(await evaluate("Array.from(document.querySelectorAll('.oa-card-preview')).every(e=>/19:00/.test(e.innerText))"))
+    await named('.oa-quick button','Todos los días')
+    await named('.oa-viewbar button','Mapa 2D')
+    await until(()=>evaluate("document.querySelectorAll('.react-flow__node').length>0"),'mapa')
+    assert.equal(await evaluate("!!document.querySelector('.react-flow__minimap')"),false)
+    assert.ok(await evaluate("document.querySelectorAll('.react-flow__node').length<109"))
+    await noOverflow()
+    await named('.oa-viewbar button','Lista')
+    await until(()=>evaluate("document.querySelectorAll('.oa-mobile-card').length===109"),'volver a lista')
+    console.log('OK offer compact',width,height)
+  }
+  await open(390,844)
+  await query('55732')
+  await until(()=>evaluate("document.querySelectorAll('.oa-mobile-card').length===1"),'buscar para horario')
+  await click('.oa-mobile-card')
+  await until(()=>evaluate("!!document.querySelector('dialog[open] .ba-add')"),'agregar')
+  await click('dialog .ba-add')
+  await until(()=>evaluate("JSON.parse(localStorage.getItem('brujula-academica:2027a:schedule:v1')||'[]').includes('55732')"),'persistencia')
+  await named('dialog .ba-detail-tabs button','Opiniones')
+  await until(()=>evaluate("!!document.querySelector('dialog .ba-comments')"),'opiniones')
+  await click('dialog [aria-label="Cerrar ficha"]')
+  await click('.ba-top-schedule')
+  await until(()=>evaluate("!!document.querySelector('.ba-planner')"),'planificador')
+  assert.ok(await evaluate("document.querySelector('.ba-picked').innerText.includes('55732')"))
+  await noOverflow()
+  await open(390,844)
+  await until(()=>evaluate("document.querySelector('.ba-top-schedule').innerText.includes('(1)')"),'persistencia al recargar')
+  await click('.ba-top-schedule')
+  await until(()=>evaluate("!!document.querySelector('.ba-picked button')"),'horario recargado')
+  await click('.ba-picked button')
+  await until(()=>evaluate("JSON.parse(localStorage.getItem('brujula-academica:2027a:schedule:v1')||'[]').length===0"),'borrar')
+  await open(1366,900)
+  await until(()=>evaluate("!!document.querySelector('.react-flow')"),'mapa escritorio')
+  assert.equal(await evaluate("!!document.querySelector('.oa-mobile-cards')"),false)
+  await noOverflow()
+  console.log('OK offer desktop')
+  await send('Page.navigate',{url:'http://127.0.0.1:4193/philosophia/brujula.html'})
+  await until(()=>evaluate("!!document.querySelector('.oa-shell') && document.title.includes('Horarios FILOSOFIA 2027-A')"),'entrada independiente')
+  assert.equal(await evaluate("!!document.querySelector('.academic-notifications') || !!document.querySelector('link[rel=manifest]')"),false)
+  assert.equal(await evaluate("document.querySelector('.oa-top').innerText.includes('PHILOSOPHIA')"),false)
+  await noOverflow()
+} finally {
+  ws?.close()
+  browser?.kill('SIGTERM')
+  preview.kill('SIGTERM')
+  await sleep(250)
+  try{rmSync(profile,{recursive:true,force:true,maxRetries:4,retryDelay:120})}catch{}
+}
