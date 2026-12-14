@@ -210,18 +210,19 @@ function RouteAcademicNotifications() {
   return hideAcademicNotifications ? null : <AcademicNotifications />
 }
 
+function RouteLoading() {
+  const { pathname } = useLocation()
+  const standalone = pathname.startsWith('/oferta/')
+  return <div className="route-loading" role="status" aria-live="polite">{!standalone&&<span className="route-loading-mark">Φ</span>}<span>{standalone?'Cargando Brújula Académica…':'Cargando Philosophia…'}</span></div>
+}
+
 function App() {
   return (
     <HashRouter>
       <ScrollToTop />
       <RouteAcademicNotifications />
       <Suspense
-        fallback={
-          <div className="route-loading" role="status" aria-live="polite">
-            
-            <span>Cargando…</span>
-          </div>
-        }
+        fallback={<RouteLoading />}
       >
         <Routes>
         <Route path="/" element={<Home />} />

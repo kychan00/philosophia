@@ -111,7 +111,7 @@ jobs:
         run: npx eslint src/data/criticalArtExhibition.js src/pages/CriticalArtExhibition.jsx src/components/critical/exhibition/ExhibitionIntroduction.jsx src/components/critical/exhibition/ExhibitionResearchProblem.jsx src/components/critical/exhibition/ExhibitionHypothesis.jsx src/components/critical/exhibition/ExhibitionNegativeDialectics.jsx src/components/critical/exhibition/ExhibitionDoubleCharacter.jsx src/components/critical/exhibition/ExhibitionLechowski.jsx src/components/critical/exhibition/ExhibitionNach.jsx src/components/critical/exhibition/ExhibitionGuernica.jsx src/data/criticalArtGuernica.js src/components/critical/exhibition/ExhibitionModernTimes.jsx src/data/criticalArtModernTimes.js src/components/critical/exhibition/ExhibitionSynthesis.jsx src/data/criticalArtSynthesis.js src/data/criticalArtConclusion.js src/components/critical/exhibition/ExhibitionConclusion.jsx src/data/criticalArtVisuals.js src/components/critical/exhibition/ExhibitionArtwork.jsx
 
       - name: Lint oferta 2027-A
-        run: npx eslint src/pages/Offer2027A.jsx tests/offer2027a-browser-smoke.mjs
+        run: npx eslint src/pages/Offer2027A.jsx src/pages/BrujulaPlanner.jsx src/pages/BrujulaComments.jsx src/data/brujulaSchedule.js src/lib/brujulaComments.js tests/offer2027a.test.mjs tests/offer2027a-browser-smoke.mjs
 
       - name: Build
         env:

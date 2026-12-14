@@ -45,7 +45,7 @@ function Graph({items,selected,onSelect,showRelations,compact}){
     for(const c of items){
       for(const r of related(c,items)){
         if(selected&&c.id!==selected&&r.id!==selected)continue
-        if(!selected&&r.kind==='afinidad temática')continue
+        
         const id=[c.id,r.id].sort().join('|')
         if(seen.has(id))continue
         seen.add(id)
@@ -75,7 +75,7 @@ function Inspector({course,onSelect,onClose,compact=false,ids,onAdd,onRemove}){
     <h2 id={compact?"oa-detail-title":undefined}>{course.name}</h2><p className="oa-meta">{areas[course.area]} · {creditLabel(course.credits)}</p>
     <div className="ba-detail-tabs" role="group" aria-label="Ficha"><button type="button" aria-pressed={tab==='groups'} onClick={()=>setTab('groups')}>Grupos</button><button type="button" aria-pressed={tab==='comments'} onClick={()=>setTab('comments')}>Opiniones</button></div>
     {tab==='comments'?<BrujulaComments key={course.id} course={course}/>:<>
-    <h3>Grupos ofertados ({course.sections.length})</h3>
+    <h3>Grupos ofertados ({course.sections.length})</h3><p className="oa-meta">Elija un NRC. Al seleccionar otro grupo de la misma clave, se sustituye el anterior.</p>
     {course.sections.map(s=><section className="oa-section" key={s.nrc}>
       <div className="oa-section-head"><strong>NRC {s.nrc}</strong><button type="button" className="oa-button" onClick={()=>copy(s.nrc)}>{copyState===s.nrc?'Copiado':'Copiar'}</button></div>
       <p>{daysLabel(s.days)} · {timeLabel(s.time)}</p><p>{s.teacher}</p>
@@ -123,7 +123,7 @@ export default function Offer2027A(){
   const [viewChoice,setViewChoice]=useState(null)
   const [ids,setIds]=useState(()=>{try{return loadSchedule(window.localStorage)}catch{return []}})
   const [storageOk,setStorageOk]=useState(true)
-  useEffect(()=>{let ok=false;try{ok=saveSchedule(window.localStorage,ids)}catch{};if(!ok){const id=window.setTimeout(()=>setStorageOk(false),0);return()=>window.clearTimeout(id)}},[ids])
+  useEffect(()=>{let result=false;try{result=saveSchedule(window.localStorage,ids)}catch{};const timeout=window.setTimeout(()=>setStorageOk(result),0);return()=>window.clearTimeout(timeout)},[ids])
   function add(nrc){setIds(old=>addSection(old,nrc))}
   function remove(nrc){setIds(old=>old.filter(id=>id!==nrc))}
   function openPlanner(){setSelected(null);setViewChoice('schedule')}
