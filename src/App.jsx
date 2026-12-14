@@ -213,7 +213,7 @@ function RouteAcademicNotifications() {
 function RouteLoading() {
   const { pathname } = useLocation()
   const standalone = pathname.startsWith('/oferta/')
-  return <div className="route-loading" role="status" aria-live="polite">{!standalone&&<span className="route-loading-mark">Φ</span>}<span>{standalone?'Cargando Brújula Académica…':'Cargando Philosophia…'}</span></div>
+  return <div className="route-loading" role="status" aria-live="polite">{!standalone&&<span className="route-loading-mark">Φ</span>}<span>{standalone?'Cargando Horarios FILOSOFIA 2027-A…':'Cargando Philosophia…'}</span></div>
 }
 
 function App() {

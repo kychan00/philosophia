@@ -1,4 +1,4 @@
-# Brújula Académica · comentarios y horarios
+# Horarios FILOSOFIA 2027-A · comentarios y horarios
 La oferta conserva los 180 NRC de los tres PDF del Departamento. Las conexiones son afinidades, no una secuencia. El horario se guarda exclusivamente en localStorage (solo NRC); no existe tabla ni API de horarios.
 
 ## Activación de opiniones (pendiente de proyecto autorizado)
@@ -10,4 +10,4 @@ La oferta conserva los 180 NRC de los tres PDF del Departamento. Las conexiones 
 6. Verificar el endpoint con clave publicable y navegador, sin publicar datos reales de prueba.
 
 ## Independencia
-Nombre visible Brújula Académica, título de pestaña y favicon propios, sin enlace a Inicio ni campanita en la ruta. Entrada pública independiente `brujula.html`: no monta App ni notificaciones, no registra el service worker ni carga metadatos de la página personal. El hash antiguo sigue siendo compatible. La ruta conserva el alojamiento GitHub Pages existente; separar dominio/repositorio es otra operación. No es una página oficial ni registra/reserva materias.
+Nombre visible Horarios FILOSOFIA 2027-A, título de pestaña y favicon propios, sin enlace a Inicio ni campanita en la ruta. Entrada pública independiente `brujula.html`: no monta App ni notificaciones, no registra el service worker ni carga metadatos de la página personal. El hash antiguo sigue siendo compatible. La ruta conserva el alojamiento GitHub Pages existente; separar dominio/repositorio es otra operación. No es una página oficial ni registra/reserva materias.
