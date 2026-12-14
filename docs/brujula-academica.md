@@ -21,3 +21,10 @@ where id='<UUID revisado>' and status='pending';
 
 ## Independencia
 Nombre visible Horarios FILOSOFIA 2027-A, título de pestaña y favicon propios, sin enlace a Inicio ni campanita en la ruta. Entrada pública independiente `brujula.html`: no monta App ni notificaciones, no registra el service worker ni carga metadatos de la página personal. El hash antiguo sigue siendo compatible. La ruta conserva el alojamiento GitHub Pages existente; separar dominio/repositorio es otra operación. No es una página oficial ni registra/reserva materias.
+
+## Revisión Carbon táctil · 14 diciembre 2026
+- Tarjetas con dos accesos explícitos: Grupos y Opiniones (teal). Iconografía SVG local de inspiración Carbon, sin dependencia adicional; horario púrpura, acciones de búsqueda azules, recomendaciones verdes/grises/rojas.
+- Lista por defecto hasta 1194 CSS px o puntero grueso; mapa opcional y escritorio conserva su apertura de mapa. Tarjetas en una o varias columnas según espacio, inspector modal en compacto.
+- Buscador y botón Filtros con contador; accesos rápidos horizontales para pares de días y viernes/19h, chips removibles. Panel de filtros con borrador y aplicar, intervalo completo, turno por inicio, área, docente, créditos, selección/compatibilidad local y opiniones/orden si existe recuento. Los criterios se aplican conjuntamente al mismo NRC; un grupo de la misma clave se considera sustitución al evaluar empalmes. Se conserva selección local y claves de persistencia.
+- Recuentos de opiniones aprobadas mediante lectura paginada y acotada de course_id/recommendation (sin cuerpos), bajo RLS existente, hasta 5000 filas; si el límite se alcanza o falla la consulta, no se muestran ceros falsos ni se habilitan filtros comunitarios. No se añaden permisos, tablas ni escrituras; no se envía el horario. Resumen de hasta 100 mensajes recientes si no existe recuento completo.
+- QA: pruebas unitarias de filtros y recuentos, smoke Chromium móvil/tablet/escritorio con apertura directa de opiniones y filtros, sin escrituras a Supabase. No se afirma resultado hasta CI.

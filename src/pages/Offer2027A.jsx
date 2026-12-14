@@ -111,7 +111,7 @@ function MobileInspector({course,onSelect,onClose,ids,onAdd,onRemove,tab,setTab,
 function CourseCards({items,onSelect,ids,stats,compact}){
  return <div className={'oa-course-cards'+(compact?' oa-mobile-cards':'')}>{items.map(c=>{
  const count=stats?.[c.id]?.total||0
- const picked=ids.some(id=>courses.find(v=>v.id===c.id)?.sections.some(s=>s.nrc===id))
+ const picked=courses.find(v=>v.id===c.id)?.sections.some(s=>ids.includes(s.nrc))
  const first=c.sections[0]
  return <article className="ba-course-tile" key={c.id} style={{'--oa-accent':colors[c.area]}}>
   <button className="oa-mobile-card" type="button" onClick={()=>onSelect(c.id,'groups')}>
@@ -128,7 +128,7 @@ const compactQuery='(max-width: 1194px), (pointer: coarse)'
 export default function Offer2027A(){
  const [compact,setCompact]=useState(()=>typeof window!=='undefined'&&window.matchMedia(compactQuery).matches)
  useEffect(()=>{const m=window.matchMedia(compactQuery);const change=()=>setCompact(m.matches);m.addEventListener('change',change);return()=>m.removeEventListener('change',change)},[])
- const [filters,setFilters]=useState(()=>({...emptyFilters,area:typeof window!=='undefined'&&window.matchMedia(compactQuery).matches?'all':'historia'}))
+ const [filters,setFilters]=useState(()=>({...emptyFilters}))
  const [query,setQuery]=useState('')
  const [viewChoice,setViewChoice]=useState(null)
  const [ids,setIds]=useState(()=>{try{return loadSchedule(window.localStorage)}catch{return []}})
@@ -156,7 +156,7 @@ export default function Offer2027A(){
  function remove(nrc){setIds(old=>old.filter(id=>id!==nrc))}
  function openPlanner(){setSelected(null);setViewChoice('schedule')}
  function browse(){setViewChoice('list')}
- function search(value){setQuery(value);if(value.trim())setFilters(old=>old.area==='all'?old:{...old,area:'all'});setSelected(null)}
+ function search(value){setQuery(value);setSelected(null)}
  function clear(){setFilters({...emptyFilters});setQuery('');setSelected(null)}
  function change(patch){setFilters(old=>({...old,...patch}));setSelected(null)}
  function apply(next){setFilters(next);setSelected(null);setFiltersOpen(false)}
