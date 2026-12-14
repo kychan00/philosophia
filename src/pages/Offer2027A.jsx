@@ -26,7 +26,7 @@ function CourseNode({data,selected}){
     <Handle type="source" position={Position.Bottom}/>
   </div>
 }
-function AreaNode({data}){return <div className="oa-area-label" style={{borderLeftColor:colors[data.area]}}>{areas[data.area]} <small>{data.count} materias</small></div>}
+function AreaNode({data}){return <div className="oa-area-label" style={{borderLeftColor:colors[data.area]}}>{areas[data.area]} <small>{data.count} grupos</small></div>}
 const nodeTypes={course:CourseNode,area:AreaNode}
 function Recenter({disabled}){const {fitView}=useReactFlow();return <Panel position="top-right"><button type="button" className="oa-button" disabled={disabled} onClick={()=>fitView({padding:.12,maxZoom:1,duration:250})}>Recentrar</button></Panel>}
 function Graph({items,selected,onSelect,showRelations,compact}){
@@ -37,8 +37,8 @@ function Graph({items,selected,onSelect,showRelations,compact}){
       if(!group.length)return []
       const cols=compact?1:3
       const header={id:'area-'+a,type:'area',position:{x:0,y},data:{area:a,count:group.length},selectable:false,draggable:false}
-      const result=group.map((c,i)=>({id:c.id,type:'course',position:{x:(i%cols)*350,y:y+88+Math.floor(i/cols)*216},data:{course:c},draggable:false,selected:c.id===selected,ariaLabel:c.name+' '+c.code}))
-      y+=100+Math.ceil(group.length/cols)*216+60
+      const result=group.map((c,i)=>({id:c.id,type:'course',position:{x:(i%cols)*350,y:y+88+Math.floor(i/cols)*260},data:{course:c},draggable:false,selected:c.id===selected,ariaLabel:c.name+' NRC '+c.id+' '+c.sections[0].teacher}))
+      y+=100+Math.ceil(group.length/cols)*260+60
       return [header,...result]
     })
   },[items,compact,selected])
@@ -70,7 +70,7 @@ function Graph({items,selected,onSelect,showRelations,compact}){
 }
 function Inspector({course,onSelect,onClose,compact=false,ids,onAdd,onRemove,tab,setTab,stats,onRefreshStats}){
   const [copyState,setCopyState]=useState('')
-  if(!course)return <aside className="oa-inspector oa-empty"><h2>Ficha de materia</h2><p>Seleccione un nodo o resultado para consultar los grupos y las conexiones.</p></aside>
+  if(!course)return <aside className="oa-inspector oa-empty"><h2>Ficha de materia</h2><p>Seleccione un grupo para consultar su horario, docente y opiniones.</p></aside>
   const links=related(course,offeredGroups)
   async function copy(nrc){try{await navigator.clipboard.writeText(nrc);setCopyState(nrc)}catch{setCopyState('error')}}
   return <aside className="oa-inspector" aria-label="Ficha de materia">
@@ -78,8 +78,8 @@ function Inspector({course,onSelect,onClose,compact=false,ids,onAdd,onRemove,tab
     <h2 id={compact?"oa-detail-title":undefined}>{course.name}</h2><p className="oa-meta">{areas[course.area]} · {creditLabel(course.credits)}</p><p className="ba-group-context"><CarbonIcon name="user" size={16}/> {course.sections[0].teacher}<br/><CarbonIcon name="clock" size={16}/> {daysLabel(course.sections[0].days)} · {timeLabel(course.sections[0].time)}</p>
     <div className="ba-detail-tabs" role="group" aria-label="Ficha"><button type="button" aria-pressed={tab==='groups'} onClick={()=>setTab('groups')}><CarbonIcon name="list"/> Grupo</button><button type="button" className="ba-opinions-tab" aria-pressed={tab==='comments'} onClick={()=>setTab('comments')}><CarbonIcon name="chat"/> Opiniones{stats&&<span className="ba-counter">{stats[course.id]?.total||0}</span>}</button></div>
     {tab==='comments'?<BrujulaComments key={course.id} course={course} summary={stats?(stats[course.id]||{total:0,yes:0,no:0,neutral:0}):null} onRefreshStats={onRefreshStats}/>:<>
-    <button type="button" className="ba-opinions-callout" onClick={()=>setTab('comments')}><CarbonIcon name="chat" size={24}/><span><strong>Opiniones de estudiantes</strong><small>Opiniones exclusivas de este NRC y docente.</small></span><CarbonIcon name="forward"/></button>
-    <h3>Grupo ofertado</h3><p className="oa-meta">Elija un NRC. Al seleccionar otro grupo de la misma clave, se sustituye el anterior.</p>
+    <button type="button" className="ba-opinions-callout" onClick={()=>setTab('comments')}><CarbonIcon name="chat" size={24}/><span><strong>Opiniones de este grupo</strong><small>Opiniones exclusivas de este NRC y docente.</small></span><CarbonIcon name="forward"/></button>
+    <h3>Grupo ofertado</h3><p className="oa-meta">Al agregar este NRC, se sustituye cualquier otro grupo de la misma clave en su horario.</p>
     {course.sections.map(s=><section className="oa-section" key={s.nrc}>
       <div className="oa-section-head"><strong>NRC {s.nrc}</strong><button type="button" className="oa-button" onClick={()=>copy(s.nrc)}><CarbonIcon name={copyState===s.nrc?'check':'copy'} size={16}/>{copyState===s.nrc?'Copiado':'Copiar'}</button></div>
       <p>{daysLabel(s.days)} · {timeLabel(s.time)}</p><p>{s.teacher}</p>

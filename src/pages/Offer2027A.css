@@ -118,3 +118,6 @@
 @media(min-width:600px) and (max-width:1194px){.ba-touch.oa-compact .oa-course-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));padding:12px}.ba-touch.oa-compact .oa-mobile-dialog{width:min(100%,700px);height:min(92dvh,950px);max-height:92dvh}}
 @media(max-height:520px){.ba-touch.oa-compact .oa-navigation{position:static}.ba-filter-dialog{max-height:100dvh}}
 @media print{.ba-touch .oa-navigation,.ba-touch .ba-disclaimer{display:none!important}}
+
+/* Distinct group identity in list, graph and inspector. */
+.ba-group-context{background:#f4f4f4;border-left:3px solid #007d79;padding:10px;line-height:1.7;font-size:14px;overflow-wrap:anywhere}.ba-group-context .ba-icon{color:#005d5d;margin-right:3px}.ba-touch .oa-node{max-height:none;min-height:160px;gap:6px}.oa-node-teacher{font-size:11px;line-height:1.35;color:#393939;overflow-wrap:anywhere}.ba-touch .oa-card-preview>span:last-child{font-weight:600;color:#161616}

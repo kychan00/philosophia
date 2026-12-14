@@ -8,16 +8,18 @@ const endpoint=url+'/rest/v1/brujula_group_comments_2027a'
 const headers={apikey:key,'Content-Type':'application/json'}
 export async function readComments(nrc,signal){
   if(!commentsEnabled)throw new Error('Comentarios aún no habilitados.')
-  const q=new URLSearchParams({nrc:'eq."'+nrc.replaceAll('\\','\\\\').replaceAll('"','\\"')+'"',select:'id,nrc,display_name,body,recommendation,created_at',order:'created_at.desc',limit:'100'})
+  if(!/^\d{4,6}$/.test(nrc))throw new Error('NRC inválido.')
+  const q=new URLSearchParams({nrc:'eq.'+nrc,select:'id,nrc,display_name,body,recommendation,created_at',order:'created_at.desc',limit:'100'})
   const response=await fetch(endpoint+'?'+q,{headers,signal,cache:'no-store'})
   if(!response.ok)throw new Error('No se pudieron consultar los comentarios.')
   return response.json()
 }
 export async function submitComment(nrc,{name,body,recommendation,accepted}){
   if(!commentsEnabled)throw new Error('Comentarios aún no habilitados.')
+  if(!/^\d{4,6}$/.test(nrc))throw new Error('NRC inválido.')
   const display_name=name.trim(),message=body.trim()
   if(display_name.length<2||display_name.length>60||message.length<10||message.length>1000||!['yes','no','neutral'].includes(recommendation)||!accepted)throw new Error('Revise su nombre, comentario y aceptación de reglas.')
-  const response=await fetch(endpoint,{method:'POST',headers:{...headers,Prefer:'return=minimal'},body:JSON.stringify({nrc:nrc,display_name,body:message,recommendation,accepted_rules:true})})
+  const response=await fetch(endpoint,{method:'POST',headers:{...headers,Prefer:'return=minimal'},body:JSON.stringify({nrc,display_name,body:message,recommendation,accepted_rules:true})})
   if(!response.ok)throw new Error('No se pudo enviar. Intente más tarde; puede haberse alcanzado el límite de publicaciones.')
 }
 
