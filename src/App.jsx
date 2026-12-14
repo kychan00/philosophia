@@ -26,6 +26,7 @@ const AnalyticClass26Oct = lazy(() => import('./pages/AnalyticClass26Oct'))
 const AnalyticClass28Oct = lazy(() => import('./pages/AnalyticClass28Oct'))
 const AnalyticClassRawls = lazy(() => import('./pages/AnalyticClassRawls'))
 const Home = lazy(() => import('./pages/Home'))
+const Offer2027A = lazy(() => import('./pages/Offer2027A'))
 const PhilosophiaLibrary = lazy(() => import('./pages/PhilosophiaLibrary'))
 const LibraryCartography = lazy(() => import('./pages/LibraryCartography'))
 const CafeFilosofico = lazy(() => import('./pages/CafeFilosofico'))
@@ -223,6 +224,7 @@ function App() {
       >
         <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/oferta/2027-a" element={<Offer2027A />} />
         <Route path="/biblioteca" element={<PhilosophiaLibrary />} />
         <Route path="/biblioteca/cartografia" element={<LibraryCartography />} />
         <Route path="/cafe-filosofico" element={<CafeFilosofico />} />
