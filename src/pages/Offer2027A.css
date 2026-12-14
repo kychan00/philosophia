@@ -139,3 +139,6 @@
 .ba-qa-composer{padding:12px;background:#fff;border:1px solid #c6c6c6;min-width:0}
 .ba-qa-form-actions,.ba-qa-pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.ba-qa-form-actions button{flex:1;min-height:44px}.ba-qa-pager button{min-height:44px}.ba-qa-pager span{font-size:12px}
 @media(max-width:420px){.ba-touch .ba-detail-tabs button,.ba-touch .ba-course-actions button{flex-direction:column;min-height:56px;padding:6px 2px;font-size:12px}.ba-touch .ba-detail-tabs .ba-counter,.ba-touch .ba-course-actions .ba-counter{font-size:10px}}
+
+/* Shared teacher communities and direct question links */
+.ba-touch .oa-card-preview>span:last-child{font-weight:600}.ba-touch .oa-card-preview>span{overflow-wrap:anywhere}.ba-qa-thread-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.ba-qa-share{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:6px;white-space:normal}.ba-qa-link{display:grid;gap:5px;margin:10px 0}.ba-qa-link input{min-width:0;width:100%;min-height:44px;border:1px solid #8d8d8d;padding:8px}.ba-shared-question{display:grid;gap:12px}.ba-shared-question .ba-qa-heading-row>.oa-button{white-space:normal}.ba-touch .oa-map-picker select{min-height:44px}

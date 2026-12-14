@@ -1,5 +1,6 @@
 import {useEffect,useState,useRef} from 'react'
 import CarbonIcon from './CarbonIcon.jsx'
+import {questionLink} from '../data/brujulaFilters.js'
 import {qaClient,questionsEnabled} from '../lib/brujulaQuestions.js'
 
 function useFeed(nrc,questionId){
@@ -35,11 +36,18 @@ function Composer({answer,onSend,onDone,onCancel}){
  </form>
 }
 function Author({row}){return <div className="ba-qa-author"><CarbonIcon name="user" size={16}/><strong>{row.display_name}</strong><small>{new Date(row.created_at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</small></div>}
-function Thread({row}){
- const [expanded,setExpanded]=useState(false)
+function Thread({row,initialExpanded=false}){
+ const [expanded,setExpanded]=useState(initialExpanded)
+ const [shareStatus,setShareStatus]=useState('')
+ const [showLink,setShowLink]=useState(false)
+ const link=questionLink(new URL(import.meta.env.BASE_URL+'brujula.html',window.location.origin).href,row.nrc,row.id)
+ async function share(){
+  try{if(navigator.share){await navigator.share({title:'Pregunta de Horarios FILOSOFIA 2027-A',url:link});return}if(navigator.clipboard){await navigator.clipboard.writeText(link);setShareStatus('Enlace copiado.');return}}catch(e){if(e.name==='AbortError')return}
+  setShowLink(true)
+ }
  return <article className="ba-qa-thread">
   <Author row={row}/><p className="ba-qa-body">{row.body}</p>
-  <button type="button" className="oa-button ba-qa-thread-toggle" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}><CarbonIcon name="reply"/>{expanded?'Ocultar respuestas':'Ver respuestas / Responder'}</button>
+  <div className="ba-qa-thread-actions"><button type="button" className="oa-button ba-qa-thread-toggle" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}><CarbonIcon name="reply"/>{expanded?'Ocultar respuestas':'Ver respuestas / Responder'}</button><button type="button" className="oa-button ba-qa-share" onClick={share}><CarbonIcon name="copy"/> Compartir</button></div>{shareStatus&&<p role="status">{shareStatus}</p>}{showLink&&<label className="ba-qa-link">Enlace público<input readOnly value={link} onFocus={e=>e.target.select()}/></label>}
   {expanded&&<Answers nrc={row.nrc} questionId={row.id}/>}
  </article>
 }
@@ -54,13 +62,18 @@ function Answers({nrc,questionId}){
   {!feed.error&&!feed.loading&&(writing?<Composer answer onSend={input=>qaClient.answer(nrc,questionId,input)} onCancel={()=>setWriting(false)} onDone={()=>{setWriting(false);setReceipt('Respuesta recibida. Será visible después de aprobarse.')}}/>:<button type="button" className="ba-primary ba-qa-action" onClick={()=>{setWriting(true);setReceipt('')}}><CarbonIcon name="reply"/> Responder</button>)}
  </div>
 }
-export default function BrujulaQuestions({course}){
+function SharedQuestion({course,id,onBack}){
+ const [state,setState]=useState({loading:true,row:null,error:''}),[refresh,setRefresh]=useState(0)
+ useEffect(()=>{if(!questionsEnabled)return;const controller=new AbortController();qaClient.question(course.id,id,controller.signal).then(row=>{if(!controller.signal.aborted)setState({loading:false,row,error:''})}).catch(e=>{if(!controller.signal.aborted)setState({loading:false,row:null,error:e.message})});return()=>controller.abort()},[course.id,id,refresh])
+ return <div className="ba-shared-question"><div className="ba-qa-heading-row"><button type="button" className="oa-button" onClick={onBack}><CarbonIcon name="arrow"/> Todas las preguntas</button><button type="button" className="oa-button ba-icon-button" aria-label="Actualizar pregunta compartida" onClick={()=>{setState({loading:true,row:null,error:''});setRefresh(v=>v+1)}}><CarbonIcon name="refresh"/></button></div>{!questionsEnabled?<p className="oa-warning">Preguntas todavía no disponibles en esta versión.</p>:state.loading?<p role="status">Cargando pregunta…</p>:state.error?<p role="alert" className="oa-warning">{state.error}</p>:state.row?<Thread key={state.row.id} row={state.row} initialExpanded/>:<p role="status">Esta pregunta no está disponible públicamente. Puede estar pendiente de moderación o haber sido retirada.</p>}</div>
+}
+export default function BrujulaQuestions({course,sharedQuestion,onClearQuestion}){
  const feed=useFeed(course.id)
  const [writing,setWriting]=useState(false),[receipt,setReceipt]=useState('')
  return <section className="ba-questions" data-nrc={course.id} aria-label="Preguntas y respuestas del grupo">
   <h3 className="ba-conversation-heading"><CarbonIcon name="question" size={24}/> Preguntas y respuestas</h3>
-  <p className="oa-meta">NRC {course.id} · Pregunte sobre lecturas, tareas, evaluaciones o dinámica de clase. Los estudiantes se responden entre sí; no es un canal oficial del docente.</p>
-  {!questionsEnabled?<p className="oa-warning">Preguntas todavía no disponibles en esta versión.</p>:<>
+  <p className="oa-meta">{course.sections.length>1?'Conversación compartida entre los horarios de este docente.':'Conversación de esta materia y docente.'} Pregunte sobre lecturas, tareas, evaluaciones o dinámica de clase. Los estudiantes se responden entre sí; no es un canal oficial del docente.</p>
+  {sharedQuestion?<SharedQuestion key={sharedQuestion} course={course} id={sharedQuestion} onBack={onClearQuestion}/>:!questionsEnabled?<p className="oa-warning">Preguntas todavía no disponibles en esta versión.</p>:<>
   <div className="ba-comment-actions"><button type="button" className="ba-primary ba-qa-action" onClick={()=>{setWriting(v=>!v);setReceipt('')}}><CarbonIcon name={writing?'close':'add'}/>{writing?'Cancelar':'Hacer una pregunta'}</button><button type="button" className="oa-button ba-icon-button" aria-label="Actualizar preguntas" onClick={feed.reload}><CarbonIcon name="refresh"/></button></div>
   {receipt&&<p role="status" className="ba-notice">{receipt}</p>}
   {writing&&<Composer onSend={input=>qaClient.ask(course.id,input)} onCancel={()=>setWriting(false)} onDone={()=>{setWriting(false);setReceipt('Pregunta recibida. Será visible después de aprobarse.')}}/>}

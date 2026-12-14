@@ -2,7 +2,8 @@ import {areas,sections,normalize,courses} from './offer2027a.js'
 import {conflict,minutes,selectedSections} from './brujulaSchedule.js'
 
 export const emptyFilters={area:'all',day:'all',period:'all',teacher:'all',credits:'all',start:'',end:'',schedule:'all',opinions:'all',sort:'name'}
-export const teacherOptions=[...new Set(sections.map(s=>s.teacher))].sort((a,b)=>a.localeCompare(b,'es'))
+export const normalizeTeacher=value=>normalize(value).trim().replace(/\s+/g,' ')
+export const teacherOptions=[...new Map(sections.map(s=>[normalizeTeacher(s.teacher),s.teacher])).values()].sort((a,b)=>a.localeCompare(b,'es'))
 export const creditOptions=[...new Set(sections.map(s=>s.credits).filter(n=>n!==null))].sort((a,b)=>a-b)
 export const dayOptions=[['all','Todos los días'],['LI','Lunes y miércoles'],['MJ','Martes y jueves'],['V','Viernes'],['L','Lunes'],['M','Martes'],['I','Miércoles'],['J','Jueves'],['S','Sábado']]
 export const periodOptions=[['all','Cualquier turno'],['morning','Mañana · antes de 12:00'],['afternoon','Tarde · 12:00 a 18:59'],['night','Desde 19:00']]
@@ -24,7 +25,42 @@ export function filterLabel(key,value){switch(key){
  case 'sort':return labelFor(sortOptions,value)
  default:return value
 }}
-export const offeredGroups=courses.flatMap(c=>c.sections.map(s=>({...c,id:s.nrc,courseId:c.id,sections:[s]})))
+// A conversation is a curricular title + teacher; NRC is the timetable identity.
+export const offeredGroups=courses.flatMap(c=>{
+ const byTeacher=new Map()
+ for(const s of c.sections){
+  const key=normalizeTeacher(s.teacher)
+  if(!byTeacher.has(key))byTeacher.set(key,[])
+  byTeacher.get(key).push(s)
+ }
+ return [...byTeacher.values()].map(list=>{
+  const sorted=[...list].sort((a,b)=>Number(a.nrc)-Number(b.nrc))
+  return {...c,id:sorted[0].nrc,courseId:c.id,sections:sorted}
+ })
+})
+const byNrc=new Map(offeredGroups.flatMap(c=>c.sections.map(s=>[s.nrc,c])))
+export const groupForNrc=nrc=>byNrc.get(nrc)
+export const groupNrcs=nrc=>groupForNrc(nrc)?.sections.map(s=>s.nrc)||[]
+export function communityNrcFilter(nrc){
+ const list=groupNrcs(nrc)
+ if(!list.length)throw Error('Grupo inválido.')
+ return list.length===1?'eq.'+list[0]:'in.('+list.join(',')+')'
+}
+export const isQuestionId=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+export function parseQuestionLink(search){
+ const params=new URLSearchParams(search)
+ const id=params.get('pregunta'),nrc=params.get('grupo')
+ const group=groupForNrc(nrc)
+ return isQuestionId(id)&&group?{id,nrc:group.id}:null
+}
+export function questionLink(base,nrc,id){
+ const group=groupForNrc(nrc)
+ if(!group||!isQuestionId(id))throw Error('Pregunta inválida.')
+ const url=new URL(base)
+ url.search='';url.hash=''
+ url.searchParams.set('grupo',group.id);url.searchParams.set('pregunta',id)
+ return url.href
+}
 export function filterCourses(query,f,ids=[],stats=null){
  const chosen=selectedSections(ids)
  const words=normalize(query.trim()).split(/\s+/).filter(Boolean)
@@ -44,7 +80,7 @@ export function filterCourses(query,f,ids=[],stats=null){
   const [a,b]=s.time.split('-').map(minutes)
   if(f.day!=='all'&&![...f.day].every(d=>s.days.includes(d)))return false
   if(f.period==='morning'&&a>=720||f.period==='afternoon'&&(a<720||a>=1140)||f.period==='night'&&a<1140)return false
-  if(f.teacher!=='all'&&s.teacher!==f.teacher)return false
+  if(f.teacher!=='all'&&normalizeTeacher(s.teacher)!==normalizeTeacher(f.teacher))return false
   if(start!==null&&a<start||end!==null&&b>end)return false
   if(f.schedule==='selected'&&!ids.includes(s.nrc)||f.schedule==='unselected'&&ids.includes(s.nrc))return false
   if(f.schedule==='compatible'&&chosen.some(other=>other.code!==s.code&&conflict(s,other)))return false
@@ -64,6 +100,8 @@ export function filterCourses(query,f,ids=[],stats=null){
 export function summarizeOpinions(rows){
  const out=Object.create(null)
  for(const row of rows){if(typeof row.nrc!=='string'||!['yes','no','neutral'].includes(row.recommendation))continue
- const s=out[row.nrc]??={total:0,yes:0,no:0,neutral:0};s.total++;s[row.recommendation]++}
+ const group=groupForNrc(row.nrc)
+ if(!group)continue
+ const s=out[group.id]??={total:0,yes:0,no:0,neutral:0};s.total++;s[row.recommendation]++}
  return out
 }
