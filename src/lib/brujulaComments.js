@@ -1,3 +1,4 @@
+import {summarizeOpinions} from '../data/brujulaFilters.js'
 import {publicSupabaseUrl,publicSupabaseKey} from './brujulaPublicConfig.js'
 const live=import.meta.env.VITE_BRUJULA_COMMENTS_LIVE==='true'
 const url=(import.meta.env.VITE_BRUJULA_SUPABASE_URL||(live?publicSupabaseUrl:'')).replace(/\/$/,'')
@@ -18,4 +19,21 @@ export async function submitComment(courseId,{name,body,recommendation,accepted}
   if(display_name.length<2||display_name.length>60||message.length<10||message.length>1000||!['yes','no','neutral'].includes(recommendation)||!accepted)throw new Error('Revise su nombre, comentario y aceptación de reglas.')
   const response=await fetch(endpoint,{method:'POST',headers:{...headers,Prefer:'return=minimal'},body:JSON.stringify({course_id:courseId,display_name,body:message,recommendation,accepted_rules:true})})
   if(!response.ok)throw new Error('No se pudo enviar. Intente más tarde; puede haberse alcanzado el límite de publicaciones.')
+}
+
+export async function readOpinionStats(signal){
+ if(!commentsEnabled)throw new Error('Comentarios aún no habilitados.')
+ // Batch reads, never one request per course. Bounded to avoid unbounded traffic.
+ const rows=[]
+ for(let page=0;page<10;page++){
+  const params=new URLSearchParams({select:'course_id,recommendation',order:'id.asc',limit:'500',offset:String(page*500)})
+  const response=await fetch(endpoint+'?'+params,{headers,signal,cache:'no-store'})
+  if(!response.ok)throw new Error('No se pudieron obtener recuentos públicos.')
+  const batch=await response.json()
+  if(!Array.isArray(batch))throw new Error('Respuesta de recuentos inválida.')
+  rows.push(...batch)
+  if(batch.length<500)return summarizeOpinions(rows)
+ }
+ // Do not mislabel incomplete counts as exact or show fake zeroes.
+ throw new Error('Recuento demasiado amplio; consulte cada materia.')
 }
