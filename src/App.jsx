@@ -202,6 +202,7 @@ function RouteAcademicNotifications() {
   const isExhibitionRoute =
     pathname === exhibitionBase || pathname.startsWith(exhibitionBase + '/')
   const hideAcademicNotifications =
+    pathname.startsWith('/oferta/') ||
     pathname.startsWith('/cafe-filosofico') ||
     pathname.startsWith('/estudio/fenomenologia-metodo/sistema-2d') ||
     isExhibitionRoute
@@ -217,8 +218,8 @@ function App() {
       <Suspense
         fallback={
           <div className="route-loading" role="status" aria-live="polite">
-            <span className="route-loading-mark">Φ</span>
-            <span>Cargando Philosophia…</span>
+            
+            <span>Cargando…</span>
           </div>
         }
       >

@@ -47,7 +47,8 @@
     (() => {
       const syncTitle = () => {
         const isCafe = window.location.hash.startsWith('#/cafe-filosofico')
-        document.title = isCafe ? 'Café Filosófico' : 'PHILOSOPHIA'
+        const isOffer = window.location.hash.startsWith('#/oferta/')
+        document.title = isOffer ? 'Brújula Académica · 2027-A' : isCafe ? 'Café Filosófico' : 'PHILOSOPHIA'
       }
       window.addEventListener('hashchange', syncTitle)
       window.addEventListener('DOMContentLoaded', syncTitle)
