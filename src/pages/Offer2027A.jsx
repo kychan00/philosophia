@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react'
+import { useMemo, useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { ReactFlow, Background, Controls, MiniMap, Handle, Position, useReactFlow, Panel } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
@@ -22,7 +22,7 @@ function CourseNode({data,selected}){
 }
 function AreaNode({data}){return <div className="oa-area-label" style={{borderLeftColor:colors[data.area]}}>{areas[data.area]} <small>{data.count} materias</small></div>}
 const nodeTypes={course:CourseNode,area:AreaNode}
-function Recenter(){const {fitView}=useReactFlow();return <Panel position="top-right"><button type="button" className="oa-button" onClick={()=>fitView({padding:.12,maxZoom:1,duration:250})}>Recentrar</button></Panel>}
+function Recenter({disabled}){const {fitView}=useReactFlow();return <Panel position="top-right"><button type="button" className="oa-button" disabled={disabled} onClick={()=>fitView({padding:.12,maxZoom:1,duration:250})}>Recentrar</button></Panel>}
 function Graph({items,selected,onSelect,showRelations,compact,area}){
   const nodes=useMemo(()=>{
     let y=0
@@ -58,7 +58,7 @@ function Graph({items,selected,onSelect,showRelations,compact,area}){
       <Background gap={24} size={1} color="#c6c6c6"/>
       <Controls showInteractive={false}/>
       {!compact&&<MiniMap pannable zoomable nodeColor={n=>colors[n.data.course?.area||n.data.area]||'#8d8d8d'}/>}
-      <Recenter/>
+      <Recenter disabled={compact&&area==='all'}/>
     </ReactFlow>
   </div>
 }
@@ -94,6 +94,8 @@ export default function Offer2027A(){
   const [showRelations,setShowRelations]=useState(true)
   const items=useMemo(()=>searchCourses(query,area,day),[query,area,day])
   const current=courses.find(c=>c.id===selected)
+  const inspectorAnchor=useRef(null)
+  useEffect(()=>{if(compact&&selected)inspectorAnchor.current?.scrollIntoView({block:'start',behavior:'instant'})},[compact,selected])
   function openRelated(id){const target=courses.find(c=>c.id===id);setArea(target.area);setDay('all');setQuery('');setSelected(id)}
   function search(value){setQuery(value);if(value.trim())setArea('all');setSelected(null)}
   return <main className="oa-shell">
@@ -112,7 +114,7 @@ export default function Offer2027A(){
         {items.length===0?<div className="oa-empty"><h2>No hay resultados</h2><button className="oa-button" type="button" onClick={()=>{setArea('all');setDay('all');setQuery('')}}>Limpiar filtros</button></div>:view==='map'?<Graph key={area+'|'+day+'|'+query+'|'+compact} items={items} selected={selected} onSelect={setSelected} showRelations={showRelations} compact={compact} area={area}/>:<div className="oa-list">{items.map(c=><button type="button" key={c.id} onClick={()=>setSelected(c.id)} aria-pressed={selected===c.id}><span className="oa-list-title">{c.name}<small>{c.code} · {areas[c.area]}</small></span><span>{c.sections.map(s=>s.nrc).join(' / ')}</span><span>{creditLabel(c.credits)}</span><span aria-hidden="true">↗</span></button>)}</div>}
         <p className="oa-legend"><span>●</span> Azul: secuencia de estudio sugerida · línea discontinua: afinidad o clave compartida. Seleccione una materia para resaltar sus vínculos. No son prerrequisitos oficiales.</p>
       </section>
-      <Inspector key={current?.id||'empty'} course={current} onClose={()=>setSelected(null)} onSelect={openRelated}/>
+      <div ref={inspectorAnchor} className="oa-inspector-anchor"><Inspector key={current?.id||'empty'} course={current} onClose={()=>setSelected(null)} onSelect={openRelated}/></div>
     </div>
     <footer className="oa-footer">Fuentes: Oferta 2027A Lunes–Miércoles, Martes–Jueves y Viernes (Coordinación de la Licenciatura en Filosofía); catálogo de materias y SIIAU. Se elimina una fila duplicada de NRC 60662; no se acreditan dos veces las claves compartidas. Ciclo 2027-A únicamente.</footer>
   </main>
