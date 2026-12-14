@@ -5,7 +5,7 @@ const endpoint=url+'/rest/v1/brujula_comments_2027a'
 const headers={apikey:key,'Content-Type':'application/json'}
 export async function readComments(courseId,signal){
   if(!commentsEnabled)throw new Error('Comentarios aún no habilitados.')
-  const q=new URLSearchParams({course_id:'eq.'+courseId,select:'id,course_id,display_name,body,recommendation,created_at',order:'created_at.desc',limit:'100'})
+  const q=new URLSearchParams({course_id:'eq."'+courseId.replaceAll('\\','\\\\').replaceAll('"','\\"')+'"',select:'id,course_id,display_name,body,recommendation,created_at',order:'created_at.desc',limit:'100'})
   const response=await fetch(endpoint+'?'+q,{headers,signal,cache:'no-store'})
   if(!response.ok)throw new Error('No se pudieron consultar los comentarios.')
   return response.json()

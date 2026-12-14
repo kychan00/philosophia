@@ -132,6 +132,11 @@ try{
   assert.equal(await evaluate("!!document.querySelector('.oa-mobile-cards')"),false)
   await noOverflow()
   console.log('OK offer desktop')
+  await send('Page.navigate',{url:'http://127.0.0.1:4193/philosophia/brujula.html'})
+  await until(()=>evaluate("!!document.querySelector('.oa-shell') && document.title.includes('Brújula Académica')"),'entrada independiente')
+  assert.equal(await evaluate("!!document.querySelector('.academic-notifications') || !!document.querySelector('link[rel=manifest]')"),false)
+  assert.equal(await evaluate("document.querySelector('.oa-top').innerText.includes('PHILOSOPHIA')"),false)
+  await noOverflow()
 } finally {
   ws?.close()
   browser?.kill('SIGTERM')
