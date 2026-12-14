@@ -80,7 +80,7 @@ function Inspector({course,onSelect,onClose}){
     {copyState==='error'&&<p role="status">No se pudo copiar; seleccione el NRC manualmente.</p>}
     <h3>Conexiones de estudio ({links.length})</h3><p className="oa-meta">Orientación editorial, no requisitos de inscripción.</p>
     {links.length?links.map(r=>{const c=courses.find(v=>v.id===r.id);return <button key={r.id} className="oa-relation" type="button" onClick={()=>onSelect(r.id)}><span>{c.name}<small>{r.kind}</small></span><span aria-hidden="true">↗</span></button>}):<p>Sin conexiones específicas registradas.</p>}
-    <p className="oa-meta">Créditos: catálogo de Filosofía y consulta SIIAU. Los PDF no indican cupos.</p>
+    <p className="oa-meta">Créditos: catálogo curricular de Filosofía. Grupos y horarios: exclusivamente los PDF oficiales del Departamento. No indican cupos.</p>
   </aside>
 }
 export default function Offer2027A(){
@@ -100,7 +100,7 @@ export default function Offer2027A(){
   function search(value){setQuery(value);if(value.trim())setArea('all');setSelected(null)}
   return <main className="oa-shell">
     <header className="oa-top"><Link to="/">PHILOSOPHIA</Link><span> / Oferta académica / 2027-A</span></header>
-    <div className="oa-heading"><p>CUCSH · Departamento de Filosofía</p><h1>Explorador de materias 2027-A</h1><p>Explore la oferta completa, sus grupos y sus relaciones de estudio. Los nombres se conservan según los documentos departamentales.</p></div>
+    <div className="oa-heading"><p>CUCSH · Departamento de Filosofía</p><h1>Explorador de materias 2027-A</h1><p>Explore la oferta oficial del Departamento, sus grupos y sus relaciones de estudio. Solo se incluyen los tres documentos departamentales de 2027-A.</p></div>
     <div className="oa-stats"><div><small>Materias / títulos</small><strong>{courses.length}</strong></div><div><small>NRC únicos</small><strong>{sections.length}</strong></div><div><small>Claves curriculares</small><strong>{new Set(sections.map(s=>s.code)).size}</strong></div></div>
     <div className="oa-toolbar">
       <label className="oa-search">Buscar materia, NRC, clave o docente<input type="search" value={query} onChange={e=>search(e.target.value)} placeholder="Ej. Dinora, Kant, 55732"/></label>
@@ -116,6 +116,6 @@ export default function Offer2027A(){
       </section>
       <div ref={inspectorAnchor} className="oa-inspector-anchor"><Inspector key={current?.id||'empty'} course={current} onClose={()=>setSelected(null)} onSelect={openRelated}/></div>
     </div>
-    <footer className="oa-footer">Fuentes: Oferta 2027A Lunes–Miércoles, Martes–Jueves y Viernes (Coordinación de la Licenciatura en Filosofía); catálogo de materias y SIIAU. Se elimina una fila duplicada de NRC 60662; no se acreditan dos veces las claves compartidas. Ciclo 2027-A únicamente.</footer>
+    <footer className="oa-footer">Fuente exclusiva de la oferta: PDF oficiales 2027-A Lunes–Miércoles, Martes–Jueves y Viernes (Coordinación de la Licenciatura en Filosofía). El catálogo curricular se usa únicamente para los créditos. No se incorpora la consulta anterior de oferta de SIIAU. Se elimina una fila duplicada de NRC 60662; no se acreditan dos veces las claves compartidas. Ciclo 2027-A únicamente.</footer>
   </main>
 }

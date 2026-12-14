@@ -1,5 +1,6 @@
 // Oferta departamental 2027-A: títulos, NRC, profesores, horarios y páginas de los tres PDF.
-// Créditos por clave del catálogo/SIIAU; las claves externas no verificadas permanecen null.
+// Créditos exclusivamente por clave del catálogo curricular compartido; no se usa la oferta anterior de SIIAU.
+// Los PDF departamentales son la única fuente de grupos, títulos, docentes, días y horarios. Las claves externas no verificadas permanecen null.
 export const areas = {
   "historia": "Historia y tradiciones",
   "logica": "Lógica y lenguaje",
