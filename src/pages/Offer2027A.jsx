@@ -54,7 +54,7 @@ function Graph({items,selected,onSelect,showRelations,compact}){
   },[items,selected,showRelations])
   const fit=!compact
   return <div className="oa-graph" aria-label="Mapa interactivo de materias">
-    <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodeClick={(_,n)=>{if(n.type==='course')onSelect(n.id)}} onNodeDoubleClick={(_,n)=>{if(n.type==='course')onSelect(n.id)}} nodesConnectable={false} nodesDraggable={false} edgesFocusable={false} onlyRenderVisibleElements minZoom={.08} maxZoom={2} fitView={fit} fitViewOptions={{padding:.14,maxZoom:1}} defaultViewport={{x:12,y:12,zoom:compact?.9:.65}} zoomOnScroll={!compact} panOnScroll={false} zoomOnPinch panOnDrag>
+    <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodeClick={(_,n)=>{if(n.type==='course')onSelect(n.id)}} onNodeDoubleClick={(_,n)=>{if(n.type==='course')onSelect(n.id)}} nodesConnectable={false} nodesDraggable={false} edgesFocusable={false} onlyRenderVisibleElements minZoom={.08} maxZoom={2} fitView={fit} fitViewOptions={{padding:.14,maxZoom:1}} defaultViewport={{x:12,y:12,zoom:compact ? .9 : .65}} zoomOnScroll={!compact} panOnScroll={false} zoomOnPinch panOnDrag>
       <Background gap={24} size={1} color="#c6c6c6"/>
       <Controls showInteractive={false} showFitView={!compact}/>
       {!compact&&<MiniMap pannable zoomable nodeColor={n=>colors[n.data.course?.area||n.data.area]||'#8d8d8d'}/>}
@@ -122,7 +122,7 @@ export default function Offer2027A(){
   const [night,setNight]=useState(false)
   const [mapArea,setMapArea]=useState('')
   const items=useMemo(()=>searchCourses(query,area,day).map(c=>({...c,sections:night?c.sections.filter(s=>Number(s.time.slice(0,4))>=1900):c.sections})).filter(c=>c.sections.length).sort((a,b)=>a.name.localeCompare(b.name,'es')),[query,area,day,night])
-  const current=courses.find(c=>c.id===selected)
+  const current=useMemo(()=>{const course=courses.find(c=>c.id===selected);const matched=items.find(c=>c.id===selected);if(!course||!matched)return course;const ids=new Set(matched.sections.map(s=>s.nrc));return {...course,sections:[...matched.sections,...course.sections.filter(s=>!ids.has(s.nrc))]}},[selected,items])
   const mapAreas=Object.keys(areas).filter(a=>items.some(c=>c.area===a))
   const activeMapArea=mapAreas.includes(mapArea)?mapArea:mapAreas[0]
   const graphItems=useMemo(()=>compact?items.filter(c=>c.area===activeMapArea):items,[compact,items,activeMapArea])
