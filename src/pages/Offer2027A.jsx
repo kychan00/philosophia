@@ -123,7 +123,7 @@ export default function Offer2027A(){
   const [viewChoice,setViewChoice]=useState(null)
   const [ids,setIds]=useState(()=>{try{return loadSchedule(window.localStorage)}catch{return []}})
   const [storageOk,setStorageOk]=useState(true)
-  useEffect(()=>{let result=false;try{result=saveSchedule(window.localStorage,ids)}catch{};const timeout=window.setTimeout(()=>setStorageOk(result),0);return()=>window.clearTimeout(timeout)},[ids])
+  useEffect(()=>{let result=false;try{result=saveSchedule(window.localStorage,ids)}catch{result=false};const timeout=window.setTimeout(()=>setStorageOk(result),0);return()=>window.clearTimeout(timeout)},[ids])
   function add(nrc){setIds(old=>addSection(old,nrc))}
   function remove(nrc){setIds(old=>old.filter(id=>id!==nrc))}
   function openPlanner(){setSelected(null);setViewChoice('schedule')}
