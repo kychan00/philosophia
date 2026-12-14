@@ -5,6 +5,7 @@ import { areas, sections, courses, related } from '../data/offer2027a.js'
 import {addSection,loadSchedule,saveSchedule} from '../data/brujulaSchedule.js'
 import BrujulaPlanner from './BrujulaPlanner.jsx'
 import BrujulaComments from './BrujulaComments.jsx'
+import BrujulaQuestions from './BrujulaQuestions.jsx'
 import BrujulaFilters from './BrujulaFilters.jsx'
 import CarbonIcon from './CarbonIcon.jsx'
 import {emptyFilters,activeFilters,filterLabel,filterCourses,offeredGroups} from '../data/brujulaFilters.js'
@@ -70,15 +71,16 @@ function Graph({items,selected,onSelect,showRelations,compact}){
 }
 function Inspector({course,onSelect,onClose,compact=false,ids,onAdd,onRemove,tab,setTab,stats,onRefreshStats}){
   const [copyState,setCopyState]=useState('')
-  if(!course)return <aside className="oa-inspector oa-empty"><h2>Ficha de materia</h2><p>Seleccione un grupo para consultar su horario, docente y opiniones.</p></aside>
+  if(!course)return <aside className="oa-inspector oa-empty"><h2>Ficha de materia</h2><p>Seleccione un grupo para consultar su horario, docente, opiniones y preguntas.</p></aside>
   const links=related(course,offeredGroups)
   async function copy(nrc){try{await navigator.clipboard.writeText(nrc);setCopyState(nrc)}catch{setCopyState('error')}}
   return <aside className="oa-inspector" aria-label="Ficha de materia">
     <div className="oa-inspector-header"><span>FICHA / {course.code} · NRC {course.id}</span><button type="button" className="oa-button" onClick={onClose} aria-label="Cerrar ficha"><CarbonIcon name={compact?"arrow":"close"}/>{compact?"Volver a resultados":""}</button></div>
     <h2 id={compact?"oa-detail-title":undefined}>{course.name}</h2><p className="oa-meta">{areas[course.area]} · {creditLabel(course.credits)}</p><p className="ba-group-context"><CarbonIcon name="user" size={16}/> {course.sections[0].teacher}<br/><CarbonIcon name="clock" size={16}/> {daysLabel(course.sections[0].days)} · {timeLabel(course.sections[0].time)}</p>
-    <div className="ba-detail-tabs" role="group" aria-label="Ficha"><button type="button" aria-pressed={tab==='groups'} onClick={()=>setTab('groups')}><CarbonIcon name="list"/> Grupo</button><button type="button" className="ba-opinions-tab" aria-pressed={tab==='comments'} onClick={()=>setTab('comments')}><CarbonIcon name="chat"/> Opiniones{stats&&<span className="ba-counter">{stats[course.id]?.total||0}</span>}</button></div>
-    {tab==='comments'?<BrujulaComments key={course.id} course={course} summary={stats?(stats[course.id]||{total:0,yes:0,no:0,neutral:0}):null} onRefreshStats={onRefreshStats}/>:<>
+    <div className="ba-detail-tabs" role="group" aria-label="Ficha"><button type="button" aria-pressed={tab==='groups'} onClick={()=>setTab('groups')}><CarbonIcon name="list"/> Grupo</button><button type="button" className="ba-opinions-tab" aria-pressed={tab==='comments'} onClick={()=>setTab('comments')}><CarbonIcon name="chat"/> Opiniones{stats&&<span className="ba-counter">{stats[course.id]?.total||0}</span>}</button><button type="button" className="ba-questions-tab" aria-pressed={tab==='questions'} onClick={()=>setTab('questions')}><CarbonIcon name="question"/> Preguntas</button></div>
+    {tab==='questions'?<BrujulaQuestions key={course.id} course={course}/>:tab==='comments'?<BrujulaComments key={course.id} course={course} summary={stats?(stats[course.id]||{total:0,yes:0,no:0,neutral:0}):null} onRefreshStats={onRefreshStats}/>:<>
     <button type="button" className="ba-opinions-callout" onClick={()=>setTab('comments')}><CarbonIcon name="chat" size={24}/><span><strong>Opiniones de este grupo</strong><small>Opiniones exclusivas de este NRC y docente.</small></span><CarbonIcon name="forward"/></button>
+    <button type="button" className="ba-opinions-callout ba-questions-callout" onClick={()=>setTab('questions')}><CarbonIcon name="question" size={24}/><span><strong>Preguntas y respuestas</strong><small>Resuelva dudas con otros estudiantes de este NRC.</small></span><CarbonIcon name="forward"/></button>
     <h3>Grupo ofertado</h3><p className="oa-meta">Al agregar este NRC, se sustituye cualquier otro grupo de la misma clave en su horario.</p>
     {course.sections.map(s=><section className="oa-section" key={s.nrc}>
       <div className="oa-section-head"><strong>NRC {s.nrc}</strong><button type="button" className="oa-button" onClick={()=>copy(s.nrc)}><CarbonIcon name={copyState===s.nrc?'check':'copy'} size={16}/>{copyState===s.nrc?'Copiado':'Copiar'}</button></div>
@@ -121,7 +123,7 @@ function CourseCards({items,onSelect,ids,stats,compact}){
    <span className="oa-card-preview"><span><CarbonIcon name="clock" size={16}/>{daysLabel(first.days)} · {timeLabel(first.time)}</span><span><CarbonIcon name="user" size={16}/>{first.teacher}</span></span>
    <span className="oa-card-bottom">Grupo independiente{picked&&<span className="ba-picked-tag"><CarbonIcon name="check" size={16}/> En mi horario</span>}</span>
   </button>
-  <div className="ba-course-actions"><button type="button" onClick={()=>onSelect(c.id,'groups')}><CarbonIcon name="list"/> Ver grupo <CarbonIcon name="forward" size={16}/></button><button type="button" className="ba-open-opinions" onClick={()=>onSelect(c.id,'comments')}><CarbonIcon name="chat"/> Opiniones{stats&&<span className="ba-counter">{count}</span>}</button></div>
+  <div className="ba-course-actions"><button type="button" onClick={()=>onSelect(c.id,'groups')}><CarbonIcon name="list"/> Grupo</button><button type="button" className="ba-open-opinions" onClick={()=>onSelect(c.id,'comments')}><CarbonIcon name="chat"/> Opiniones{stats&&<span className="ba-counter">{count}</span>}</button><button type="button" className="ba-open-questions" onClick={()=>onSelect(c.id,'questions')}><CarbonIcon name="question"/> Preguntas</button></div>
  </article>})}</div>
 }
 const compactQuery='(max-width: 1194px), (pointer: coarse)'

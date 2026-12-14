@@ -8,3 +8,11 @@ const res=await fetch(url+'/rest/v1/brujula_group_comments_2027a?'+params,{heade
 assert.ok(res.ok,'Public comments read HTTP '+res.status)
 assert.ok(Array.isArray(await res.json()),'Expected a JSON list')
 console.log('OK anonymous read, no writes')
+
+for(const [table,select] of [['brujula_questions_2027a','id,nrc,display_name,body,created_at'],['brujula_answers_2027a','id,nrc,question_id,display_name,body,created_at']]){
+ const q=new URLSearchParams({nrc:'eq.55176',select,limit:'1'})
+ const r=await fetch(url+'/rest/v1/'+table+'?'+q,{headers:{apikey:key},signal:AbortSignal.timeout(15000)})
+ assert.ok(r.ok,table+' read HTTP '+r.status)
+ assert.ok(Array.isArray(await r.json()))
+}
+console.log('OK Q&A anonymous read, no writes')

@@ -253,3 +253,25 @@ test('Liberalismo tiene dos tarjetas y opiniones independientes por NRC',()=>{
  assert.equal(new Set(offeredGroups.map(g=>g.id)).size,180)
  assert.equal(filterCourses('liberalismo',{...emptyFilters,schedule:'selected'},['55177']).length,1)
 })
+
+import {createQuestionsClient,qaPageSize} from '../src/lib/brujulaQuestions.js'
+test('preguntas y respuestas: endpoint, NRC, hilo, paginación y permisos de payload',async()=>{
+ const calls=[]
+ const qa=createQuestionsClient('https://example.invalid','public-test',async(url,opts)=>{calls.push({url:new URL(url),opts});return {ok:true,json:async()=>Array.from({length:qaPageSize+1},(_,i)=>({id:String(i)}))}})
+ const id='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+ const result=await qa.questions('55176',0)
+ assert.equal(result.rows.length,qaPageSize);assert.equal(result.more,true)
+ assert.equal(calls[0].url.pathname,'/rest/v1/brujula_questions_2027a')
+ assert.equal(calls[0].url.searchParams.get('nrc'),'eq.55176')
+ await qa.answers('55177',id,2)
+ assert.equal(calls[1].url.searchParams.get('question_id'),'eq.'+id)
+ assert.equal(calls[1].url.searchParams.get('nrc'),'eq.55177')
+ assert.equal(calls[1].url.searchParams.get('offset'),String(2*qaPageSize))
+ const input={name:' Ana ',body:' Pregunta de prueba ',accepted:true,status:'approved'}
+ await qa.ask('55176',input)
+ assert.deepEqual(JSON.parse(calls[2].opts.body),{nrc:'55176',display_name:'Ana',body:'Pregunta de prueba',accepted_rules:true})
+ await qa.answer('55176',id,input)
+ assert.equal(JSON.parse(calls[3].opts.body).question_id,id)
+ await assert.rejects(qa.ask('bad',input));await assert.rejects(qa.answer('55176','bad',input));await assert.rejects(qa.ask('55176',{...input,accepted:false}))
+ assert.equal(calls.length,4)
+})
