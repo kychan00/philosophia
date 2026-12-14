@@ -27,19 +27,21 @@ function CourseNode({data,selected}){
     <Handle type="source" position={Position.Bottom}/>
   </div>
 }
-function AreaNode({data}){return <div className="oa-area-label" style={{borderLeftColor:colors[data.area]}}>{areas[data.area]} <small>{data.count} grupos</small></div>}
+function AreaNode({data}){return <div className="oa-area-label" style={{borderLeftColor:colors[data.area]}}>{areas[data.area]} <small>{data.count} opciones docentes</small></div>}
 const nodeTypes={course:CourseNode,area:AreaNode}
 function Recenter({disabled}){const {fitView}=useReactFlow();return <Panel position="top-right"><button type="button" className="oa-button" disabled={disabled} onClick={()=>fitView({padding:.12,maxZoom:1,duration:250})}>Recentrar</button></Panel>}
 function Graph({items,selected,onSelect,showRelations,compact,all}){
   const nodes=useMemo(()=>{
-    let y=0
+    let y=0,rowHeight=0,areaIndex=0
     return Object.keys(areas).flatMap(a=>{
       const group=items.filter(c=>c.area===a)
       if(!group.length)return []
       const cols=all?4:compact?1:3
-      const header={id:'area-'+a,type:'area',position:{x:0,y},data:{area:a,count:group.length},selectable:false,draggable:false}
-      const result=group.map((c,i)=>({id:c.id,type:'course',position:{x:(i%cols)*350,y:y+88+Math.floor(i/cols)*260},data:{course:c},draggable:false,selected:c.id===selected,ariaLabel:c.name+' NRC '+c.id+' '+c.sections[0].teacher}))
-      y+=100+Math.ceil(group.length/cols)*260+60
+      const x=all?(areaIndex%2)*1500:0
+      const header={id:'area-'+a,type:'area',position:{x,y},data:{area:a,count:group.length},selectable:false,draggable:false}
+      const result=group.map((c,i)=>({id:c.id,type:'course',position:{x:x+(i%cols)*350,y:y+88+Math.floor(i/cols)*260},data:{course:c},draggable:false,selected:c.id===selected,ariaLabel:c.name+' NRC '+c.id+' '+c.sections[0].teacher}))
+      const height=100+Math.ceil(group.length/cols)*260+60
+      if(all){rowHeight=Math.max(rowHeight,height);areaIndex++;if(areaIndex%2===0){y+=rowHeight;rowHeight=0}}else y+=height
       return [header,...result]
     })
   },[items,compact,selected,all])
@@ -60,12 +62,12 @@ function Graph({items,selected,onSelect,showRelations,compact,all}){
     return result
   },[items,selected,showRelations])
   const fit=!compact||all
-  return <div className="oa-graph" aria-label="Mapa interactivo de materias">
-    <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodeClick={(_,n)=>{if(n.type==='course')onSelect(n.id)}} onNodeDoubleClick={(_,n)=>{if(n.type==='course')onSelect(n.id)}} nodesConnectable={false} nodesDraggable={false} edgesFocusable={false} onlyRenderVisibleElements minZoom={.08} maxZoom={2} fitView={fit} fitViewOptions={{padding:.14,maxZoom:1}} defaultViewport={{x:12,y:12,zoom:compact ? .9 : .65}} zoomOnScroll={!compact} panOnScroll={false} zoomOnPinch panOnDrag>
+  return <div className="oa-graph" data-group-count={items.length} data-relation-count={edges.length} aria-label="Mapa interactivo de materias">
+    <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodeClick={(_,n)=>{if(n.type==='course')onSelect(n.id)}} onNodeDoubleClick={(_,n)=>{if(n.type==='course')onSelect(n.id)}} nodesConnectable={false} nodesDraggable={false} edgesFocusable={false} onlyRenderVisibleElements minZoom={all?.025:.08} maxZoom={2} fitView={fit} fitViewOptions={{padding:.14,maxZoom:1}} defaultViewport={{x:12,y:12,zoom:compact ? .9 : .65}} zoomOnScroll={!compact} panOnScroll={false} zoomOnPinch panOnDrag>
       <Background gap={24} size={1} color="#c6c6c6"/>
       <Controls showInteractive={false} showFitView={!compact||all}/>
       {!compact&&<MiniMap pannable zoomable nodeColor={n=>colors[n.data.course?.area||n.data.area]||'#8d8d8d'}/>}
-      {<Recenter disabled={false}/>}
+      <Recenter disabled={false}/>
     </ReactFlow>
   </div>
 }
@@ -77,7 +79,7 @@ function Inspector({course,onSelect,onClose,compact=false,ids,onAdd,onRemove,tab
   return <aside className="oa-inspector" aria-label="Ficha de materia">
     <div className="oa-inspector-header"><span>FICHA / {course.code} · {course.sections.length} NRC</span><button type="button" className="oa-button" onClick={onClose} aria-label="Cerrar ficha"><CarbonIcon name={compact?"arrow":"close"}/>{compact?"Volver a resultados":""}</button></div>
     <h2 id={compact?"oa-detail-title":undefined}>{course.name}</h2><p className="oa-meta">{areas[course.area]} · {creditLabel(course.credits)}</p><p className="ba-group-context"><CarbonIcon name="user" size={16}/> {course.sections[0].teacher}<br/><CarbonIcon name="clock" size={16}/> {course.sections.length===1?daysLabel(course.sections[0].days)+' · '+timeLabel(course.sections[0].time):course.sections.length+' opciones de horario · una conversación'}</p>
-    <div className="ba-detail-tabs" role="group" aria-label="Ficha"><button type="button" aria-pressed={tab==='groups'} onClick={()=>setTab('groups')}><CarbonIcon name="list"/> Grupo</button><button type="button" className="ba-opinions-tab" aria-pressed={tab==='comments'} onClick={()=>setTab('comments')}><CarbonIcon name="chat"/> Opiniones{stats&&<span className="ba-counter">{stats[course.id]?.total||0}</span>}</button><button type="button" className="ba-questions-tab" aria-pressed={tab==='questions'} onClick={()=>setTab('questions')}><CarbonIcon name="question"/> Preguntas</button></div>
+    <div className="ba-detail-tabs" role="group" aria-label="Ficha"><button type="button" aria-pressed={tab==='groups'} onClick={()=>setTab('groups')}><CarbonIcon name="list"/> Horarios</button><button type="button" className="ba-opinions-tab" aria-pressed={tab==='comments'} onClick={()=>setTab('comments')}><CarbonIcon name="chat"/> Opiniones{stats&&<span className="ba-counter">{stats[course.id]?.total||0}</span>}</button><button type="button" className="ba-questions-tab" aria-pressed={tab==='questions'} onClick={()=>setTab('questions')}><CarbonIcon name="question"/> Preguntas</button></div>
     {tab==='questions'?<BrujulaQuestions key={course.id} course={course} sharedQuestion={sharedQuestion} onClearQuestion={onClearQuestion}/>:tab==='comments'?<BrujulaComments key={course.id} course={course} summary={stats?(stats[course.id]||{total:0,yes:0,no:0,neutral:0}):null} onRefreshStats={onRefreshStats}/>:<>
     <button type="button" className="ba-opinions-callout" onClick={()=>setTab('comments')}><CarbonIcon name="chat" size={24}/><span><strong>Opiniones de este grupo</strong><small>Opiniones compartidas por materia y docente.</small></span><CarbonIcon name="forward"/></button>
     <button type="button" className="ba-opinions-callout ba-questions-callout" onClick={()=>setTab('questions')}><CarbonIcon name="question" size={24}/><span><strong>Preguntas y respuestas</strong><small>Resuelva dudas con otros estudiantes de esta materia y docente.</small></span><CarbonIcon name="forward"/></button>
@@ -95,7 +97,7 @@ function Inspector({course,onSelect,onClose,compact=false,ids,onAdd,onRemove,tab
     <p className="oa-meta">Créditos: catálogo curricular de Filosofía. Grupos y horarios: exclusivamente los PDF del Departamento. No indican cupos.</p></>}
   </aside>
 }
-function MobileInspector({course,onSelect,onClose,ids,onAdd,onRemove,tab,setTab,stats,onRefreshStats}){
+function MobileInspector({course,onSelect,onClose,ids,onAdd,onRemove,tab,setTab,stats,onRefreshStats,sharedQuestion,onClearQuestion}){
   const dialog=useRef(null)
   const open=Boolean(course)
   useEffect(()=>{
@@ -190,7 +192,7 @@ export default function Offer2027A(){
   {view==='schedule'?<BrujulaPlanner ids={ids} onRemove={remove} onClear={()=>setIds([])} onBrowse={browse} storageOk={storageOk}/>:<div className="oa-layout">
    <section className="oa-workspace" aria-label="Resultados de búsqueda">
     {items.length===0?<div className="oa-empty"><CarbonIcon name="search" size={32}/><h2>No hay resultados</h2><p>Pruebe con otros filtros o una búsqueda distinta.</p><button className="oa-button" type="button" onClick={clear}>Limpiar filtros</button></div>:view==='map'?<>
-     {<div className="oa-map-picker"><label>Área visible en el mapa<select value={activeMapArea||''} onChange={e=>setMapArea(e.target.value)}><option value="all">Todas las materias</option>{mapAreas.map(a=><option key={a} value={a}>{areas[a]}</option>)}</select></label><p>Deslice el mapa, amplíe con dos dedos y toque una materia. Elija todas las materias o un área. Las conexiones representan afinidades temáticas.</p></div>}
+     <div className="oa-map-picker"><label>Área visible en el mapa<select value={activeMapArea||''} onChange={e=>setMapArea(e.target.value)}><option value="all">Todas las materias</option>{mapAreas.map(a=><option key={a} value={a}>{areas[a]}</option>)}</select></label><p>Deslice el mapa, amplíe con dos dedos y toque una materia. Elija todas las materias o un área. Las conexiones representan afinidades temáticas.</p></div>
      <Graph key={JSON.stringify(effectiveFilters)+'|'+query+'|'+compact+'|'+activeMapArea} items={graphItems} selected={selected} onSelect={openCourse} showRelations={showRelations} compact={compact} all={activeMapArea==='all'}/>
     </>:<CourseCards items={items} onSelect={openCourse} ids={ids} stats={stats} compact={compact}/>}
     {view==='map'&&<p className="oa-legend">Línea discontinua: afinidad temática o clave compartida. No representa un orden de estudio ni prerrequisitos oficiales.</p>}

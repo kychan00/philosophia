@@ -142,3 +142,5 @@
 
 /* Shared teacher communities and direct question links */
 .ba-touch .oa-card-preview>span:last-child{font-weight:600}.ba-touch .oa-card-preview>span{overflow-wrap:anywhere}.ba-qa-thread-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.ba-qa-share{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:6px;white-space:normal}.ba-qa-link{display:grid;gap:5px;margin:10px 0}.ba-qa-link input{min-width:0;width:100%;min-height:44px;border:1px solid #8d8d8d;padding:8px}.ba-shared-question{display:grid;gap:12px}.ba-shared-question .ba-qa-heading-row>.oa-button{white-space:normal}.ba-touch .oa-map-picker select{min-height:44px}
+
+.ba-touch .oa-viewbar>.ba-result-count{white-space:normal}.ba-touch .oa-card-preview>span{min-width:0}.ba-touch .oa-map-picker{max-width:100%}.ba-touch .oa-map-picker select{max-width:460px}

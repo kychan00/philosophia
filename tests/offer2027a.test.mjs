@@ -204,7 +204,7 @@ test('reemplaza otra sección de la misma clave y elimina datos inválidos',()=>
 test('conflictos: mismo día y solapamiento estricto',()=>{assert.equal(conflict({days:'....V.',time:'1100-1350'},{days:'....V.',time:'1300-1400'}),true);assert.equal(conflict({days:'....V.',time:'1100-1350'},{days:'....V.',time:'1350-1400'}),false);assert.equal(conflict({days:'....V.',time:'1100-1350'},{days:'L.I...',time:'1100-1350'}),false)})
 test('persistencia local únicamente y recuperación segura',()=>{const values=new Map();const storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};assert.equal(saveSchedule(storage,['55732','55655']),true);assert.deepEqual(loadSchedule(storage),['55732','55655']);values.set(storageKey,'broken');assert.deepEqual(loadSchedule(storage),[]);assert.equal(saveSchedule({setItem(){throw Error('blocked')}},[]),false)})
 
-import {emptyFilters,filterCourses,activeFilters,summarizeOpinions,offeredGroups} from '../src/data/brujulaFilters.js'
+import {emptyFilters,filterCourses,activeFilters,summarizeOpinions,offeredGroups,groupForNrc,groupNrcs,communityNrcFilter,parseQuestionLink,questionLink,normalizeTeacher} from '../src/data/brujulaFilters.js'
 test('filtros combinables: pares de días, intervalos y turno',()=>{
  const run=(f,q='',ids=[],stats=null)=>filterCourses(q,{...emptyFilters,...f},ids,stats)
  assert.equal(run({day:'LI'}).reduce((n,c)=>n+c.sections.length,0),65)
@@ -221,7 +221,7 @@ test('filtros combinables: pares de días, intervalos y turno',()=>{
 test('créditos, docente y filtros de horario personal permanecen locales',()=>{
  const run=(f,ids=[])=>filterCourses('',{...emptyFilters,...f},ids)
  const teacher=sections.find(s=>s.nrc==='55732').teacher
- assert.ok(run({teacher}).every(c=>c.sections.every(s=>s.teacher===teacher)))
+ assert.ok(run({teacher}).every(c=>c.sections.every(s=>normalizeTeacher(s.teacher)===normalizeTeacher(teacher))))
  assert.ok(run({credits:'unknown'}).every(c=>c.credits===null))
  assert.deepEqual(run({schedule:'selected'},['55732']).flatMap(c=>c.sections.map(s=>s.nrc)),['55732'])
  const compatible=run({schedule:'compatible'},['55732'])
@@ -249,8 +249,8 @@ test('Liberalismo tiene dos tarjetas y opiniones independientes por NRC',()=>{
  assert.deepEqual(filterCourses('liberalismo',{...emptyFilters,opinions:'recommended'},[],stats).map(g=>g.id),['55176'])
  assert.equal(stats['55176'].no,0)
  assert.equal(stats['55177'].yes,0)
- assert.equal(offeredGroups.length,180)
- assert.equal(new Set(offeredGroups.map(g=>g.id)).size,180)
+ assert.equal(offeredGroups.length,175)
+ assert.equal(new Set(offeredGroups.map(g=>g.id)).size,175)
  assert.equal(filterCourses('liberalismo',{...emptyFilters,schedule:'selected'},['55177']).length,1)
 })
 
@@ -274,4 +274,46 @@ test('preguntas y respuestas: endpoint, NRC, hilo, paginación y permisos de pay
  assert.equal(JSON.parse(calls[3].opts.body).question_id,id)
  await assert.rejects(qa.ask('bad',input));await assert.rejects(qa.answer('55176','bad',input));await assert.rejects(qa.ask('55176',{...input,accepted:false}))
  assert.equal(calls.length,4)
+})
+
+test('mismo docente y materia comparte conversación; NRC conserva horario',()=>{
+ assert.equal(offeredGroups.length,175)
+ assert.equal(offeredGroups.flatMap(g=>g.sections).length,180)
+ assert.equal(new Set(offeredGroups.flatMap(g=>g.sections.map(s=>s.nrc))).size,180)
+ const pairs=[['55941','170417'],['37349','37354'],['55548','55550'],['55691','55704'],['55558','60366']]
+ for(const [a,b] of pairs){
+  assert.equal(groupForNrc(a),groupForNrc(b))
+  assert.deepEqual(groupNrcs(a),[a,b])
+  assert.equal(communityNrcFilter(b),'in.('+a+','+b+')')
+  assert.equal(filterCourses(b,emptyFilters)[0].id,a)
+  assert.deepEqual(filterCourses(b,emptyFilters)[0].sections.map(s=>s.nrc),[b])
+  const stats=summarizeOpinions([{nrc:a,recommendation:'yes'},{nrc:b,recommendation:'no'}])
+  assert.deepEqual(stats[a],{total:2,yes:1,no:1,neutral:0})
+ }
+ assert.notEqual(groupForNrc('55176'),groupForNrc('55177'))
+ assert.equal(communityNrcFilter('55177'),'eq.55177')
+ const c=filterCourses('expresion oral y escrita torres',emptyFilters)
+ assert.equal(c.length,1)
+ assert.equal(c[0].sections.length,2)
+ assert.deepEqual(filterCourses('expresion oral y escrita torres',{...emptyFilters,day:'MJ'})[0].sections.map(s=>s.nrc),['55704'])
+})
+test('pregunta compartida: URL canónica y lectura exacta sin depender de página del feed',async()=>{
+ const id='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+ const link=questionLink('https://example.invalid/philosophia/brujula.html?old=1#old','55704',id)
+ assert.equal(link,'https://example.invalid/philosophia/brujula.html?grupo=55691&pregunta='+id)
+ assert.deepEqual(parseQuestionLink(new URL(link).search),{nrc:'55691',id})
+ assert.deepEqual(parseQuestionLink('?grupo=55704&pregunta='+id),{nrc:'55691',id})
+ assert.equal(parseQuestionLink('?grupo=999999&pregunta='+id),null)
+ assert.equal(parseQuestionLink('?grupo=55691&pregunta=wrong'),null)
+ const calls=[]
+ const qa=createQuestionsClient('https://example.invalid','public-test',async(url,opts)=>{calls.push({url:new URL(url),opts});return {ok:true,json:async()=>[{id,nrc:'55704'}]}})
+ assert.equal((await qa.question('55691',id)).nrc,'55704')
+ assert.equal(calls[0].url.searchParams.get('nrc'),'in.(55691,55704)')
+ assert.equal(calls[0].url.searchParams.get('id'),'eq.'+id)
+ await qa.questions('55704',0)
+ assert.equal(calls[1].url.searchParams.get('nrc'),'in.(55691,55704)')
+ await qa.ask('55704',{name:'Ana',body:'Pregunta de prueba',accepted:true})
+ assert.equal(JSON.parse(calls[2].opts.body).nrc,'55691')
+ await qa.answer('55704',id,{name:'Ana',body:'Respuesta de prueba',accepted:true})
+ assert.equal(JSON.parse(calls[3].opts.body).nrc,'55704')
 })
