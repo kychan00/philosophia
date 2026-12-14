@@ -1,13 +1,23 @@
 # Horarios FILOSOFIA 2027-A · comentarios y horarios
 La oferta conserva los 180 NRC de los tres PDF del Departamento. Las conexiones son afinidades, no una secuencia. El horario se guarda exclusivamente en localStorage (solo NRC); no existe tabla ni API de horarios.
 
-## Activación de opiniones (pendiente de proyecto autorizado)
-1. Seleccionar un proyecto Supabase dedicado, no reutilizar los proyectos de boda o investigación sin autorización.
-2. Revisar y aplicar `supabase/brujula/01_comments_reviewed_setup.sql` como SQL de instalación explícita. Es un archivo de preparación, no una migración aplicada ni un cambio remoto. Si se administra con CLI, generar la migración con la CLI antes de aplicar. No reejecutar a ciegas.
-3. Verificar RLS, permisos de columnas, lista de 109 identificadores, inserción pending, lectura de approved exclusivamente y rechazo de UPDATE/DELETE y de columnas privilegiadas con rol anon. Revisar advisors. Pruebas de escritura con datos de prueba aislados y eliminación posterior.
-4. Configurar variables GitHub Actions `BRUJULA_SUPABASE_URL` y `BRUJULA_SUPABASE_PUBLISHABLE_KEY` (solo sb_publishable_, nunca secret/service_role). Pages requiere nuevo build. La interfaz muestra estado no habilitado si no hay configuración.
-5. Moderar en Supabase Dashboard / SQL Editor con acceso administrador: revisar pendientes antes de aprobar, rechazar o eliminar. Las reglas son visibles solo al redactar; nombres no verificados y opiniones públicas. No se solicitan identificadores ni correo. Rate limit global/alias, cola limitada; no es protección antibots completa, se recomienda CAPTCHA antes de abrir tráfico alto. No hay autenticación de usuarios, ni publicación automática, ni escritura por clientes en estados de moderación. Los usuarios pueden refrescar la conversación.
-6. Verificar el endpoint con clave publicable y navegador, sin publicar datos reales de prueba.
+## Infraestructura compartida autorizada (14 diciembre 2026)
+- Proyecto Supabase existente InvestigacionFilosofica; no se crea un proyecto nuevo ni se cambia el plan. Los proyectos y las cuotas se comparten; el aislamiento se establece mediante tablas, esquema y permisos, no mediante infraestructura física independiente.
+- Migración aplicada `horarios_filosofia_2027a_comments_isolated`. El SQL exacto está en `supabase/brujula/01_comments_reviewed_setup.sql`; no volver a aplicarlo en este proyecto.
+- Objetos exclusivos: `brujula_private.course_keys` (109 claves, sin permisos públicos ni políticas de lectura) y `public.brujula_comments_2027a`. Se conservan sin cambios los objetos y funciones de analítica anteriores del proyecto. Existen RPC preexistentes para analítica anónima; compartir un proyecto no otorga aislamiento de cuotas.
+- Pruebas SQL transaccionales con rol anon: envío pendiente, invisibilidad hasta aprobación, rechazo de autoaprobación, UPDATE, DELETE, identificador inexistente y aceptación falsa; visibilidad al aprobar. Prueba de límite por nombre también exitosa. Rollback: cero comentarios persistentes de prueba. Advisor de seguridad: INFO intencional RLS sin política para el catálogo privado; ningún WARN/ERROR devuelto. No es una auditoría general de todo el proyecto.
+- Configuración de navegador: clave publicable (no secreta, no service_role), URL compartida; el build de Pages activa `VITE_BRUJULA_COMMENTS_LIVE`, con variables de GitHub Actions opcionales para sustituir URL y clave. Build de PR sin conexión por defecto. La lectura HTTPS queda por validar; prueba de solo lectura añadida al deploy, sin escrituras reales. Los futuros ciclos podrán reutilizar el proyecto con un catálogo y tabla por ciclo, sin mezclar opiniones.
+- Moderación: comentarios pendientes no son públicos, únicamente aprobados. Sin cuentas, nombre o seudónimo no verificado; no se solicita correo ni código de alumno. Límites de abuso por nombre, minuto global y cola; no equivalen a CAPTCHA o protección antibots completa. Las reglas se muestran al redactar. No es chat de publicación instantánea.
+
+## Moderación desde SQL Editor (administrador)
+```sql
+select id,course_id,display_name,body,recommendation,created_at
+from public.brujula_comments_2027a where status='pending' order by created_at;
+-- Revisar cada comentario; reemplazar únicamente el UUID revisado.
+update public.brujula_comments_2027a set status='approved'
+where id='<UUID revisado>' and status='pending';
+-- Alternativamente, rechazar con status='rejected'.
+```
 
 ## Independencia
 Nombre visible Horarios FILOSOFIA 2027-A, título de pestaña y favicon propios, sin enlace a Inicio ni campanita en la ruta. Entrada pública independiente `brujula.html`: no monta App ni notificaciones, no registra el service worker ni carga metadatos de la página personal. El hash antiguo sigue siendo compatible. La ruta conserva el alojamiento GitHub Pages existente; separar dominio/repositorio es otra operación. No es una página oficial ni registra/reserva materias.

@@ -1,5 +1,7 @@
-const url=(import.meta.env.VITE_BRUJULA_SUPABASE_URL||'').replace(/\/$/,'')
-const key=import.meta.env.VITE_BRUJULA_SUPABASE_PUBLISHABLE_KEY||''
+import {publicSupabaseUrl,publicSupabaseKey} from './brujulaPublicConfig.js'
+const live=import.meta.env.VITE_BRUJULA_COMMENTS_LIVE==='true'
+const url=(import.meta.env.VITE_BRUJULA_SUPABASE_URL||(live?publicSupabaseUrl:'')).replace(/\/$/,'')
+const key=import.meta.env.VITE_BRUJULA_SUPABASE_PUBLISHABLE_KEY||(live?publicSupabaseKey:'')
 export const commentsEnabled=/^https:\/\/[a-z0-9]+\.supabase\.co$/i.test(url)&&key.startsWith('sb_publishable_')
 const endpoint=url+'/rest/v1/brujula_comments_2027a'
 const headers={apikey:key,'Content-Type':'application/json'}

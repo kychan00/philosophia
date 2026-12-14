@@ -1,9 +1,11 @@
--- Brújula Académica 2027-A: run ONLY on the dedicated project after review.
+-- Horarios FILOSOFIA 2027-A: isolated objects in the authorized shared InvestigacionFilosofica project.
 -- No schedules, authentication records, IP addresses, emails or personal IDs.
 begin;
-create schema if not exists brujula_private;
+create schema brujula_private;
 revoke all on schema brujula_private from public, anon, authenticated;
 create table brujula_private.course_keys (course_id text primary key);
+alter table brujula_private.course_keys enable row level security;
+revoke all on brujula_private.course_keys from public, anon, authenticated;
 insert into brujula_private.course_keys(course_id) values
   ('FI179:el liberalismo'),
   ('FI197:estetica ii'),

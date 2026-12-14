@@ -202,10 +202,10 @@ function RouteAcademicNotifications() {
   const isExhibitionRoute =
     pathname === exhibitionBase || pathname.startsWith(exhibitionBase + '/')
   const hideAcademicNotifications =
-    pathname.startsWith('/oferta/') ||
     pathname.startsWith('/cafe-filosofico') ||
     pathname.startsWith('/estudio/fenomenologia-metodo/sistema-2d') ||
-    isExhibitionRoute
+    isExhibitionRoute ||
+    pathname.startsWith('/oferta/')
 
   return hideAcademicNotifications ? null : <AcademicNotifications />
 }

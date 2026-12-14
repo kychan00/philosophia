@@ -42,12 +42,13 @@ jobs:
       - name: Build
         env:
           VITE_ONESIGNAL_APP_ID: ${{ vars.ONESIGNAL_APP_ID }}
+          VITE_BRUJULA_COMMENTS_LIVE: 'true'
           VITE_BRUJULA_SUPABASE_URL: ${{ vars.BRUJULA_SUPABASE_URL }}
           VITE_BRUJULA_SUPABASE_PUBLISHABLE_KEY: ${{ vars.BRUJULA_SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
 
       - name: Verify built artifact
-        run: test -s dist/index.html
+        run: test -s dist/index.html && test -s dist/brujula.html
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
@@ -60,6 +61,12 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Verify public Horarios comments API (read-only)
+        env:
+          VITE_BRUJULA_SUPABASE_URL: ${{ vars.BRUJULA_SUPABASE_URL }}
+          VITE_BRUJULA_SUPABASE_PUBLISHABLE_KEY: ${{ vars.BRUJULA_SUPABASE_PUBLISHABLE_KEY }}
+        run: node tests/brujula-supabase-read-smoke.mjs
 
       - name: Verify public Séneca axial route
         env:
