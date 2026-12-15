@@ -42,7 +42,7 @@ export function toggleOpinionMethod(current,id,checked){
 /* Optional preparation path: exact offered NRCs in student-defined order.
    Keep the canonical human-readable suffix in the existing public body so
    old clients and the moderation process can still read the recommendation. */
-export const preparationLimit=5
+export const preparationLimit=10
 const preparationMarker='\n\nRuta de preparación sugerida (no oficial):\n'
 const sectionsByNrc=new Map(sections.map(s=>[s.nrc,s]))
 const searchTerms=value=>normalize(value).replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean).map(word=>({'1':'i','2':'ii','3':'iii','4':'iv','5':'v'}[word]||word))
