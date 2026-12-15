@@ -54,8 +54,9 @@ export function searchPreparation(query,targetNrc,selected=[]){
  return sections.filter(s=>!blocked.has(groupForNrc(s.nrc)?.courseId)).map(s=>{
   const title=searchTerms(s.name+' '+s.code)
   const all=[...title,...searchTerms(s.teacher+' '+s.nrc)]
-  if(!words.every(word=>all.some(token=>token.startsWith(word))))return null
-  const rank=words.every(word=>title.some(token=>token.startsWith(word)))?0:1
+  const matches=(word,token)=>/^(i|ii|iii|iv|v)$/.test(word)?token===word:token.startsWith(word)
+  if(!words.every(word=>all.some(token=>matches(word,token))))return null
+  const rank=words.every(word=>title.some(token=>matches(word,token)))?0:1
   return {s,rank}
  }).filter(Boolean).sort((a,b)=>a.rank-b.rank||a.s.name.localeCompare(b.s.name,'es')||a.s.time.localeCompare(b.s.time)||a.s.nrc.localeCompare(b.s.nrc)).slice(0,8).map(x=>x.s)
 }
