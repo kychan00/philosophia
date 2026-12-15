@@ -10,7 +10,7 @@ import BrujulaReadings from './BrujulaReadings.jsx'
 import BrujulaFilters from './BrujulaFilters.jsx'
 import CarbonIcon from './CarbonIcon.jsx'
 import {emptyFilters,activeFilters,filterLabel,filterCourses,offeredGroups,parseQuestionLink,groupForNrc} from '../data/brujulaFilters.js'
-import {addOpinionCount,advanceActivity,activityLabel,addQuestionToStats,questionCount,activityFilters,activityCategory,filterActivity,activityCounts} from '../lib/brujulaPublished.js'
+import {addOpinionCount,advanceActivity,activityLabel,addQuestionToStats,questionCount,activityFilters,activityCategory,filterActivity,activityCounts,communityBubbles} from '../lib/brujulaPublished.js'
 import {commentsEnabled,readOpinionStats,readActivity} from '../lib/brujulaComments.js'
 import {questionsEnabled,readQuestionStats} from '../lib/brujulaQuestions.js'
 import {readingsEnabled,readReadingStats,addReadingToStats,readingCount} from '../lib/brujulaReadings.js'
@@ -23,18 +23,22 @@ const colors={historia:'#8a3ffc',logica:'#0f62fe',ciencia:'#007d79',politica:'#a
 const creditLabel=credits=>credits===null?'Créditos por confirmar':credits+' créditos'
 function CourseNode({data,selected}){
   const c=data.course
+  const bubbles=communityBubbles(data.opinions,data.questions,data.readings)
   return <div className={'oa-node'+(selected?' oa-node-selected':'')} style={{'--oa-accent':colors[c.area]}}>
     <Handle type="target" position={Position.Top}/>
     <div className="oa-node-top"><span>{c.code}</span><span>{creditLabel(c.credits)}</span></div>
     <strong>{c.name}</strong><span className="oa-node-teacher">{c.sections[0].teacher}</span><span className="oa-node-teacher">{c.sections.length===1?daysLabel(c.sections[0].days)+' · '+timeLabel(c.sections[0].time):c.sections.length+' opciones de horario'}</span>
     <div className="oa-nrcs">{c.sections.map(s=><span key={s.nrc}>NRC {s.nrc}</span>)}</div>
+    {bubbles.length>0&&<div className="oa-node-bubbles" role="group" aria-label="Actividad de la comunidad">
+      {bubbles.map(b=><button key={b.tab} type="button" className={'oa-node-bubble nodrag nopan oa-bubble-'+b.tab} title={b.label+': '+b.count} aria-label={b.label+': '+b.count+' · '+c.name} onKeyDown={e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation()}} onClick={e=>{e.stopPropagation();data.onSelect(c.id,b.tab)}}><CarbonIcon name={b.icon} size={18}/><span>{b.count}</span></button>)}
+    </div>}
     <Handle type="source" position={Position.Bottom}/>
   </div>
 }
 function AreaNode({data}){return <div className="oa-area-label" style={{borderLeftColor:colors[data.area]}}>{areas[data.area]} <small>{data.count} opciones docentes</small></div>}
 const nodeTypes={course:CourseNode,area:AreaNode}
 function Recenter({disabled}){const {fitView}=useReactFlow();return <Panel position="top-right"><button type="button" className="oa-button" disabled={disabled} onClick={()=>fitView({padding:.12,maxZoom:1,duration:250})}>Recentrar</button></Panel>}
-function Graph({items,selected,onSelect,showRelations,compact,all}){
+function Graph({items,selected,onSelect,showRelations,compact,all,stats,questionStats,readingStats}){
   const nodes=useMemo(()=>{
     let y=0,rowHeight=0,areaIndex=0
     return Object.keys(areas).flatMap(a=>{
@@ -43,12 +47,12 @@ function Graph({items,selected,onSelect,showRelations,compact,all}){
       const cols=all?4:compact?1:3
       const x=all?(areaIndex%2)*1500:0
       const header={id:'area-'+a,type:'area',position:{x,y},data:{area:a,count:group.length},selectable:false,draggable:false}
-      const result=group.map((c,i)=>({id:c.id,type:'course',position:{x:x+(i%cols)*350,y:y+88+Math.floor(i/cols)*260},data:{course:c},draggable:false,selected:c.id===selected,ariaLabel:c.name+' NRC '+c.id+' '+c.sections[0].teacher}))
-      const height=100+Math.ceil(group.length/cols)*260+60
+      const result=group.map((c,i)=>({id:c.id,type:'course',position:{x:x+(i%cols)*350,y:y+88+Math.floor(i/cols)*320},data:{course:c,opinions:stats?.[c.id]?.total,questions:questionCount(questionStats,c.id),readings:readingCount(readingStats,c.courseId),onSelect},draggable:false,selected:c.id===selected,ariaLabel:c.name+' NRC '+c.id+' '+c.sections[0].teacher}))
+      const height=100+Math.ceil(group.length/cols)*320+60
       if(all){rowHeight=Math.max(rowHeight,height);areaIndex++;if(areaIndex%2===0){y+=rowHeight;rowHeight=0}}else y+=height
       return [header,...result]
     })
-  },[items,compact,selected,all])
+  },[items,compact,selected,all,stats,questionStats,readingStats,onSelect])
   const edges=useMemo(()=>{
     if(!showRelations)return []
     const result=[]
@@ -338,9 +342,9 @@ export default function Offer2027A(){
    <section className="oa-workspace" aria-label="Resultados de búsqueda">
     {items.length===0?<div className="oa-empty"><CarbonIcon name="search" size={32}/><h2>No hay resultados</h2><p>Pruebe con otros filtros o una búsqueda distinta.</p><button className="oa-button" type="button" onClick={clear}>Limpiar filtros</button></div>:view==='map'?<>
      <div className="oa-map-picker"><label>Área visible en el mapa<select value={activeMapArea||''} onChange={e=>setMapArea(e.target.value)}><option value="all">Todas las materias</option>{mapAreas.map(a=><option key={a} value={a}>{areas[a]}</option>)}</select></label><p>Deslice el mapa, amplíe con dos dedos y toque una materia. Elija todas las materias o un área. Las conexiones representan afinidades temáticas.</p></div>
-     <Graph key={JSON.stringify(effectiveFilters)+'|'+query+'|'+compact+'|'+activeMapArea} items={graphItems} selected={selected} onSelect={openCourse} showRelations={showRelations} compact={compact} all={activeMapArea==='all'}/>
+     <Graph key={JSON.stringify(effectiveFilters)+'|'+query+'|'+compact+'|'+activeMapArea} items={graphItems} selected={selected} onSelect={openCourse} showRelations={showRelations} compact={compact} all={activeMapArea==='all'} stats={stats} questionStats={questionStats} readingStats={readingStats}/>
     </>:<CourseCards items={items} onSelect={openCourse} ids={ids} stats={stats} compact={compact} questionStats={questionStats} readingStats={readingStats}/>}
-    {view==='map'&&<p className="oa-legend">Línea discontinua: afinidad temática o clave compartida. No representa un orden de estudio ni prerrequisitos oficiales.</p>}
+    {view==='map'&&<div className="oa-legend"><p>Línea discontinua: afinidad temática o clave compartida. No representa un orden de estudio ni prerrequisitos oficiales.</p><div className="oa-bubble-legend" aria-label="Leyenda de actividad"><span className="oa-bubble-comments"><CarbonIcon name="chat" size={16}/> Opiniones</span><span className="oa-bubble-questions"><CarbonIcon name="question" size={16}/> Preguntas</span><span className="oa-bubble-readings"><CarbonIcon name="book" size={16}/> Lecturas</span></div><p>Las burbujas muestran publicaciones confirmadas; toque una para abrir su sección. Las lecturas se comparten entre docentes de la misma materia. Sin burbuja puede significar que aún no hay publicaciones o que no se pudo consultar el recuento.</p></div>}
    </section>
    {compact?<MobileInspector {...inspectorProps} activityToast={<ActivityToast activity={activity} onOpen={openActivity}/>} headerDock={headerDock('inspector')} onEscape={()=>{if(activity.open)activity.close();else closeCourse()}}/>:<div className="oa-inspector-anchor"><Inspector key={current?.id||'empty'} {...inspectorProps}/></div>}
   </div>}

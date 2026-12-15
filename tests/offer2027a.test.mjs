@@ -621,3 +621,18 @@ test('publicación de ruta preserva cuerpo legible y no escribe columnas nuevas'
  await assert.rejects(publish('56035',{...base,preparation:['56034']}))
  await assert.rejects(publish('56035',{...base,body:'x'.repeat(1000)}))
 })
+
+import {communityBubbles} from '../src/lib/brujulaPublished.js'
+test('burbujas del mapa: solo recuentos positivos confirmados y destino correcto',()=>{
+ assert.deepEqual(communityBubbles(null,undefined,0),[])
+ assert.deepEqual(communityBubbles(-1,NaN,'3'),[])
+ assert.deepEqual(communityBubbles(4,2,1).map(({tab,count})=>[tab,count]),[['comments',4],['questions',2],['readings',1]])
+ assert.deepEqual(communityBubbles(undefined,3,0).map(b=>b.tab),['questions'])
+ const first=groupForNrc('55176'),second=groupForNrc('55177')
+ const opinions=summarizeOpinions([{nrc:first.id,recommendation:'yes'}])
+ const questions=addQuestionToStats({}, {id:'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',nrc:first.id},groupForNrc)
+ const readings=addReadingToStats({}, {id:'bbbbbbbb-bbbb-cccc-dddd-eeeeeeeeeeee',course_id:first.courseId})
+ const bubbles=group=>communityBubbles(opinions[group.id]?.total,questionCount(questions,group.id),readingCount(readings,group.courseId)).map(b=>b.tab)
+ assert.deepEqual(bubbles(first),['comments','questions','readings'])
+ assert.deepEqual(bubbles(second),['readings'])
+})
