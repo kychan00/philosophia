@@ -30,9 +30,9 @@ function Composer({answer,onSend,onDone,onCancel}){
   <label>Nombre público o seudónimo<input required minLength={2} maxLength={60} value={name} onChange={e=>setName(e.target.value)} placeholder="Ej. Ana M." disabled={sending}/></label>
   <label>{answer?'Respuesta':'Pregunta'}<textarea required minLength={10} maxLength={1000} rows={4} value={body} onChange={e=>setBody(e.target.value)} placeholder={answer?'Comparta lo que sabe…':'Ej. ¿Qué lecturas suelen trabajar en clase?'} disabled={sending}/></label>
   <small>{body.length}/1000</small>
-  <label className="ba-consent"><input type="checkbox" required checked={accepted} onChange={e=>setAccepted(e.target.checked)} disabled={sending}/> {answer?'Acepto las reglas y que mi respuesta sea visible tras revisión.':'Acepto las reglas y entiendo que mi pregunta y nombre o seudónimo serán públicos inmediatamente.'}</label>
+  <label className="ba-consent"><input type="checkbox" required checked={accepted} onChange={e=>setAccepted(e.target.checked)} disabled={sending}/> {answer?'Acepto las reglas y entiendo que mi respuesta y nombre o seudónimo serán públicos inmediatamente.':'Acepto las reglas y entiendo que mi pregunta y nombre o seudónimo serán públicos inmediatamente.'}</label>
   {error&&<p role="alert" className="oa-warning">{error}</p>}
-  <div className="ba-qa-form-actions"><button type="button" className="oa-button" disabled={sending} onClick={onCancel}>Cancelar</button><button type="submit" className="ba-primary" disabled={sending||!accepted}>{sending?'Enviando…':answer?'Enviar respuesta':'Publicar pregunta'}</button></div>
+  <div className="ba-qa-form-actions"><button type="button" className="oa-button" disabled={sending} onClick={onCancel}>Cancelar</button><button type="submit" className="ba-primary" disabled={sending||!accepted}>{sending?'Enviando…':answer?'Publicar respuesta':'Publicar pregunta'}</button></div>
  </form>
 }
 function Author({row}){return <div className="ba-qa-author"><CarbonIcon name="user" size={16}/><strong>{row.display_name}</strong><small>{new Date(row.created_at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</small></div>}
@@ -62,7 +62,7 @@ function Answers({nrc,questionId}){
   {feed.loading?<p role="status">Cargando respuestas…</p>:feed.error?<p role="alert" className="oa-warning">{feed.error}</p>:feed.rows.length?feed.rows.map(row=><article className="ba-qa-answer" key={row.id}><Author row={row}/><p className="ba-qa-body">{row.body}</p></article>):<p className="oa-meta">Todavía no hay respuestas publicadas.</p>}
   {!feed.loading&&!feed.error&&<Pager feed={feed}/>}
   {receipt&&<p role="status" className="ba-notice">{receipt}</p>}
-  {!feed.error&&!feed.loading&&(writing?<Composer answer onSend={input=>qaClient.answer(nrc,questionId,input)} onCancel={()=>setWriting(false)} onDone={()=>{setWriting(false);setReceipt('Respuesta recibida. Será visible después de aprobarse.')}}/>:<button type="button" className="ba-primary ba-qa-action" onClick={()=>{setWriting(true);setReceipt('')}}><CarbonIcon name="reply"/> Responder</button>)}
+  {!feed.error&&!feed.loading&&(writing?<Composer answer onSend={input=>qaClient.answer(nrc,questionId,input)} onCancel={()=>setWriting(false)} onDone={()=>{setWriting(false);setReceipt('¡Respuesta publicada!');feed.reload()}}/>:<button type="button" className="ba-primary ba-qa-action" onClick={()=>{setWriting(true);setReceipt('')}}><CarbonIcon name="reply"/> Responder</button>)}
  </div>
 }
 function SharedQuestion({course,id,onBack}){
@@ -75,7 +75,7 @@ export default function BrujulaQuestions({course,sharedQuestion,onClearQuestion}
  const [writing,setWriting]=useState(false),[receipt,setReceipt]=useState(''),[published,setPublished]=useState(null)
  return <section className="ba-questions" data-nrc={course.id} aria-label="Preguntas y respuestas del grupo">
   <h3 className="ba-conversation-heading"><CarbonIcon name="question" size={24}/> Preguntas y respuestas</h3>
-  <p className="oa-meta">{course.sections.length>1?'Conversación compartida entre los horarios de este docente.':'Conversación de esta materia y docente.'} Pregunte sobre lecturas, tareas, evaluaciones o dinámica de clase. Las preguntas se publican al instante; las respuestas se revisan antes de aparecer. No es un canal oficial del docente.</p>
+  <p className="oa-meta">{course.sections.length>1?'Conversación compartida entre los horarios de este docente.':'Conversación de esta materia y docente.'} Pregunte sobre lecturas, tareas, evaluaciones o dinámica de clase. Las preguntas y respuestas se publican al instante y están sujetas a revisión posterior. No es un canal oficial del docente.</p>
   {sharedQuestion?<SharedQuestion key={sharedQuestion} course={course} id={sharedQuestion} onBack={onClearQuestion}/>:!questionsEnabled?<p className="oa-warning">Preguntas todavía no disponibles en esta versión.</p>:<>
   <div className="ba-comment-actions"><button type="button" className="ba-primary ba-qa-action" onClick={()=>{setWriting(v=>!v);setReceipt('');setPublished(null)}}><CarbonIcon name={writing?'close':'add'}/>{writing?'Cancelar':'Hacer una pregunta'}</button><button type="button" className="oa-button ba-icon-button" aria-label="Actualizar preguntas" onClick={feed.reload}><CarbonIcon name="refresh"/></button></div>
   {receipt&&<p role="status" className="ba-notice">{receipt}</p>}
