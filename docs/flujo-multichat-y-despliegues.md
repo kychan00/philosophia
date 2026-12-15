@@ -66,6 +66,12 @@ Poder trabajar desde varias conversaciones en paralelo —biblioteca, clases, ta
 - Siempre: instalación, build global, verificación local de index/brujula/p y preview, despliegue Pages, comparación SHA-256 de los cuatro archivos públicos contra el artefacto del SHA de GitHub (reintentos acotados), lectura anónima de opiniones/preguntas/respuestas. Las seis verificaciones públicas académicas se ejecutan en alcance full y no se eliminan. No se cambia concurrencia ni protección del merge.
 - El cambio inicial de infraestructura exige CI completo y un despliegue completo. La primera futura actualización exclusiva de Horarios con línea base confirmada probará el carril corto. El PR #119 previo también toca deploy/quality y requiere reconciliación explícita si se retoma.
 
+## Protección de disponibilidad de artefactos Pages (BUG-041)
+
+- Evidencia: run 49438269442, SHA 3bdeaeecc4b94abc3990f707e0a158ed7c0a0f06. La carga finalizó con ID 16831779941; deploy-pages consultó inmediatamente y recibió cero artefactos. La API posterior devolvió el mismo ID, vigente. Hipótesis: retraso de propagación; causa interna no confirmada.
+- Se recupera la mitigación ya probada del PR #119 sobre main actual, sin revertir el selector de impacto ni la verificación por hash. Antes de deploy-pages, `scripts/wait-for-pages-artifact.mjs` exige dos lecturas consecutivas del artefacto único vigente con el ID exacto devuelto por upload. Máximo 16 intentos, pausas de 5 s, consultas acotadas y timeout de 5 min. Si no hay confirmación, aborta sin publicar.
+- Cuatro pruebas del control se ejecutan en quality.yml, tanto full como Horarios. No se omiten verificaciones públicas. El run fallido no se relanza con el workflow defectuoso; el merge del fix inicia un nuevo despliegue. Cierre requiere comprobar guard, Pages, SHA y rutas públicas.
+
 ## Barrera obligatoria antes del merge a producción
 
 - [ ] Cambios delimitados, sin archivos ajenos ni conflictos con otro chat.
