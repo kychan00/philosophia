@@ -446,3 +446,23 @@ test('recuento de preguntas pagina por lotes y rechaza resultados incompletos',a
  const tooMany=createQuestionStatsClient('https://example.invalid','test',async()=>({ok:true,json:async()=>Array.from({length:500},()=>({id,nrc:'55691'}))}))
  await assert.rejects(tooMany(),/demasiado amplio/)
 })
+
+import {activityFilters,activityCategory,filterActivity,activityCounts} from '../src/lib/brujulaPublished.js'
+test('actividad: filtros distinguen preguntas, respuestas, recomendaciones positivas/negativas y opiniones neutras',()=>{
+ const events=[
+  {key:'q',kind:'question'},
+  {key:'no',kind:'opinion',recommendation:'no'},
+  {key:'a',kind:'answer'},
+  {key:'yes',kind:'opinion',recommendation:'yes'},
+  {key:'neutral',kind:'opinion',recommendation:'neutral'}
+ ]
+ assert.deepEqual(activityFilters.map(f=>f.id),['all','question','recommendation','answer','opinion'])
+ assert.equal(filterActivity(events,'all'),events)
+ assert.deepEqual(filterActivity(events,'question').map(e=>e.key),['q'])
+ assert.deepEqual(filterActivity(events,'recommendation').map(e=>e.key),['no','yes'])
+ assert.deepEqual(filterActivity(events,'answer').map(e=>e.key),['a'])
+ assert.deepEqual(filterActivity(events,'opinion').map(e=>e.key),['neutral'])
+ assert.equal(activityCategory(events[1]),'recommendation')
+ assert.deepEqual(activityCounts(events),{all:5,question:1,recommendation:2,answer:1,opinion:1})
+ assert.deepEqual(activityCounts([]),{all:0,question:0,recommendation:0,answer:0,opinion:0})
+})

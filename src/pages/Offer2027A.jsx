@@ -9,7 +9,7 @@ import BrujulaQuestions from './BrujulaQuestions.jsx'
 import BrujulaFilters from './BrujulaFilters.jsx'
 import CarbonIcon from './CarbonIcon.jsx'
 import {emptyFilters,activeFilters,filterLabel,filterCourses,offeredGroups,parseQuestionLink,groupForNrc} from '../data/brujulaFilters.js'
-import {addOpinionCount,advanceActivity,activityLabel,addQuestionToStats,questionCount} from '../lib/brujulaPublished.js'
+import {addOpinionCount,advanceActivity,activityLabel,addQuestionToStats,questionCount,activityFilters,activityCategory,filterActivity,activityCounts} from '../lib/brujulaPublished.js'
 import {commentsEnabled,readOpinionStats,readActivity} from '../lib/brujulaComments.js'
 import {questionsEnabled,readQuestionStats} from '../lib/brujulaQuestions.js'
 import './Offer2027A.css'
@@ -142,6 +142,7 @@ function useCommunityActivity(){
  const [state,setState]=useState({events:[],ready:false,error:false,unread:0,notice:null})
  const cursor=useRef(null),isOpen=useRef(false)
  const [open,setOpen]=useState(false)
+ const [filter,setFilter]=useState('all')
  const [paused,setPaused]=useState(false)
  useEffect(()=>{
   if(!commentsEnabled)return
@@ -179,19 +180,26 @@ function useCommunityActivity(){
   const timer=window.setTimeout(()=>setState(old=>({...old,notice:null})),6500)
   return()=>window.clearTimeout(timer)
  },[state.notice,paused])
- function toggle(){isOpen.current=!isOpen.current;setOpen(isOpen.current);if(isOpen.current)setState(old=>({...old,unread:0,notice:null}))}
+ function toggle(){isOpen.current=!isOpen.current;setOpen(isOpen.current);if(isOpen.current){setFilter('all');setState(old=>({...old,unread:0,notice:null}))}}
  function close(){isOpen.current=false;setOpen(false)}
  function dismiss(){setPaused(false);setState(old=>({...old,notice:null}))}
- return {...state,open,toggle,close,dismiss,setPaused}
+ return {...state,open,toggle,close,dismiss,setPaused,filter,setFilter}
 }
-function ActivityIcon({event}){return <span className={'ba-activity-icon ba-activity-'+event.kind}><CarbonIcon name={event.kind==='question'?'question':event.kind==='answer'?'reply':event.recommendation==='yes'?'check':event.recommendation==='no'?'minus':'chat'} size={20}/></span>}
+function ActivityIcon({event}){return <span className={'ba-activity-icon ba-activity-'+activityCategory(event)+(event.kind==='opinion'?' ba-activity-recommendation-'+event.recommendation:'')}><CarbonIcon name={event.kind==='question'?'question':event.kind==='answer'?'reply':event.recommendation==='yes'?'check':event.recommendation==='no'?'close':'chat'} size={20}/></span>}
 function ActivityAction({event,onOpen}){return <button type="button" className="ba-activity-action" onClick={()=>onOpen(event)}>{event.questionId?'Ver pregunta':'Ver materia'}<CarbonIcon name="forward" size={16}/></button>}
 function ActivityPanel({activity,onOpen,panelId}){
  if(!activity.open)return null
+ const visible=filterActivity(activity.events,activity.filter)
+ const counts=activityCounts(activity.events)
+ const confirmed=commentsEnabled&&activity.ready&&!activity.error
  return <section className="ba-activity-panel" id={panelId} aria-label="Actividad reciente" onKeyDown={e=>{if(e.key==='Escape'){activity.close();e.currentTarget.closest('.ba-header-dock')?.querySelector('.ba-activity-bell')?.focus()}}}>
   <div className="ba-activity-head"><div><strong>Actividad reciente</strong><small>Preguntas, respuestas y opiniones de la comunidad</small></div><button type="button" className="ba-activity-close" aria-label="Cerrar actividad" onClick={e=>{activity.close();e.currentTarget.closest('.ba-header-dock')?.querySelector('.ba-activity-bell')?.focus()}}><CarbonIcon name="close"/></button></div>
-  {!commentsEnabled?<p className="oa-meta">Actividad no disponible sin conexión al servicio.</p>:activity.error?<p className="oa-meta">No se pudo actualizar la actividad. Se volverá a intentar.</p>:!activity.ready?<p role="status" className="oa-meta">Consultando actividad…</p>:!activity.events.length?<p className="oa-meta">Aún no hay actividad reciente.</p>:null}
-  <div className="ba-activity-list">{activity.events.map(event=><article key={event.key} className="ba-activity-row"><ActivityIcon event={event}/><div className="ba-activity-copy"><strong>{activityLabel(event)}</strong><span>{event.course}</span><small>{event.teacher} · {new Date(event.created_at).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'})}</small></div><ActivityAction event={event} onOpen={onOpen}/></article>)}</div>
+  <div className="ba-activity-filters" role="group" aria-label="Filtrar actividad">
+   {activityFilters.map(({id,label})=><button key={id} type="button" aria-pressed={activity.filter===id} data-activity-filter={id} onClick={()=>activity.setFilter(id)}>{label}{confirmed&&<span className="ba-activity-filter-count">{counts[id]}</span>}</button>)}
+  </div>
+  {!commentsEnabled?<p className="oa-meta">Actividad no disponible sin conexión al servicio.</p>:activity.error?<p className="oa-meta">No se pudo actualizar la actividad. Se volverá a intentar.</p>:!activity.ready?<p role="status" className="oa-meta">Consultando actividad…</p>:!visible.length?<p className="oa-meta" role="status">{activity.filter==='all'?'Aún no hay actividad reciente.':'No hay publicaciones recientes de este tipo.'}</p>:null}
+  {confirmed&&<p className="ba-activity-summary" aria-live="polite">{visible.length} de {activity.events.length} actividades recientes</p>}
+  <div className="ba-activity-list">{visible.map(event=><article key={event.key} className="ba-activity-row" data-activity-kind={activityCategory(event)}><ActivityIcon event={event}/><div className="ba-activity-copy"><strong>{activityLabel(event)}</strong><span>{event.course}</span><small>{event.teacher} · {new Date(event.created_at).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'})}</small></div><ActivityAction event={event} onOpen={onOpen}/></article>)}</div>
  </section>
 }
 function ActivityToast({activity,onOpen}){
