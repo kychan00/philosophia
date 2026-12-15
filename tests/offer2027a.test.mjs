@@ -525,3 +525,52 @@ test('recuento de lecturas pagina y falla cerrado si la consulta queda incomplet
  const incomplete=createReadingsClient('https://example.invalid','test',async()=>({ok:true,json:async()=>batch}))
  await assert.rejects(incomplete.stats(),/demasiado amplio/)
 })
+
+import {opinionQuestions,composeOpinionBody,opinionBodyLimit,toggleOpinionMethod} from '../src/lib/brujulaComments.js'
+test('opiniones guiadas: ocho preguntas opcionales, sin respuestas automáticas ni alteración de opiniones anteriores',()=>{
+ assert.equal(opinionQuestions.length,8)
+ assert.equal(new Set(opinionQuestions.map(q=>q.id)).size,8)
+ assert.equal(composeOpinionBody(' Mi experiencia. '),'Mi experiencia.')
+ assert.equal(composeOpinionBody('Mi experiencia.',{retake:'',readings:'   '}),'Mi experiencia.')
+ const result=composeOpinionBody('Explicaciones claras.',{retake:'yes',readings:'Kant, Prolegómenos',method:['lecture'],debates:'sometimes',respect:'yes',attendance:'notified',syllabus:'partial',assessment:'yes'})
+ for(const q of opinionQuestions)assert.ok(result.includes(q.label+':'))
+ assert.match(result,/Cátedra o exposición/)
+ assert.match(result,/avisa con anticipación/)
+ assert.ok(result.length<=opinionBodyLimit)
+ assert.throws(()=>composeOpinionBody('Motivo válido',{retake:'inventado'}),/Respuesta no válida/)
+ assert.throws(()=>composeOpinionBody('Motivo válido',{unknown:'yes'}),/Pregunta no válida/)
+ assert.throws(()=>composeOpinionBody('Motivo válido',{readings:'x'.repeat(241)}),/extensa/)
+})
+test('opinión guiada exige elección explícita y motivo propio; opcionales no sustituyen el motivo ni exceden el límite',async()=>{
+ const calls=[]
+ const publish=createCommentPublisher('https://example.invalid','test',async(url,opts)=>{
+  const payload=JSON.parse(opts.body);calls.push(payload)
+  return {ok:true,json:async()=>[{...payload,id:'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',created_at:'2026-12-15T00:00:00Z'}]}
+ })
+ const base={name:'Ana',body:'Me ayudó a comprender el tema.',accepted:true,recommendation:'neutral'}
+ const row=await publish('55655',{...base,answers:{retake:'maybe',method:['guided','workshop']}})
+ assert.equal(row.recommendation,'neutral')
+ assert.equal(row.body,composeOpinionBody(base.body,{retake:'maybe',method:['guided','workshop']}))
+ assert.equal(calls[0].accepted_rules,true)
+ assert.ok(!Object.hasOwn(calls[0],'answers'))
+ await publish('55655',{...base,recommendation:'no'})
+ assert.equal(calls[1].body,base.body)
+ await assert.rejects(publish('55655',{...base,recommendation:''}))
+ await assert.rejects(publish('55655',{...base,body:'corto',answers:{readings:'Una lectura bastante extensa'}}))
+ await assert.rejects(publish('55655',{...base,body:'x'.repeat(1000),answers:{retake:'yes'}}))
+ assert.equal(calls.length,2)
+})
+
+test('dinámica de clase: varias modalidades, orden estable, sin duplicados y no puedo valorarlo exclusivo',()=>{
+ const method=opinionQuestions.find(q=>q.id==='method')
+ assert.equal(method.multiple,true)
+ assert.equal(composeOpinionBody('Motivo válido',{method:[]}), 'Motivo válido')
+ const selections=['workshop','lecture','guided','lecture']
+ assert.match(composeOpinionBody('Motivo válido',{method:selections}),/Dinámica de clase: Explicaciones didácticas y actividades guiadas; Cátedra o exposición; Taller o práctica$/)
+ assert.deepEqual(toggleOpinionMethod(['guided'],'lecture',true),['guided','lecture'])
+ assert.deepEqual(toggleOpinionMethod(['guided','lecture'],'guided',false),['lecture'])
+ assert.deepEqual(toggleOpinionMethod(['lecture'],'unknown',true),['unknown'])
+ assert.deepEqual(toggleOpinionMethod(['unknown'],'workshop',true),['workshop'])
+ assert.throws(()=>composeOpinionBody('Motivo válido',{method:['unknown','lecture']}),/Respuesta no válida/)
+ assert.throws(()=>composeOpinionBody('Motivo válido',{method:['inventado']}),/Respuesta no válida/)
+})
