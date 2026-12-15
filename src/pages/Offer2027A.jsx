@@ -288,7 +288,7 @@ export default function Offer2027A(){
  const [tab,setTab]=useState(link?'questions':'groups')
  const [showRelations,setShowRelations]=useState(true)
  const [filtersOpen,setFiltersOpen]=useState(false)
- const [mapArea,setMapArea]=useState('')
+ const [mapArea,setMapArea]=useState('all')
  const [stats,setStats]=useState(null)
  const [statsRefresh,setStatsRefresh]=useState(0)
  const statsEpoch=useRef(0)
@@ -298,7 +298,7 @@ export default function Offer2027A(){
  const items=useMemo(()=>filterCourses(query,effectiveFilters,ids,stats),[query,effectiveFilters,ids,stats])
  const current=offeredGroups.find(c=>c.id===selected)
  const mapAreas=Object.keys(areas).filter(a=>items.some(c=>c.area===a))
- const activeMapArea=mapArea==='all'||mapAreas.includes(mapArea)?mapArea:compact?mapAreas[0]:'all'
+ const activeMapArea=mapArea==='all'||mapAreas.includes(mapArea)?mapArea:'all'
  const graphItems=useMemo(()=>activeMapArea==='all'?items:items.filter(c=>c.area===activeMapArea),[items,activeMapArea])
  const active=activeFilters(effectiveFilters)
  function clearQuestion(){setSharedQuestion(null);const url=new URL(window.location.href);if(url.searchParams.has('pregunta')||url.searchParams.has('grupo')||url.searchParams.has('q')||url.pathname.endsWith('/p.html')){url.searchParams.delete('pregunta');url.searchParams.delete('grupo');url.searchParams.delete('q');if(url.pathname.endsWith('/p.html'))url.pathname=url.pathname.slice(0,-6)+'brujula.html';window.history.replaceState(null,'',url.href)}}
@@ -310,6 +310,7 @@ export default function Offer2027A(){
  function remove(nrc){setIds(old=>old.filter(id=>id!==nrc))}
  function openPlanner(){activity.close();activity.dismiss();setFiltersOpen(false);closeCourse();setViewChoice('schedule');window.scrollTo({top:0,behavior:'instant'})}
  function browse(){setViewChoice('list')}
+ function openMap(){if(view!=='map')setMapArea('all');setViewChoice('map')}
  function search(value){setQuery(value);closeCourse()}
  function clear(){setFilters({...emptyFilters});setQuery('');closeCourse()}
  function change(patch){setFilters(old=>({...old,...patch}));closeCourse()}
@@ -335,7 +336,7 @@ export default function Offer2027A(){
     <button type="button" aria-pressed={effectiveFilters.period==='night'} onClick={()=>change({period:effectiveFilters.period==='night'?'all':'night'})}>Desde 19:00</button>
    </div>}
    {view!=='schedule'&&active.length>0&&<div className="ba-active-filters" aria-label="Filtros activos">{active.map(k=><button type="button" key={k} onClick={()=>change({[k]:emptyFilters[k]})} aria-label={'Quitar filtro '+filterLabel(k,effectiveFilters[k])}>{filterLabel(k,effectiveFilters[k])}<CarbonIcon name="close" size={16}/></button>)}<button type="button" className="ba-clear" onClick={clear}>Limpiar todo</button></div>}
-   <div className="oa-viewbar"><div role="group" aria-label="Vista" className="ba-view-tabs"><button type="button" aria-pressed={view==='list'} onClick={()=>setViewChoice('list')}><CarbonIcon name="list"/> Lista</button><button type="button" aria-pressed={view==='map'} onClick={()=>setViewChoice('map')}><CarbonIcon name="map"/> Mapa 2D</button><button type="button" aria-pressed={view==='schedule'} onClick={openPlanner}><CarbonIcon name="calendar"/> Mi horario ({ids.length})</button></div>{view==='map'&&<label><input type="checkbox" checked={showRelations} onChange={e=>setShowRelations(e.target.checked)}/> Conexiones</label>}{view!=='schedule'&&<span className="ba-result-count" aria-live="polite">{new Set(items.map(c=>c.courseId)).size} materias · {items.length} materia-docente · {items.reduce((n,c)=>n+c.sections.length,0)} grupos</span>}</div>
+   <div className="oa-viewbar"><div role="group" aria-label="Vista" className="ba-view-tabs"><button type="button" aria-pressed={view==='list'} onClick={()=>setViewChoice('list')}><CarbonIcon name="list"/> Lista</button><button type="button" aria-pressed={view==='map'} onClick={openMap}><CarbonIcon name="map"/> Mapa 2D</button><button type="button" aria-pressed={view==='schedule'} onClick={openPlanner}><CarbonIcon name="calendar"/> Mi horario ({ids.length})</button></div>{view==='map'&&<label><input type="checkbox" checked={showRelations} onChange={e=>setShowRelations(e.target.checked)}/> Conexiones</label>}{view!=='schedule'&&<span className="ba-result-count" aria-live="polite">{new Set(items.map(c=>c.courseId)).size} materias · {items.length} materia-docente · {items.reduce((n,c)=>n+c.sections.length,0)} grupos</span>}</div>
   </div>
   {filtersOpen&&<BrujulaFilters filters={effectiveFilters} query={query} ids={ids} stats={stats} onApply={apply} onClose={()=>{activity.close();setFiltersOpen(false)}} headerDock={headerDock('filters')} onEscape={()=>{if(activity.open)activity.close();else setFiltersOpen(false)}}/>}
   {view==='schedule'?<BrujulaPlanner ids={ids} onRemove={remove} onClear={()=>setIds([])} onBrowse={browse} storageOk={storageOk}/>:<div className="oa-layout">
