@@ -1,5 +1,6 @@
 // Local line icons on a 24px grid, inspired by Carbon; no external icon dependency.
 const paths={
+ bell:<><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20a2 2 0 0 0 4 0M12 2v2"/></>,
  search:<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></>,
  filter:<><path d="M3 5h18M6 12h12M9 19h6"/><circle cx="8" cy="5" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/></>,
  question:<><path d="M3 3h18v14H10l-5 4v-4H3z"/><path d="M9 7a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 14v1"/></>,

@@ -8,9 +8,9 @@ import BrujulaComments from './BrujulaComments.jsx'
 import BrujulaQuestions from './BrujulaQuestions.jsx'
 import BrujulaFilters from './BrujulaFilters.jsx'
 import CarbonIcon from './CarbonIcon.jsx'
-import {emptyFilters,activeFilters,filterLabel,filterCourses,offeredGroups,parseQuestionLink} from '../data/brujulaFilters.js'
-import {addOpinionCount} from '../lib/brujulaPublished.js'
-import {commentsEnabled,readOpinionStats} from '../lib/brujulaComments.js'
+import {emptyFilters,activeFilters,filterLabel,filterCourses,offeredGroups,parseQuestionLink,groupForNrc} from '../data/brujulaFilters.js'
+import {addOpinionCount,advanceActivity,activityLabel} from '../lib/brujulaPublished.js'
+import {commentsEnabled,readOpinionStats,readActivity} from '../lib/brujulaComments.js'
 import './Offer2027A.css'
 
 const dayNames={L:'Lunes',M:'Martes',I:'Miércoles',J:'Jueves',V:'Viernes',S:'Sábado'}
@@ -98,7 +98,7 @@ function Inspector({course,onSelect,onClose,compact=false,ids,onAdd,onRemove,tab
     <p className="oa-meta">Créditos: catálogo curricular de Filosofía. Grupos y horarios: exclusivamente los PDF del Departamento. No indican cupos.</p></>}
   </aside>
 }
-function MobileInspector({course,onSelect,onClose,ids,onAdd,onRemove,tab,setTab,stats,onRefreshStats,sharedQuestion,onClearQuestion}){
+function MobileInspector({course,onSelect,onClose,ids,onAdd,onRemove,tab,setTab,stats,onRefreshStats,sharedQuestion,onClearQuestion,activityToast}){
   const dialog=useRef(null)
   const open=Boolean(course)
   useEffect(()=>{
@@ -110,6 +110,7 @@ function MobileInspector({course,onSelect,onClose,ids,onAdd,onRemove,tab,setTab,
   },[open])
   useEffect(()=>{if(open&&dialog.current)dialog.current.scrollTop=0},[open,course?.id])
   return <dialog ref={dialog} className="oa-mobile-dialog" aria-labelledby="oa-detail-title" onCancel={e=>{e.preventDefault();onClose()}}>
+    {course&&activityToast}
     {course&&<Inspector key={course.id} course={course} onSelect={onSelect} onClose={onClose} compact ids={ids} onAdd={onAdd} onRemove={onRemove} tab={tab} setTab={setTab} stats={stats} onRefreshStats={onRefreshStats} sharedQuestion={sharedQuestion} onClearQuestion={onClearQuestion}/>}
   </dialog>
 }
@@ -130,7 +131,74 @@ function CourseCards({items,onSelect,ids,stats,compact}){
  </article>})}</div>
 }
 const compactQuery='(max-width: 1194px), (pointer: coarse)'
+
+const activityInterval=15000
+function useCommunityActivity(){
+ const [state,setState]=useState({events:[],ready:false,error:false,unread:0,notice:null})
+ const cursor=useRef(null),isOpen=useRef(false)
+ const [open,setOpen]=useState(false)
+ const [paused,setPaused]=useState(false)
+ useEffect(()=>{
+  if(!commentsEnabled)return
+  let timer,controller,disposed=false
+  async function poll(){
+   if(disposed||document.hidden||controller)return
+   controller=new AbortController()
+   const signal=controller.signal
+   const deadline=window.setTimeout(()=>controller?.abort(),10000)
+   try{
+    const events=await readActivity(signal)
+    if(disposed||signal.aborted)return
+    const {cursor:next,fresh}=advanceActivity(cursor.current,events)
+    cursor.current=next
+    setState(old=>({...old,events,ready:true,error:false,unread:isOpen.current?0:Math.min(99,old.unread+fresh.length),notice:fresh.length?{event:fresh[0],count:fresh.length}:old.notice&&events.some(e=>e.key===old.notice.event.key)?old.notice:null}))
+   }catch{if(!disposed&&!document.hidden)setState(old=>({...old,error:true}))}
+   finally{
+    window.clearTimeout(deadline)
+    controller=null
+    if(!disposed&&!document.hidden)timer=window.setTimeout(poll,activityInterval)
+   }
+  }
+  function visibility(){
+   window.clearTimeout(timer)
+   if(document.hidden)controller?.abort()
+   else if(!controller)void poll()
+  }
+  document.addEventListener('visibilitychange',visibility)
+  window.addEventListener('online',visibility)
+  void poll()
+  return()=>{disposed=true;window.clearTimeout(timer);controller?.abort();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('online',visibility)}
+ },[])
+ useEffect(()=>{
+  if(!state.notice||paused)return
+  const timer=window.setTimeout(()=>setState(old=>({...old,notice:null})),6500)
+  return()=>window.clearTimeout(timer)
+ },[state.notice,paused])
+ function toggle(){isOpen.current=!isOpen.current;setOpen(isOpen.current);if(isOpen.current)setState(old=>({...old,unread:0,notice:null}))}
+ function close(){isOpen.current=false;setOpen(false)}
+ function dismiss(){setPaused(false);setState(old=>({...old,notice:null}))}
+ return {...state,open,toggle,close,dismiss,setPaused}
+}
+function ActivityIcon({event}){return <span className={'ba-activity-icon ba-activity-'+event.kind}><CarbonIcon name={event.kind==='question'?'question':event.kind==='answer'?'reply':event.recommendation==='yes'?'check':event.recommendation==='no'?'minus':'chat'} size={20}/></span>}
+function ActivityAction({event,onOpen}){return <button type="button" className="ba-activity-action" onClick={()=>onOpen(event)}>{event.questionId?'Ver pregunta':'Ver materia'}<CarbonIcon name="forward" size={16}/></button>}
+function ActivityPanel({activity,onOpen}){
+ if(!activity.open)return null
+ return <section className="ba-activity-panel" id="ba-activity-panel" aria-label="Actividad reciente" onKeyDown={e=>{if(e.key==='Escape'){activity.close();document.querySelector('.ba-activity-bell')?.focus()}}}>
+  <div className="ba-activity-head"><div><strong>Actividad reciente</strong><small>Preguntas, respuestas y opiniones de la comunidad</small></div><button type="button" className="ba-activity-close" aria-label="Cerrar actividad" onClick={()=>{activity.close();document.querySelector('.ba-activity-bell')?.focus()}}><CarbonIcon name="close"/></button></div>
+  {!commentsEnabled?<p className="oa-meta">Actividad no disponible sin conexión al servicio.</p>:activity.error?<p className="oa-meta">No se pudo actualizar la actividad. Se volverá a intentar.</p>:!activity.ready?<p role="status" className="oa-meta">Consultando actividad…</p>:!activity.events.length?<p className="oa-meta">Aún no hay actividad reciente.</p>:null}
+  <div className="ba-activity-list">{activity.events.map(event=><article key={event.key} className="ba-activity-row"><ActivityIcon event={event}/><div className="ba-activity-copy"><strong>{activityLabel(event)}</strong><span>{event.course}</span><small>{event.teacher} · {new Date(event.created_at).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'})}</small></div><ActivityAction event={event} onOpen={onOpen}/></article>)}</div>
+ </section>
+}
+function ActivityToast({activity,onOpen}){
+ if(!activity.notice||activity.open)return null
+ const {event,count}=activity.notice
+ return <div className="ba-activity-toast" onMouseEnter={()=>activity.setPaused(true)} onMouseLeave={()=>activity.setPaused(false)} onFocus={()=>activity.setPaused(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))activity.setPaused(false)}}>
+  <ActivityIcon event={event}/><div className="ba-activity-copy" role="status"><strong>{activityLabel(event)}{count>1?' · +'+(count-1):''}</strong><span>{event.course}</span></div><ActivityAction event={event} onOpen={onOpen}/><button type="button" className="ba-activity-close" aria-label="Cerrar notificación" onClick={activity.dismiss}><CarbonIcon name="close" size={16}/></button>
+ </div>
+}
+
 export default function Offer2027A(){
+ const activity=useCommunityActivity()
  const [compact,setCompact]=useState(()=>typeof window!=='undefined'&&window.matchMedia(compactQuery).matches)
  useEffect(()=>{const m=window.matchMedia(compactQuery);const change=()=>setCompact(m.matches);m.addEventListener('change',change);return()=>m.removeEventListener('change',change)},[])
  const [filters,setFilters]=useState(()=>({...emptyFilters}))
@@ -161,6 +229,7 @@ export default function Offer2027A(){
  function clearQuestion(){setSharedQuestion(null);const url=new URL(window.location.href);if(url.searchParams.has('pregunta')||url.searchParams.has('grupo')||url.searchParams.has('q')||url.pathname.endsWith('/p.html')){url.searchParams.delete('pregunta');url.searchParams.delete('grupo');url.searchParams.delete('q');if(url.pathname.endsWith('/p.html'))url.pathname=url.pathname.slice(0,-6)+'brujula.html';window.history.replaceState(null,'',url.href)}}
  function closeCourse(){clearQuestion();setSelected(null)}
  function openCourse(id,target='groups'){clearQuestion();setTab(target);setSelected(id)}
+ function openActivity(event){const group=groupForNrc(event.nrc);if(!group)return;activity.close();activity.dismiss();setFiltersOpen(false);setViewChoice('list');setFilters({...emptyFilters});setQuery('');clearQuestion();setSelected(group.id);setTab(event.questionId?'questions':'comments');if(event.questionId)setSharedQuestion(event.questionId)}
  function openRelated(id){if(!compact){const target=offeredGroups.find(c=>c.id===id);setFilters({...emptyFilters,area:target.area});setQuery('')}openCourse(id)}
  function add(nrc){setIds(old=>addSection(old,nrc))}
  function remove(nrc){setIds(old=>old.filter(id=>id!==nrc))}
@@ -172,7 +241,9 @@ export default function Offer2027A(){
  function apply(next){setFilters(next);closeCourse();setFiltersOpen(false)}
  const inspectorProps={course:current,onClose:closeCourse,onSelect:openRelated,ids,onAdd:add,onRemove:remove,tab,setTab,stats,sharedQuestion,onClearQuestion:clearQuestion,onRefreshStats:row=>{statsEpoch.current++;if(row&&current)setStats(old=>addOpinionCount(old,current.id,row.recommendation));setStatsRefresh(v=>v+1)}}
  return <main className={'oa-shell ba-touch'+(compact?' oa-compact':'')}>
-  <header className="oa-top"><strong>Horarios FILOSOFIA 2027-A</strong><button className="ba-top-schedule" type="button" onClick={openPlanner}><CarbonIcon name="calendar"/> Mi horario ({ids.length})</button></header>
+  <header className="oa-top"><strong>Horarios FILOSOFIA 2027-A</strong><div className="ba-top-actions"><button type="button" className="ba-activity-bell" aria-expanded={activity.open} aria-controls={activity.open?'ba-activity-panel':undefined} aria-label={'Actividad reciente'+(activity.unread?', '+activity.unread+' nuevas':'')} onClick={activity.toggle}><CarbonIcon name="bell"/><span>Actividad</span>{activity.unread>0&&<b className="ba-activity-count">{activity.unread}</b>}</button><button className="ba-top-schedule" type="button" onClick={openPlanner}><CarbonIcon name="calendar"/> Mi horario ({ids.length})</button></div></header>
+  <ActivityPanel activity={activity} onOpen={openActivity}/>
+  {!(compact&&current&&view!=='schedule')&&<ActivityToast activity={activity} onOpen={openActivity}/>}
   <div className="oa-heading"><p>CUCSH · Licenciatura en Filosofía</p><h1>Horarios FILOSOFIA 2027-A</h1><p>{courses.length} materias · {sections.length} NRC oficiales</p></div>
   <div className="ba-disclaimer" role="note"><CarbonIcon name="info"/><div><strong>Proyecto estudiantil independiente · No oficial de la UdeG.</strong> Aquí solo se previsualizan horarios. No registra materias, reserva lugares ni sustituye a SIIAU/LEO.</div></div>
   <div className="oa-navigation">
@@ -199,7 +270,7 @@ export default function Offer2027A(){
     </>:<CourseCards items={items} onSelect={openCourse} ids={ids} stats={stats} compact={compact}/>}
     {view==='map'&&<p className="oa-legend">Línea discontinua: afinidad temática o clave compartida. No representa un orden de estudio ni prerrequisitos oficiales.</p>}
    </section>
-   {compact?<MobileInspector {...inspectorProps}/>:<div className="oa-inspector-anchor"><Inspector key={current?.id||'empty'} {...inspectorProps}/></div>}
+   {compact?<MobileInspector {...inspectorProps} activityToast={<ActivityToast activity={activity} onOpen={openActivity}/>}/>:<div className="oa-inspector-anchor"><Inspector key={current?.id||'empty'} {...inspectorProps}/></div>}
   </div>}
   <footer className="oa-footer">Fuente exclusiva: PDF departamentales 2027-A Lunes–Miércoles, Martes–Jueves y Viernes. Créditos: catálogo curricular. No se incluye la oferta anterior de SIIAU. NRC 60662 duplicado en la fuente, contado una sola vez. Solo previsualización, sin cupos en tiempo real.</footer>
  </main>

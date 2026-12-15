@@ -1,5 +1,5 @@
 import {summarizeOpinions,communityNrcFilter,groupForNrc} from '../data/brujulaFilters.js'
-import {confirmedPost} from './brujulaPublished.js'
+import {confirmedPost,activitySnapshot,activityLimit} from './brujulaPublished.js'
 import {publicSupabaseUrl,publicSupabaseKey} from './brujulaPublicConfig.js'
 const env=import.meta.env||{}
 const live=env.VITE_BRUJULA_COMMENTS_LIVE==='true'
@@ -49,4 +49,28 @@ export async function readOpinionStats(signal){
  }
  // Do not mislabel incomplete counts as exact or show fake zeroes.
  throw new Error('Recuento demasiado amplio; consulte cada materia.')
+}
+
+export function createActivityClient(base,key,request=fetch){
+ const sources=[
+  ['opinion','brujula_group_comments_2027a','id,nrc,recommendation,created_at'],
+  ['question','brujula_questions_2027a','id,nrc,created_at'],
+  ['answer','brujula_answers_2027a','id,nrc,question_id,created_at'],
+ ]
+ return async function activity(signal){
+  const batches=await Promise.all(sources.map(async([kind,table,select])=>{
+   const q=new URLSearchParams({select,order:'created_at.desc,id.desc',limit:String(activityLimit)})
+   const response=await request(base+'/rest/v1/'+table+'?'+q,{headers:{apikey:key},signal,cache:'no-store'})
+   if(!response.ok)throw Error('No se pudo consultar la actividad.')
+   const rows=await response.json()
+   if(!Array.isArray(rows))throw Error('Respuesta de actividad inválida.')
+   return [kind,rows]
+  }))
+  return activitySnapshot(Object.fromEntries(batches),groupForNrc)
+ }
+}
+const activityClient=createActivityClient(url,key)
+export async function readActivity(signal){
+ if(!commentsEnabled)throw Error('Actividad no disponible.')
+ return activityClient(signal)
 }

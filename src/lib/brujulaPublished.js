@@ -17,3 +17,34 @@ export function addOpinionCount(stats,groupId,recommendation){
  const previous=stats[groupId]||{total:0,yes:0,no:0,neutral:0}
  return {...stats,[groupId]:{...previous,total:previous.total+1,[recommendation]:previous[recommendation]+1}}
 }
+
+export const activityLimit=24
+export function activitySnapshot(batches,resolveGroup){
+ const events=[]
+ const seen=new Set()
+ for(const [kind,rows] of Object.entries(batches)){
+  if(!['opinion','question','answer'].includes(kind)||!Array.isArray(rows))continue
+  for(const row of rows){
+   const group=resolveGroup(row.nrc)
+   const uuid=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+   if(!group||!uuid(row.id)||!Number.isFinite(Date.parse(row.created_at))||kind==='answer'&&!uuid(row.question_id)||kind==='opinion'&&!['yes','no','neutral'].includes(row.recommendation))continue
+   const key=kind+':'+row.id
+   if(seen.has(key))continue
+   seen.add(key)
+   events.push({key,kind,id:row.id,nrc:group.id,course:group.name,teacher:group.sections[0].teacher,created_at:row.created_at,questionId:kind==='question'?row.id:kind==='answer'?row.question_id:null,recommendation:kind==='opinion'?row.recommendation:null})
+  }
+ }
+ return events.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)||b.key.localeCompare(a.key)).slice(0,activityLimit)
+}
+// Initial load is history, not a notification burst; an older row revealed by
+// moderation must not become "new". The watermark never moves backwards.
+export function advanceActivity(previous,events){
+ const watermark=Math.max(previous?.watermark??-Infinity,...events.map(e=>Date.parse(e.created_at)))
+ const atWatermark=events.filter(e=>Date.parse(e.created_at)===watermark).map(e=>e.key)
+ const keys=previous?.watermark===watermark?[...new Set([...previous.keys,...atWatermark])]:atWatermark
+ const fresh=previous?events.filter(e=>Date.parse(e.created_at)>previous.watermark||Date.parse(e.created_at)===previous.watermark&&!previous.keys.includes(e.key)):[]
+ return {cursor:{watermark,keys},fresh}
+}
+export function activityLabel(event){
+ return event.kind==='question'?'Nueva pregunta':event.kind==='answer'?'Nueva respuesta':event.recommendation==='yes'?'Nueva recomendación':event.recommendation==='no'?'Nueva opinión · No recomienda':'Nueva opinión'
+}
