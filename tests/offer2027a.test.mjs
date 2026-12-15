@@ -410,3 +410,39 @@ test('calendario recurrente: orden cronológico, colores estables y sábado solo
  assert.equal(scheduleWeek([...groups,{nrc:'3',code:'FI1',days:'.....S',time:'0800-0900'}]).at(-1).day,'S')
  assert.equal(scheduleWeek([]).length,5)
 })
+
+import {createQuestionStatsClient} from '../src/lib/brujulaQuestions.js'
+import {addQuestionToStats,questionCount} from '../src/lib/brujulaPublished.js'
+test('preguntas: recuento público por comunidad, sin respuestas ni cuerpos y cero solo con lectura confirmada',async()=>{
+ const id='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',second='bbbbbbbb-bbbb-cccc-dddd-eeeeeeeeeeee'
+ const calls=[]
+ const client=createQuestionStatsClient('https://example.invalid','test',async(url,opts)=>{
+  calls.push({url:new URL(url),opts})
+  return {ok:true,json:async()=>[{id,nrc:'55704'},{id,nrc:'55691'},{id:second,nrc:'55691'},{id:second,nrc:'999999'}]}
+ })
+ const stats=await client()
+ assert.equal(calls.length,1)
+ assert.ok(calls[0].url.pathname.endsWith('/brujula_questions_2027a'))
+ assert.equal(calls[0].url.searchParams.get('select'),'id,nrc')
+ assert.equal(calls[0].url.searchParams.get('limit'),'500')
+ assert.equal(calls[0].opts.cache,'no-store')
+ assert.equal(questionCount(stats,'55691'),2)
+ assert.equal(questionCount(stats,'235311'),0)
+ assert.equal(questionCount(null,'235311'),null)
+ assert.equal(addQuestionToStats(stats,{id,nrc:'55704'},groupForNrc),stats)
+ assert.equal(questionCount(addQuestionToStats(stats,{id:'cccccccc-bbbb-cccc-dddd-eeeeeeeeeeee',nrc:'235311'},groupForNrc),'235311'),1)
+ const unavailable=createQuestionStatsClient('https://example.invalid','test',async()=>({ok:false}))
+ await assert.rejects(unavailable(),/recuentos/)
+})
+test('recuento de preguntas pagina por lotes y rechaza resultados incompletos',async()=>{
+ const id='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+ const pages=[]
+ const client=createQuestionStatsClient('https://example.invalid','test',async url=>{
+  const offset=new URL(url).searchParams.get('offset');pages.push(offset)
+  return {ok:true,json:async()=>offset==='0'?Array.from({length:500},()=>({id,nrc:'55691'})):[]}
+ })
+ assert.equal(questionCount(await client(),'55691'),1)
+ assert.deepEqual(pages,['0','500'])
+ const tooMany=createQuestionStatsClient('https://example.invalid','test',async()=>({ok:true,json:async()=>Array.from({length:500},()=>({id,nrc:'55691'}))}))
+ await assert.rejects(tooMany(),/demasiado amplio/)
+})

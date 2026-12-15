@@ -1,5 +1,5 @@
 import {communityNrcFilter,groupForNrc} from '../data/brujulaFilters.js'
-import {confirmedPost} from './brujulaPublished.js'
+import {confirmedPost,addQuestionToStats} from './brujulaPublished.js'
 import {publicSupabaseUrl,publicSupabaseKey} from './brujulaPublicConfig.js'
 const env=import.meta.env||{}
 const live=env.VITE_BRUJULA_COMMENTS_LIVE==='true'
@@ -46,3 +46,26 @@ export function createQuestionsClient(base,key,request=fetch){
  return {question,questions:(nrc,page,signal)=>read(nrc,undefined,page,signal),answers:(nrc,id,page,signal)=>read(nrc,id,page,signal),ask:(nrc,input)=>write(nrc,undefined,input),answer:(nrc,id,input)=>write(nrc,id,input)}
 }
 export const qaClient=createQuestionsClient(url,key)
+
+/* Read only approved question identities through the existing public RLS.
+   Batch across communities, never issue one request per card. */
+export function createQuestionStatsClient(base,key,request=fetch){
+ return async function questionStats(signal){
+  let result={}
+  for(let page=0;page<10;page++){
+   const params=new URLSearchParams({select:'id,nrc',order:'id.asc',limit:'500',offset:String(page*500)})
+   const response=await request(base+'/rest/v1/brujula_questions_2027a?'+params,{headers:{apikey:key},signal,cache:'no-store'})
+   if(!response.ok)throw Error('No se pudieron consultar los recuentos de preguntas.')
+   const rows=await response.json()
+   if(!Array.isArray(rows)||rows.length>500)throw Error('Recuento de preguntas inválido.')
+   for(const row of rows)result=addQuestionToStats(result,row,groupForNrc)
+   if(rows.length<500)return result
+  }
+  throw Error('Recuento de preguntas demasiado amplio.')
+ }
+}
+const statsClient=createQuestionStatsClient(url,key)
+export async function readQuestionStats(signal){
+ if(!questionsEnabled)throw Error('Preguntas todavía no disponibles.')
+ return statsClient(signal)
+}

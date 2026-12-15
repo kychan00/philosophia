@@ -78,6 +78,8 @@ try{
     await open(width,height)
     await until(()=>evaluate("document.querySelectorAll('.oa-mobile-card').length===175"),'lista inicial')
     assert.equal(await evaluate("!!document.querySelector('.react-flow')"),false)
+    assert.ok(await evaluate("[...document.querySelectorAll('.ba-open-questions')].every(b=>b.textContent.includes('Preguntas'))"))
+    assert.equal(await evaluate("document.querySelectorAll('.ba-question-count').length"),0,'no inventar ceros sin API pública')
     await noOverflow()
     await evaluate('window.scrollTo(0,650)')
     await until(()=>evaluate("Math.abs(document.querySelector('.ba-header-dock').getBoundingClientRect().top)<=2"),'cabecera persistente al desplazar')

@@ -9,8 +9,9 @@ import BrujulaQuestions from './BrujulaQuestions.jsx'
 import BrujulaFilters from './BrujulaFilters.jsx'
 import CarbonIcon from './CarbonIcon.jsx'
 import {emptyFilters,activeFilters,filterLabel,filterCourses,offeredGroups,parseQuestionLink,groupForNrc} from '../data/brujulaFilters.js'
-import {addOpinionCount,advanceActivity,activityLabel} from '../lib/brujulaPublished.js'
+import {addOpinionCount,advanceActivity,activityLabel,addQuestionToStats,questionCount} from '../lib/brujulaPublished.js'
 import {commentsEnabled,readOpinionStats,readActivity} from '../lib/brujulaComments.js'
+import {questionsEnabled,readQuestionStats} from '../lib/brujulaQuestions.js'
 import './Offer2027A.css'
 
 const dayNames={L:'Lunes',M:'Martes',I:'Miércoles',J:'Jueves',V:'Viernes',S:'Sábado'}
@@ -72,7 +73,11 @@ function Graph({items,selected,onSelect,showRelations,compact,all}){
     </ReactFlow>
   </div>
 }
-function Inspector({course,onSelect,onClose,compact=false,ids,onAdd,onRemove,tab,setTab,stats,onRefreshStats,sharedQuestion,onClearQuestion}){
+function QuestionCounter({stats,groupId}){
+ const count=questionCount(stats,groupId)
+ return count===null?null:<span className="ba-counter ba-question-count">({count})</span>
+}
+function Inspector({course,onSelect,onClose,compact=false,ids,onAdd,onRemove,tab,setTab,stats,onRefreshStats,sharedQuestion,onClearQuestion,questionStats,onRefreshQuestions}){
   const [copyState,setCopyState]=useState('')
   if(!course)return <aside className="oa-inspector oa-empty"><h2>Ficha de materia</h2><p>Seleccione un grupo para consultar su horario, docente, opiniones y preguntas.</p></aside>
   const links=related(course,offeredGroups)
@@ -80,8 +85,8 @@ function Inspector({course,onSelect,onClose,compact=false,ids,onAdd,onRemove,tab
   return <aside className="oa-inspector" aria-label="Ficha de materia">
     <div className="oa-inspector-header"><span>FICHA / {course.code} · {course.sections.length} NRC</span><button type="button" className="oa-button" onClick={onClose} aria-label="Cerrar ficha"><CarbonIcon name={compact?"arrow":"close"}/>{compact?"Volver a resultados":""}</button></div>
     <h2 id={compact?"oa-detail-title":undefined}>{course.name}</h2><p className="oa-meta">{areas[course.area]} · {creditLabel(course.credits)}</p><p className="ba-group-context"><CarbonIcon name="user" size={16}/> {course.sections[0].teacher}<br/><CarbonIcon name="clock" size={16}/> {course.sections.length===1?daysLabel(course.sections[0].days)+' · '+timeLabel(course.sections[0].time):course.sections.length+' opciones de horario · una conversación'}</p>
-    <div className="ba-detail-tabs" role="group" aria-label="Ficha"><button type="button" aria-pressed={tab==='groups'} onClick={()=>setTab('groups')}><CarbonIcon name="list"/> Horarios</button><button type="button" className="ba-opinions-tab" aria-pressed={tab==='comments'} onClick={()=>setTab('comments')}><CarbonIcon name="chat"/> Opiniones{stats&&<span className="ba-counter">{stats[course.id]?.total||0}</span>}</button><button type="button" className="ba-questions-tab" aria-pressed={tab==='questions'} onClick={()=>setTab('questions')}><CarbonIcon name="question"/> Preguntas</button></div>
-    {tab==='questions'?<BrujulaQuestions key={course.id} course={course} sharedQuestion={sharedQuestion} onClearQuestion={onClearQuestion}/>:tab==='comments'?<BrujulaComments key={course.id} course={course} summary={stats?(stats[course.id]||{total:0,yes:0,no:0,neutral:0}):null} onRefreshStats={onRefreshStats}/>:<>
+    <div className="ba-detail-tabs" role="group" aria-label="Ficha"><button type="button" aria-pressed={tab==='groups'} onClick={()=>setTab('groups')}><CarbonIcon name="list"/> Horarios</button><button type="button" className="ba-opinions-tab" aria-pressed={tab==='comments'} onClick={()=>setTab('comments')}><CarbonIcon name="chat"/> Opiniones{stats&&<span className="ba-counter">{stats[course.id]?.total||0}</span>}</button><button type="button" className="ba-questions-tab" aria-pressed={tab==='questions'} onClick={()=>setTab('questions')}><CarbonIcon name="question"/> Preguntas <QuestionCounter stats={questionStats} groupId={course.id}/></button></div>
+    {tab==='questions'?<BrujulaQuestions key={course.id} course={course} sharedQuestion={sharedQuestion} onClearQuestion={onClearQuestion} onRefreshQuestions={onRefreshQuestions}/>:tab==='comments'?<BrujulaComments key={course.id} course={course} summary={stats?(stats[course.id]||{total:0,yes:0,no:0,neutral:0}):null} onRefreshStats={onRefreshStats}/>:<>
     <button type="button" className="ba-opinions-callout" onClick={()=>setTab('comments')}><CarbonIcon name="chat" size={24}/><span><strong>Opiniones de este grupo</strong><small>Opiniones compartidas por materia y docente.</small></span><CarbonIcon name="forward"/></button>
     <button type="button" className="ba-opinions-callout ba-questions-callout" onClick={()=>setTab('questions')}><CarbonIcon name="question" size={24}/><span><strong>Preguntas y respuestas</strong><small>Resuelva dudas con otros estudiantes de esta materia y docente.</small></span><CarbonIcon name="forward"/></button>
     <h3>{course.sections.length===1?'Horario ofertado':'Horarios ofertados ('+course.sections.length+')'}</h3><p className="oa-meta">Al agregar este NRC, se sustituye cualquier otro grupo de la misma clave en su horario.</p>
@@ -97,7 +102,7 @@ function Inspector({course,onSelect,onClose,compact=false,ids,onAdd,onRemove,tab
     </>}
   </aside>
 }
-function MobileInspector({course,onSelect,onClose,ids,onAdd,onRemove,tab,setTab,stats,onRefreshStats,sharedQuestion,onClearQuestion,activityToast,headerDock,onEscape}){
+function MobileInspector({course,onSelect,onClose,ids,onAdd,onRemove,tab,setTab,stats,onRefreshStats,sharedQuestion,onClearQuestion,activityToast,headerDock,onEscape,questionStats,onRefreshQuestions}){
   const dialog=useRef(null)
   const open=Boolean(course)
   useEffect(()=>{
@@ -111,10 +116,10 @@ function MobileInspector({course,onSelect,onClose,ids,onAdd,onRemove,tab,setTab,
   return <dialog ref={dialog} className="oa-mobile-dialog" aria-labelledby="oa-detail-title" onCancel={e=>{e.preventDefault();if(onEscape)onEscape();else onClose()}}>
     {course&&headerDock}
     {course&&activityToast}
-    {course&&<Inspector key={course.id} course={course} onSelect={onSelect} onClose={onClose} compact ids={ids} onAdd={onAdd} onRemove={onRemove} tab={tab} setTab={setTab} stats={stats} onRefreshStats={onRefreshStats} sharedQuestion={sharedQuestion} onClearQuestion={onClearQuestion}/>}
+    {course&&<Inspector key={course.id} course={course} onSelect={onSelect} onClose={onClose} compact ids={ids} onAdd={onAdd} onRemove={onRemove} tab={tab} setTab={setTab} stats={stats} onRefreshStats={onRefreshStats} sharedQuestion={sharedQuestion} onClearQuestion={onClearQuestion} questionStats={questionStats} onRefreshQuestions={onRefreshQuestions}/>}
   </dialog>
 }
-function CourseCards({items,onSelect,ids,stats,compact}){
+function CourseCards({items,onSelect,ids,stats,compact,questionStats}){
  return <div className={'oa-course-cards'+(compact?' oa-mobile-cards':'')}>{items.map(c=>{
  const count=stats?.[c.id]?.total||0
  const picked=offeredGroups.find(g=>g.id===c.id).sections.some(s=>ids.includes(s.nrc))
@@ -127,7 +132,7 @@ function CourseCards({items,onSelect,ids,stats,compact}){
    <span className="oa-card-preview">{c.sections.map(s=><span key={s.nrc}><CarbonIcon name="clock" size={16}/>{daysLabel(s.days)} · {timeLabel(s.time)}{c.sections.length>1?' · NRC '+s.nrc:''}</span>)}<span><CarbonIcon name="user" size={16}/>{first.teacher}</span></span>
    <span className="oa-card-bottom">{c.sections.length===1?'1 horario':c.sections.length+' horarios'}{picked&&<span className="ba-picked-tag"><CarbonIcon name="check" size={16}/> En mi horario</span>}</span>
   </button>
-  <div className="ba-course-actions"><button type="button" onClick={()=>onSelect(c.id,'groups')}><CarbonIcon name="list"/> Grupo</button><button type="button" className="ba-open-opinions" onClick={()=>onSelect(c.id,'comments')}><CarbonIcon name="chat"/> Opiniones{stats&&<span className="ba-counter">{count}</span>}</button><button type="button" className="ba-open-questions" onClick={()=>onSelect(c.id,'questions')}><CarbonIcon name="question"/> Preguntas</button></div>
+  <div className="ba-course-actions"><button type="button" onClick={()=>onSelect(c.id,'groups')}><CarbonIcon name="list"/> Grupo</button><button type="button" className="ba-open-opinions" onClick={()=>onSelect(c.id,'comments')}><CarbonIcon name="chat"/> Opiniones{stats&&<span className="ba-counter">{count}</span>}</button><button type="button" className="ba-open-questions" onClick={()=>onSelect(c.id,'questions')}><CarbonIcon name="question"/> Preguntas <QuestionCounter stats={questionStats} groupId={c.id}/></button></div>
  </article>})}</div>
 }
 const compactQuery='(max-width: 1194px), (pointer: coarse)'
@@ -208,8 +213,47 @@ function HeaderDock({activity,ids,onPlanner,onActivity,active=true,scope='main',
  </div>
 }
 
+function useQuestionCounts(){
+ const [stats,setStats]=useState(null),[refresh,setRefresh]=useState(0)
+ const epoch=useRef(0)
+ useEffect(()=>{
+  if(!questionsEnabled)return
+  let timer,controller,disposed=false
+  async function poll(){
+   if(disposed||document.hidden||controller)return
+   controller=new AbortController()
+   const signal=controller.signal,version=++epoch.current
+   const deadline=window.setTimeout(()=>controller?.abort(),10000)
+   try{
+    const result=await readQuestionStats(signal)
+    if(!disposed&&!signal.aborted&&version===epoch.current)setStats(result)
+   }catch{if(!disposed&&!document.hidden&&version===epoch.current)setStats(null)}
+   finally{
+    window.clearTimeout(deadline)
+    controller=null
+    if(!disposed&&!document.hidden)timer=window.setTimeout(poll,30000)
+   }
+  }
+  function visibility(){
+   window.clearTimeout(timer)
+   if(document.hidden)controller?.abort()
+   else if(!controller)void poll()
+  }
+  document.addEventListener('visibilitychange',visibility)
+  window.addEventListener('online',visibility)
+  void poll()
+  return()=>{disposed=true;window.clearTimeout(timer);controller?.abort();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('online',visibility)}
+ },[refresh])
+ function refreshQuestions(row){
+  epoch.current++
+  if(row)setStats(old=>addQuestionToStats(old,row,groupForNrc))
+  setRefresh(v=>v+1)
+ }
+ return [stats,refreshQuestions]
+}
 export default function Offer2027A(){
  const activity=useCommunityActivity()
+ const [questionStats,onRefreshQuestions]=useQuestionCounts()
  const [compact,setCompact]=useState(()=>typeof window!=='undefined'&&window.matchMedia(compactQuery).matches)
  useEffect(()=>{const m=window.matchMedia(compactQuery);const change=()=>setCompact(m.matches);m.addEventListener('change',change);return()=>m.removeEventListener('change',change)},[])
  const [filters,setFilters]=useState(()=>({...emptyFilters}))
@@ -252,7 +296,7 @@ export default function Offer2027A(){
  function apply(next){setFilters(next);closeCourse();setFiltersOpen(false)}
  const headerScope=filtersOpen?'filters':compact&&current&&view!=='schedule'?'inspector':'main'
  const headerDock=scope=><HeaderDock activity={activity} ids={ids} onPlanner={openPlanner} onActivity={openActivity} active={headerScope===scope} scope={scope} plannerActive={view==='schedule'}/>
- const inspectorProps={course:current,onClose:closeCourse,onSelect:openRelated,ids,onAdd:add,onRemove:remove,tab,setTab,stats,sharedQuestion,onClearQuestion:clearQuestion,onRefreshStats:row=>{statsEpoch.current++;if(row&&current)setStats(old=>addOpinionCount(old,current.id,row.recommendation));setStatsRefresh(v=>v+1)}}
+ const inspectorProps={course:current,onClose:closeCourse,onSelect:openRelated,ids,onAdd:add,onRemove:remove,tab,setTab,stats,questionStats,onRefreshQuestions,sharedQuestion,onClearQuestion:clearQuestion,onRefreshStats:row=>{statsEpoch.current++;if(row&&current)setStats(old=>addOpinionCount(old,current.id,row.recommendation));setStatsRefresh(v=>v+1)}}
  return <main className={'oa-shell ba-touch'+(compact?' oa-compact':'')}>
   {headerDock('main')}
   {!(compact&&current&&view!=='schedule')&&<ActivityToast activity={activity} onOpen={openActivity}/>}
@@ -279,7 +323,7 @@ export default function Offer2027A(){
     {items.length===0?<div className="oa-empty"><CarbonIcon name="search" size={32}/><h2>No hay resultados</h2><p>Pruebe con otros filtros o una búsqueda distinta.</p><button className="oa-button" type="button" onClick={clear}>Limpiar filtros</button></div>:view==='map'?<>
      <div className="oa-map-picker"><label>Área visible en el mapa<select value={activeMapArea||''} onChange={e=>setMapArea(e.target.value)}><option value="all">Todas las materias</option>{mapAreas.map(a=><option key={a} value={a}>{areas[a]}</option>)}</select></label><p>Deslice el mapa, amplíe con dos dedos y toque una materia. Elija todas las materias o un área. Las conexiones representan afinidades temáticas.</p></div>
      <Graph key={JSON.stringify(effectiveFilters)+'|'+query+'|'+compact+'|'+activeMapArea} items={graphItems} selected={selected} onSelect={openCourse} showRelations={showRelations} compact={compact} all={activeMapArea==='all'}/>
-    </>:<CourseCards items={items} onSelect={openCourse} ids={ids} stats={stats} compact={compact}/>}
+    </>:<CourseCards items={items} onSelect={openCourse} ids={ids} stats={stats} compact={compact} questionStats={questionStats}/>}
     {view==='map'&&<p className="oa-legend">Línea discontinua: afinidad temática o clave compartida. No representa un orden de estudio ni prerrequisitos oficiales.</p>}
    </section>
    {compact?<MobileInspector {...inspectorProps} activityToast={<ActivityToast activity={activity} onOpen={openActivity}/>} headerDock={headerDock('inspector')} onEscape={()=>{if(activity.open)activity.close();else closeCourse()}}/>:<div className="oa-inspector-anchor"><Inspector key={current?.id||'empty'} {...inspectorProps}/></div>}
