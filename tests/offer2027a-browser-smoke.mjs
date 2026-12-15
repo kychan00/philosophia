@@ -192,6 +192,13 @@ try{
   assert.equal(await evaluate("!!document.querySelector('.academic-notifications') || !!document.querySelector('link[rel=manifest]')"),false)
   assert.equal(await evaluate("document.querySelector('.oa-top').innerText.includes('PHILOSOPHIA')"),false)
   await noOverflow()
+  await send('Page.navigate',{url:'http://127.0.0.1:4193/philosophia/p.html?q=55655.sJwu8spTQNO0tnKjF0r-CA'})
+  await until(()=>evaluate("!!document.querySelector('dialog[open] .ba-shared-question') && document.querySelector('dialog[open] .ba-questions').dataset.nrc==='55655'"),'enlace corto directo')
+  assert.equal(await evaluate("document.querySelector('meta[property=\\\"og:title\\\"]').content"),'Una pregunta de Filosofía')
+  assert.ok(await evaluate("document.querySelector('meta[property=\\\"og:image\\\"]').content.endsWith('preguntas-preview.png')"))
+  await noOverflow()
+  await click('dialog [aria-label="Cerrar ficha"]')
+  await until(()=>evaluate("location.pathname.endsWith('/brujula.html')&&!location.search.includes('q=')"),'cerrar enlace corto')
 } finally {
   ws?.close()
   browser?.kill('SIGTERM')

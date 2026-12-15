@@ -204,7 +204,7 @@ test('reemplaza otra sección de la misma clave y elimina datos inválidos',()=>
 test('conflictos: mismo día y solapamiento estricto',()=>{assert.equal(conflict({days:'....V.',time:'1100-1350'},{days:'....V.',time:'1300-1400'}),true);assert.equal(conflict({days:'....V.',time:'1100-1350'},{days:'....V.',time:'1350-1400'}),false);assert.equal(conflict({days:'....V.',time:'1100-1350'},{days:'L.I...',time:'1100-1350'}),false)})
 test('persistencia local únicamente y recuperación segura',()=>{const values=new Map();const storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};assert.equal(saveSchedule(storage,['55732','55655']),true);assert.deepEqual(loadSchedule(storage),['55732','55655']);values.set(storageKey,'broken');assert.deepEqual(loadSchedule(storage),[]);assert.equal(saveSchedule({setItem(){throw Error('blocked')}},[]),false)})
 
-import {emptyFilters,filterCourses,activeFilters,summarizeOpinions,offeredGroups,groupForNrc,groupNrcs,communityNrcFilter,parseQuestionLink,questionLink,normalizeTeacher} from '../src/data/brujulaFilters.js'
+import {emptyFilters,filterCourses,activeFilters,summarizeOpinions,offeredGroups,groupForNrc,groupNrcs,communityNrcFilter,parseQuestionLink,questionLink,normalizeTeacher,compactQuestionId,expandQuestionId,shortQuestionLink,questionShareText} from '../src/data/brujulaFilters.js'
 test('filtros combinables: pares de días, intervalos y turno',()=>{
  const run=(f,q='',ids=[],stats=null)=>filterCourses(q,{...emptyFilters,...f},ids,stats)
  assert.equal(run({day:'LI'}).reduce((n,c)=>n+c.sections.length,0),65)
@@ -257,7 +257,7 @@ test('Liberalismo tiene dos tarjetas y opiniones independientes por NRC',()=>{
 import {createQuestionsClient,qaPageSize} from '../src/lib/brujulaQuestions.js'
 test('preguntas y respuestas: endpoint, NRC, hilo, paginación y permisos de payload',async()=>{
  const calls=[]
- const qa=createQuestionsClient('https://example.invalid','public-test',async(url,opts)=>{calls.push({url:new URL(url),opts});return {ok:true,json:async()=>Array.from({length:qaPageSize+1},(_,i)=>({id:String(i)}))}})
+ const qa=createQuestionsClient('https://example.invalid','public-test',async(url,opts)=>{calls.push({url:new URL(url),opts});return {ok:true,json:async()=>opts.method==='POST'?[{id:'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',nrc:JSON.parse(opts.body).nrc,display_name:'Ana',body:'Pregunta de prueba',question_id:JSON.parse(opts.body).question_id,created_at:'2026-12-14T00:00:00Z'}]:Array.from({length:qaPageSize+1},(_,i)=>({id:String(i)}))}})
  const id='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
  const result=await qa.questions('55176',0)
  assert.equal(result.rows.length,qaPageSize);assert.equal(result.more,true)
@@ -268,10 +268,16 @@ test('preguntas y respuestas: endpoint, NRC, hilo, paginación y permisos de pay
  assert.equal(calls[1].url.searchParams.get('nrc'),'eq.55177')
  assert.equal(calls[1].url.searchParams.get('offset'),String(2*qaPageSize))
  const input={name:' Ana ',body:' Pregunta de prueba ',accepted:true,status:'approved'}
- await qa.ask('55176',input)
+ const published=await qa.ask('55176',input)
+ assert.equal(published.id,id)
+ assert.equal(calls[2].opts.headers.Prefer,'return=representation')
+ assert.equal(calls[2].url.searchParams.get('select'),'id,nrc,display_name,body,created_at')
  assert.deepEqual(JSON.parse(calls[2].opts.body),{nrc:'55176',display_name:'Ana',body:'Pregunta de prueba',accepted_rules:true})
- await qa.answer('55176',id,input)
+ const answer=await qa.answer('55176',id,input)
+ assert.equal(answer.question_id,id)
  assert.equal(JSON.parse(calls[3].opts.body).question_id,id)
+ assert.equal(calls[3].opts.headers.Prefer,'return=representation')
+ assert.equal(calls[3].url.searchParams.get('select'),'id,nrc,question_id,display_name,body,created_at')
  await assert.rejects(qa.ask('bad',input));await assert.rejects(qa.answer('55176','bad',input));await assert.rejects(qa.ask('55176',{...input,accepted:false}))
  assert.equal(calls.length,4)
 })
@@ -316,4 +322,48 @@ test('pregunta compartida: URL canónica y lectura exacta sin depender de págin
  assert.equal(JSON.parse(calls[2].opts.body).nrc,'55691')
  await qa.answer('55704',id,{name:'Ana',body:'Respuesta de prueba',accepted:true})
  assert.equal(JSON.parse(calls[3].opts.body).nrc,'55704')
+})
+
+test('enlace corto reversible, compatible y mensaje listo para WhatsApp',()=>{
+ const id='b09c2ef2-ca53-40d3-b4b6-72a3174afe08'
+ const compact=compactQuestionId(id)
+ assert.equal(compact.length,22)
+ assert.equal(expandQuestionId(compact),id)
+ assert.equal(expandQuestionId(compact.slice(0,-1)+'_'),null)
+ assert.equal(expandQuestionId('invalid'),null)
+ const link=shortQuestionLink('https://example.invalid/philosophia/p.html','55655',id)
+ assert.equal(new URL(link).searchParams.get('q'),'55655.'+compact)
+ assert.deepEqual(parseQuestionLink(new URL(link).search),{nrc:'55655',id})
+ assert.deepEqual(parseQuestionLink('?grupo=55655&pregunta='+id),{nrc:'55655',id})
+ assert.equal(parseQuestionLink('?q=55655.invalid'),null)
+ assert.equal(parseQuestionLink('?q=999999.'+compact),null)
+ const text=questionShareText('Estética I','Docente','Recomiendan esta clase?')
+ assert.ok(text.includes('Recomiendan esta clase?')&&text.includes('Estética I')&&text.includes('Docente'))
+ assert.ok(questionShareText('Estética I','Docente','a'.repeat(500)).includes('…'))
+})
+
+test('pregunta sin representación válida no se anuncia como publicada ni se inventa un enlace',async()=>{
+ const qa=createQuestionsClient('https://example.invalid','public-test',async()=>({ok:true,json:async()=>[]}))
+ assert.equal(await qa.ask('55655',{name:'Ana',body:'Pregunta de prueba',accepted:true}),null)
+})
+
+import {createCommentPublisher} from '../src/lib/brujulaComments.js'
+import {confirmedPost,mergePublished,addOpinionCount} from '../src/lib/brujulaPublished.js'
+test('opinión confirmada se devuelve, integra sin duplicar e incrementa el recuento',async()=>{
+ const row={id:'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',nrc:'55691',display_name:'Ana',body:'Opinión de prueba',recommendation:'yes',created_at:'2026-12-14T00:00:00Z'}
+ const calls=[]
+ const publish=createCommentPublisher('https://example.invalid','test',async(url,opts)=>{calls.push({url:new URL(url),opts});return {ok:true,json:async()=>[row]}})
+ assert.deepEqual(await publish('55704',{name:'Ana',body:'Opinión de prueba',recommendation:'yes',accepted:true}),row)
+ assert.equal(calls[0].opts.headers.Prefer,'return=representation')
+ assert.equal(JSON.parse(calls[0].opts.body).nrc,'55691')
+ assert.equal(calls[0].url.searchParams.get('select'),'id,nrc,display_name,body,recommendation,created_at')
+ assert.deepEqual(mergePublished([row],[row]),[row])
+ const second={...row,id:'bbbbbbbb-bbbb-cccc-dddd-eeeeeeeeeeee',created_at:'2026-12-14T00:01:00Z'}
+ assert.deepEqual(mergePublished([row],[second]),[second,row])
+ assert.deepEqual(mergePublished([row],[second],true),[row,second])
+ assert.deepEqual(addOpinionCount({},'55691','yes')['55691'],{total:1,yes:1,no:0,neutral:0})
+ assert.equal(addOpinionCount(null,'55691','yes'),null)
+ assert.equal(confirmedPost([row],{nrc:'55177'}),null)
+ assert.equal(confirmedPost([{...row,id:'fake'}],{nrc:'55691'}),null)
+ await assert.rejects(publish('invalid',{name:'Ana',body:'Opinión de prueba',recommendation:'yes',accepted:true}))
 })

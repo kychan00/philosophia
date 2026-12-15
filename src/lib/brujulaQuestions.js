@@ -1,4 +1,5 @@
 import {communityNrcFilter,groupForNrc} from '../data/brujulaFilters.js'
+import {confirmedPost} from './brujulaPublished.js'
 import {publicSupabaseUrl,publicSupabaseKey} from './brujulaPublicConfig.js'
 const env=import.meta.env||{}
 const live=env.VITE_BRUJULA_COMMENTS_LIVE==='true'
@@ -27,8 +28,11 @@ export function createQuestionsClient(base,key,request=fetch){
   if(!accepted||display_name.length<2||display_name.length>60||message.length<10||message.length>1000)throw Error('Revise el nombre, el texto y la aceptación de reglas.')
   const payload={nrc:questionId===undefined?groupForNrc(nrc).id:nrc,display_name,body:message,accepted_rules:true}
   if(questionId!==undefined)payload.question_id=questionId
-  const res=await request(base+'/rest/v1/brujula_'+(questionId!==undefined?'answers':'questions')+'_2027a',{method:'POST',headers:{...headers,Prefer:'return=minimal'},body:JSON.stringify(payload)})
+  const isAnswer=questionId!==undefined
+  const select='?'+new URLSearchParams({select:isAnswer?'id,nrc,question_id,display_name,body,created_at':'id,nrc,display_name,body,created_at'})
+  const res=await request(base+'/rest/v1/brujula_'+(isAnswer?'answers':'questions')+'_2027a'+select,{method:'POST',headers:{...headers,Prefer:'return=representation'},body:JSON.stringify(payload)})
   if(!res.ok)throw Error('No se pudo enviar. La pregunta puede haber dejado de estar disponible o se alcanzó un límite temporal.')
+  return confirmedPost(await res.json().catch(()=>null),isAnswer?{nrc:payload.nrc,question_id:questionId}:{nrc:payload.nrc})
  }
  async function question(nrc,id,signal){
   valid(nrc,id)

@@ -47,9 +47,32 @@ export function communityNrcFilter(nrc){
  return list.length===1?'eq.'+list[0]:'in.('+list.join(',')+')'
 }
 export const isQuestionId=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+// Compact UUID encoding is reversible, not a secret or authorization token.
+const compactAlphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+export function compactQuestionId(id){
+ if(!isQuestionId(id))throw Error('Pregunta inválida.')
+ const bytes=id.replaceAll('-','').match(/../g).map(x=>parseInt(x,16))
+ let bits=0,value=0,out=''
+ for(const byte of bytes){value=(value<<8)|byte;bits+=8;while(bits>=6){bits-=6;out+=compactAlphabet[(value>>bits)&63]}}
+ if(bits)out+=compactAlphabet[(value<<(6-bits))&63]
+ return out
+}
+export function expandQuestionId(token){
+ if(typeof token!=='string'||!/^[A-Za-z0-9_-]{22}$/.test(token))return null
+ let bits=0,value=0,hex=''
+ for(const ch of token){value=(value<<6)|compactAlphabet.indexOf(ch);bits+=6;if(bits>=8){bits-=8;hex+=((value>>bits)&255).toString(16).padStart(2,'0')}}
+ if(hex.length!==32)return null
+ const id=hex.replace(/^(........)(....)(....)(....)(............)$/,'$1-$2-$3-$4-$5')
+ return compactQuestionId(id)===token?id:null
+}
 export function parseQuestionLink(search){
  const params=new URLSearchParams(search)
- const id=params.get('pregunta'),nrc=params.get('grupo')
+ let id=params.get('pregunta'),nrc=params.get('grupo')
+ if(params.has('q')){
+  const match=/^(\d{4,6})\.([A-Za-z0-9_-]{22})$/.exec(params.get('q'))
+  if(!match)return null
+  nrc=match[1];id=expandQuestionId(match[2])
+ }
  const group=groupForNrc(nrc)
  return isQuestionId(id)&&group?{id,nrc:group.id}:null
 }
@@ -60,6 +83,18 @@ export function questionLink(base,nrc,id){
  url.search='';url.hash=''
  url.searchParams.set('grupo',group.id);url.searchParams.set('pregunta',id)
  return url.href
+}
+export function shortQuestionLink(base,nrc,id){
+ const group=groupForNrc(nrc)
+ if(!group||!isQuestionId(id))throw Error('Pregunta inválida.')
+ const url=new URL(base);url.search='';url.hash=''
+ url.searchParams.set('q',group.id+'.'+compactQuestionId(id))
+ return url.href
+}
+export function questionShareText(name,teacher,body){
+ const text=String(body).trim().replace(/\s+/g,' ')
+ const excerpt=Array.from(text).length>240?Array.from(text).slice(0,237).join('')+'…':text
+ return '💬 '+excerpt+'\n'+name+' · '+teacher+'\nResponde en Horarios FILOSOFIA 2027-A:'
 }
 export function filterCourses(query,f,ids=[],stats=null){
  const chosen=selectedSections(ids)
