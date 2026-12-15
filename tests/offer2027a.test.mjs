@@ -550,7 +550,7 @@ test('opinión guiada exige elección explícita y motivo propio; opcionales no 
  const base={name:'Ana',body:'Me ayudó a comprender el tema.',accepted:true,recommendation:'neutral'}
  const row=await publish('55655',{...base,answers:{retake:'maybe',method:['guided','workshop']}})
  assert.equal(row.recommendation,'neutral')
- assert.equal(row.body,composeOpinionBody(base.body,{retake:'maybe',method:'mixed'}))
+ assert.equal(row.body,composeOpinionBody(base.body,{retake:'maybe',method:['guided','workshop']}))
  assert.equal(calls[0].accepted_rules,true)
  assert.ok(!Object.hasOwn(calls[0],'answers'))
  await publish('55655',{...base,recommendation:'no'})
