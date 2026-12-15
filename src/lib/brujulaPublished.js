@@ -83,3 +83,13 @@ export function activityCounts(events){
  for(const event of events){const category=activityCategory(event);if(Object.hasOwn(counts,category)&&category!=='all')counts[category]++}
  return counts
 }
+
+
+// Unknown or empty counts do not create a bubble. Opinion counts are not grades.
+export function communityBubbles(opinions,questions,readings){
+ return [
+  {tab:'comments',label:'Opiniones',icon:'chat',count:opinions},
+  {tab:'questions',label:'Preguntas',icon:'question',count:questions},
+  {tab:'readings',label:'Lecturas',icon:'book',count:readings},
+ ].filter(b=>Number.isSafeInteger(b.count)&&b.count>0)
+}
