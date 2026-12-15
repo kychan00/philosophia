@@ -4,14 +4,15 @@ import {emptyFilters,teacherOptions,creditOptions,dayOptions,periodOptions,sched
 import CarbonIcon from './CarbonIcon.jsx'
 const options=(list)=>list.map(([id,label])=><option key={id} value={id}>{label}</option>)
 function Field({name,label,value,onChange,children,disabled=false}){return <label className="ba-filter-field">{label}<select name={name} value={value} onChange={e=>onChange(name,e.target.value)} disabled={disabled}>{children}</select></label>}
-export default function BrujulaFilters({filters,query,ids,stats,onApply,onClose}){
+export default function BrujulaFilters({filters,query,ids,stats,onApply,onClose,headerDock,onEscape}){
  const [draft,setDraft]=useState(filters)
  const ref=useRef(null)
  const invalid=Boolean(draft.start&&draft.end&&draft.start>=draft.end)
  const count=invalid?0:filterCourses(query,draft,ids,stats).length
  const change=(name,value)=>setDraft(old=>({...old,[name]:value}))
  useEffect(()=>{const el=ref.current,previous=document.activeElement;el.showModal();return()=>{if(el.open)el.close();if(previous instanceof HTMLElement&&previous.isConnected)previous.focus({preventScroll:true})}},[])
- return <dialog ref={ref} className="ba-filter-dialog" aria-labelledby="ba-filter-title" onCancel={e=>{e.preventDefault();onClose()}}>
+ return <dialog ref={ref} className="ba-filter-dialog" aria-labelledby="ba-filter-title" onCancel={e=>{e.preventDefault();if(onEscape)onEscape();else onClose()}}>
+  {headerDock}
   <div className="ba-filter-head"><div><span>Explorar oferta</span><h2 id="ba-filter-title"><CarbonIcon name="filter"/> Filtros</h2></div><button type="button" className="oa-button ba-icon-button" onClick={onClose} aria-label="Cerrar filtros"><CarbonIcon name="close"/></button></div>
   <form className="ba-filter-form" onSubmit={e=>{e.preventDefault();if(!invalid)onApply(draft)}}>
    <div className="ba-filter-fields">
