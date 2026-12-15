@@ -98,7 +98,7 @@ function Inspector({course,onSelect,onClose,compact=false,ids,onAdd,onRemove,tab
     <p className="oa-meta">Créditos: catálogo curricular de Filosofía. Grupos y horarios: exclusivamente los PDF del Departamento. No indican cupos.</p></>}
   </aside>
 }
-function MobileInspector({course,onSelect,onClose,ids,onAdd,onRemove,tab,setTab,stats,onRefreshStats,sharedQuestion,onClearQuestion,activityToast}){
+function MobileInspector({course,onSelect,onClose,ids,onAdd,onRemove,tab,setTab,stats,onRefreshStats,sharedQuestion,onClearQuestion,activityToast,headerDock,onEscape}){
   const dialog=useRef(null)
   const open=Boolean(course)
   useEffect(()=>{
@@ -109,7 +109,8 @@ function MobileInspector({course,onSelect,onClose,ids,onAdd,onRemove,tab,setTab,
     return()=>{if(el.open)el.close();if(previous instanceof HTMLElement&&previous.isConnected)previous.focus({preventScroll:true})}
   },[open])
   useEffect(()=>{if(open&&dialog.current)dialog.current.scrollTop=0},[open,course?.id])
-  return <dialog ref={dialog} className="oa-mobile-dialog" aria-labelledby="oa-detail-title" onCancel={e=>{e.preventDefault();onClose()}}>
+  return <dialog ref={dialog} className="oa-mobile-dialog" aria-labelledby="oa-detail-title" onCancel={e=>{e.preventDefault();if(onEscape)onEscape();else onClose()}}>
+    {course&&headerDock}
     {course&&activityToast}
     {course&&<Inspector key={course.id} course={course} onSelect={onSelect} onClose={onClose} compact ids={ids} onAdd={onAdd} onRemove={onRemove} tab={tab} setTab={setTab} stats={stats} onRefreshStats={onRefreshStats} sharedQuestion={sharedQuestion} onClearQuestion={onClearQuestion}/>}
   </dialog>
@@ -181,10 +182,10 @@ function useCommunityActivity(){
 }
 function ActivityIcon({event}){return <span className={'ba-activity-icon ba-activity-'+event.kind}><CarbonIcon name={event.kind==='question'?'question':event.kind==='answer'?'reply':event.recommendation==='yes'?'check':event.recommendation==='no'?'minus':'chat'} size={20}/></span>}
 function ActivityAction({event,onOpen}){return <button type="button" className="ba-activity-action" onClick={()=>onOpen(event)}>{event.questionId?'Ver pregunta':'Ver materia'}<CarbonIcon name="forward" size={16}/></button>}
-function ActivityPanel({activity,onOpen}){
+function ActivityPanel({activity,onOpen,panelId}){
  if(!activity.open)return null
- return <section className="ba-activity-panel" id="ba-activity-panel" aria-label="Actividad reciente" onKeyDown={e=>{if(e.key==='Escape'){activity.close();document.querySelector('.ba-activity-bell')?.focus()}}}>
-  <div className="ba-activity-head"><div><strong>Actividad reciente</strong><small>Preguntas, respuestas y opiniones de la comunidad</small></div><button type="button" className="ba-activity-close" aria-label="Cerrar actividad" onClick={()=>{activity.close();document.querySelector('.ba-activity-bell')?.focus()}}><CarbonIcon name="close"/></button></div>
+ return <section className="ba-activity-panel" id={panelId} aria-label="Actividad reciente" onKeyDown={e=>{if(e.key==='Escape'){activity.close();e.currentTarget.closest('.ba-header-dock')?.querySelector('.ba-activity-bell')?.focus()}}}>
+  <div className="ba-activity-head"><div><strong>Actividad reciente</strong><small>Preguntas, respuestas y opiniones de la comunidad</small></div><button type="button" className="ba-activity-close" aria-label="Cerrar actividad" onClick={e=>{activity.close();e.currentTarget.closest('.ba-header-dock')?.querySelector('.ba-activity-bell')?.focus()}}><CarbonIcon name="close"/></button></div>
   {!commentsEnabled?<p className="oa-meta">Actividad no disponible sin conexión al servicio.</p>:activity.error?<p className="oa-meta">No se pudo actualizar la actividad. Se volverá a intentar.</p>:!activity.ready?<p role="status" className="oa-meta">Consultando actividad…</p>:!activity.events.length?<p className="oa-meta">Aún no hay actividad reciente.</p>:null}
   <div className="ba-activity-list">{activity.events.map(event=><article key={event.key} className="ba-activity-row"><ActivityIcon event={event}/><div className="ba-activity-copy"><strong>{activityLabel(event)}</strong><span>{event.course}</span><small>{event.teacher} · {new Date(event.created_at).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'})}</small></div><ActivityAction event={event} onOpen={onOpen}/></article>)}</div>
  </section>
@@ -194,6 +195,17 @@ function ActivityToast({activity,onOpen}){
  const {event,count}=activity.notice
  return <div className="ba-activity-toast" onMouseEnter={()=>activity.setPaused(true)} onMouseLeave={()=>activity.setPaused(false)} onFocus={()=>activity.setPaused(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))activity.setPaused(false)}}>
   <ActivityIcon event={event}/><div className="ba-activity-copy" role="status"><strong>{activityLabel(event)}{count>1?' · +'+(count-1):''}</strong><span>{event.course}</span></div><ActivityAction event={event} onOpen={onOpen}/><button type="button" className="ba-activity-close" aria-label="Cerrar notificación" onClick={activity.dismiss}><CarbonIcon name="close" size={16}/></button>
+ </div>
+}
+
+function HeaderDock({activity,ids,onPlanner,onActivity,active=true,scope='main',plannerActive=false}){
+ const panelId='ba-activity-panel-'+scope
+ return <div className="ba-header-dock">
+  <header className="oa-top"><strong className="ba-tool-name">Horarios FILOSOFIA 2027-A</strong><div className="ba-top-actions">
+   <button type="button" className="ba-activity-bell" title="Actividad reciente" aria-expanded={active&&activity.open} aria-controls={active&&activity.open?panelId:undefined} aria-label={'Actividad reciente'+(activity.unread?', '+activity.unread+' nuevas':'')} onClick={activity.toggle}><CarbonIcon name="bell" size={22}/>{activity.unread>0&&<b className="ba-activity-count">{activity.unread}</b>}</button>
+   <button type="button" className="ba-top-schedule" title="Mi horario" aria-label={'Mi horario ('+ids.length+')'} aria-pressed={plannerActive} onClick={onPlanner}><CarbonIcon name="calendar" size={22}/><span className="ba-top-count">({ids.length})</span></button>
+  </div></header>
+  {active&&<ActivityPanel activity={activity} onOpen={onActivity} panelId={panelId}/>}
  </div>
 }
 
@@ -233,16 +245,17 @@ export default function Offer2027A(){
  function openRelated(id){if(!compact){const target=offeredGroups.find(c=>c.id===id);setFilters({...emptyFilters,area:target.area});setQuery('')}openCourse(id)}
  function add(nrc){setIds(old=>addSection(old,nrc))}
  function remove(nrc){setIds(old=>old.filter(id=>id!==nrc))}
- function openPlanner(){closeCourse();setViewChoice('schedule')}
+ function openPlanner(){activity.close();activity.dismiss();setFiltersOpen(false);closeCourse();setViewChoice('schedule');window.scrollTo({top:0,behavior:'instant'})}
  function browse(){setViewChoice('list')}
  function search(value){setQuery(value);closeCourse()}
  function clear(){setFilters({...emptyFilters});setQuery('');closeCourse()}
  function change(patch){setFilters(old=>({...old,...patch}));closeCourse()}
  function apply(next){setFilters(next);closeCourse();setFiltersOpen(false)}
+ const headerScope=filtersOpen?'filters':compact&&current&&view!=='schedule'?'inspector':'main'
+ const headerDock=scope=><HeaderDock activity={activity} ids={ids} onPlanner={openPlanner} onActivity={openActivity} active={headerScope===scope} scope={scope} plannerActive={view==='schedule'}/>
  const inspectorProps={course:current,onClose:closeCourse,onSelect:openRelated,ids,onAdd:add,onRemove:remove,tab,setTab,stats,sharedQuestion,onClearQuestion:clearQuestion,onRefreshStats:row=>{statsEpoch.current++;if(row&&current)setStats(old=>addOpinionCount(old,current.id,row.recommendation));setStatsRefresh(v=>v+1)}}
  return <main className={'oa-shell ba-touch'+(compact?' oa-compact':'')}>
-  <header className="oa-top"><strong>Horarios FILOSOFIA 2027-A</strong><div className="ba-top-actions"><button type="button" className="ba-activity-bell" aria-expanded={activity.open} aria-controls={activity.open?'ba-activity-panel':undefined} aria-label={'Actividad reciente'+(activity.unread?', '+activity.unread+' nuevas':'')} onClick={activity.toggle}><CarbonIcon name="bell"/><span>Actividad</span>{activity.unread>0&&<b className="ba-activity-count">{activity.unread}</b>}</button><button className="ba-top-schedule" type="button" onClick={openPlanner}><CarbonIcon name="calendar"/> Mi horario ({ids.length})</button></div></header>
-  <ActivityPanel activity={activity} onOpen={openActivity}/>
+  {headerDock('main')}
   {!(compact&&current&&view!=='schedule')&&<ActivityToast activity={activity} onOpen={openActivity}/>}
   <div className="oa-heading"><p>CUCSH · Licenciatura en Filosofía</p><h1>Horarios FILOSOFIA 2027-A</h1><p>{courses.length} materias · {sections.length} NRC oficiales</p></div>
   <div className="ba-disclaimer" role="note"><CarbonIcon name="info"/><div><strong>Proyecto estudiantil independiente · No oficial de la UdeG.</strong> Aquí solo se previsualizan horarios. No registra materias, reserva lugares ni sustituye a SIIAU/LEO.</div></div>
@@ -261,7 +274,7 @@ export default function Offer2027A(){
    {view!=='schedule'&&active.length>0&&<div className="ba-active-filters" aria-label="Filtros activos">{active.map(k=><button type="button" key={k} onClick={()=>change({[k]:emptyFilters[k]})} aria-label={'Quitar filtro '+filterLabel(k,effectiveFilters[k])}>{filterLabel(k,effectiveFilters[k])}<CarbonIcon name="close" size={16}/></button>)}<button type="button" className="ba-clear" onClick={clear}>Limpiar todo</button></div>}
    <div className="oa-viewbar"><div role="group" aria-label="Vista" className="ba-view-tabs"><button type="button" aria-pressed={view==='list'} onClick={()=>setViewChoice('list')}><CarbonIcon name="list"/> Lista</button><button type="button" aria-pressed={view==='map'} onClick={()=>setViewChoice('map')}><CarbonIcon name="map"/> Mapa 2D</button><button type="button" aria-pressed={view==='schedule'} onClick={openPlanner}><CarbonIcon name="calendar"/> Mi horario ({ids.length})</button></div>{view==='map'&&<label><input type="checkbox" checked={showRelations} onChange={e=>setShowRelations(e.target.checked)}/> Conexiones</label>}{view!=='schedule'&&<span className="ba-result-count" aria-live="polite">{new Set(items.map(c=>c.courseId)).size} materias · {items.length} materia-docente · {items.reduce((n,c)=>n+c.sections.length,0)} grupos</span>}</div>
   </div>
-  {filtersOpen&&<BrujulaFilters filters={effectiveFilters} query={query} ids={ids} stats={stats} onApply={apply} onClose={()=>setFiltersOpen(false)}/>}
+  {filtersOpen&&<BrujulaFilters filters={effectiveFilters} query={query} ids={ids} stats={stats} onApply={apply} onClose={()=>{activity.close();setFiltersOpen(false)}} headerDock={headerDock('filters')} onEscape={()=>{if(activity.open)activity.close();else setFiltersOpen(false)}}/>}
   {view==='schedule'?<BrujulaPlanner ids={ids} onRemove={remove} onClear={()=>setIds([])} onBrowse={browse} storageOk={storageOk}/>:<div className="oa-layout">
    <section className="oa-workspace" aria-label="Resultados de búsqueda">
     {items.length===0?<div className="oa-empty"><CarbonIcon name="search" size={32}/><h2>No hay resultados</h2><p>Pruebe con otros filtros o una búsqueda distinta.</p><button className="oa-button" type="button" onClick={clear}>Limpiar filtros</button></div>:view==='map'?<>
@@ -270,7 +283,7 @@ export default function Offer2027A(){
     </>:<CourseCards items={items} onSelect={openCourse} ids={ids} stats={stats} compact={compact}/>}
     {view==='map'&&<p className="oa-legend">Línea discontinua: afinidad temática o clave compartida. No representa un orden de estudio ni prerrequisitos oficiales.</p>}
    </section>
-   {compact?<MobileInspector {...inspectorProps} activityToast={<ActivityToast activity={activity} onOpen={openActivity}/>}/>:<div className="oa-inspector-anchor"><Inspector key={current?.id||'empty'} {...inspectorProps}/></div>}
+   {compact?<MobileInspector {...inspectorProps} activityToast={<ActivityToast activity={activity} onOpen={openActivity}/>} headerDock={headerDock('inspector')} onEscape={()=>{if(activity.open)activity.close();else closeCourse()}}/>:<div className="oa-inspector-anchor"><Inspector key={current?.id||'empty'} {...inspectorProps}/></div>}
   </div>}
   <footer className="oa-footer">Fuente exclusiva: PDF departamentales 2027-A Lunes–Miércoles, Martes–Jueves y Viernes. Créditos: catálogo curricular. No se incluye la oferta anterior de SIIAU. NRC 60662 duplicado en la fuente, contado una sola vez. Solo previsualización, sin cupos en tiempo real.</footer>
  </main>

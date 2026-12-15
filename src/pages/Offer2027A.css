@@ -223,3 +223,22 @@
 .ba-calendar-print{display:none}
 @media(max-width:600px){.ba-calendar-heading{padding:16px 10px 12px;gap:8px}.ba-calendar-heading small{font-size:11px}.ba-calendar-modes button{font-size:12px;padding:6px 8px}.ba-calendar-day{padding:4px 2px 10px;min-height:145px}.ba-calendar-chip{padding:4px 3px}.ba-calendar-chip strong{font-size:11px}.ba-calendar-chip span{font-size:9px}.ba-calendar-day-name{font-size:11px}.ba-calendar-agenda-head{padding:12px 10px 8px}.ba-calendar-details{padding:0 8px 10px}.ba-calendar-detail{grid-template-columns:48px minmax(0,1fr) 44px;gap:5px;padding-left:6px}.ba-calendar-detail-time strong{font-size:13px}.ba-calendar-detail-copy strong{font-size:13px}.ba-calendar-picked{padding:10px}}
 @media print{.ba-calendar-surface,.ba-calendar-timeline,.ba-calendar-empty-state,.ba-activity-panel,.ba-activity-toast,.ba-calendar-picked{display:none!important}.ba-calendar-print{display:block}.ba-calendar-print section{break-inside:avoid}.ba-calendar-print p{font-size:12px}.ba-calendar-planner{background:#fff}}
+
+/* Persistent Carbon shell header: one compact row, including top-layer dialogs. */
+.ba-touch{--ba-header-height:56px}
+.ba-touch .ba-header-dock{position:sticky;top:0;z-index:90;background:#161616;min-width:0;isolation:isolate}
+.ba-touch .ba-header-dock .oa-top{height:var(--ba-header-height);min-height:var(--ba-header-height);padding:0 12px;gap:8px;flex-wrap:nowrap;border-bottom:1px solid #393939}
+.ba-touch .ba-tool-name{min-width:0;flex:1;font-size:14px;line-height:1.2;letter-spacing:0;color:#f4f4f4}
+.ba-touch .ba-header-dock .ba-top-actions{margin-left:0;gap:0;flex-shrink:0;align-self:stretch;align-items:stretch}
+.ba-touch .ba-header-dock .ba-activity-bell,.ba-touch .ba-header-dock .ba-top-schedule{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:48px;padding:0 10px;margin:0;border:0;border-left:1px solid #393939;border-radius:0;background:#161616;color:#f4f4f4}
+.ba-touch .ba-header-dock .ba-top-schedule[aria-pressed=true],.ba-touch .ba-header-dock .ba-activity-bell[aria-expanded=true]{background:#393939;box-shadow:inset 0 -3px #78a9ff}
+.ba-touch .ba-header-dock button:hover{background:#262626}
+.ba-touch .ba-header-dock .ba-top-count{display:inline;color:#c6c6c6;font-size:11px;font-variant-numeric:tabular-nums}
+.ba-touch .ba-header-dock .ba-activity-count{position:absolute;right:3px;top:5px;border:1px solid #161616;min-width:17px;padding:1px 3px;font-size:10px}
+.ba-touch .ba-header-dock .ba-activity-panel{position:absolute;top:100%;right:0;width:min(100%,640px);max-height:min(68dvh,600px);overflow:auto;margin:0;box-shadow:0 8px 24px #00000030}
+.ba-touch .ba-header-dock .ba-activity-list{max-height:min(42dvh,420px)}
+.ba-touch.oa-compact .oa-navigation{top:var(--ba-header-height)}
+.ba-touch .oa-mobile-dialog .oa-inspector-header,.ba-touch .ba-filter-dialog .ba-filter-head{top:var(--ba-header-height)}
+.ba-touch .oa-mobile-dialog .ba-activity-toast{top:var(--ba-header-height)}
+@media(max-width:520px){.ba-touch .ba-header-dock .oa-top{padding:0 8px 0 12px}.ba-touch .ba-tool-name{font-size:13px}.ba-touch .ba-header-dock .ba-top-schedule,.ba-touch .ba-header-dock .ba-activity-bell{padding:0 8px}}
+@media print{.ba-touch .ba-header-dock{display:none!important}.ba-touch.oa-compact .oa-navigation{position:static}}
