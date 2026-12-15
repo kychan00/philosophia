@@ -8,6 +8,8 @@ test('only audited Horarios paths qualify, including the standalone share entry'
  assert.equal(classify([...horariosPaths]),'horarios')
  assert.equal(classify(['src/pages/BrujulaQuestions.jsx','tests/offer2027a.test.mjs']),'horarios')
  assert.equal(classify(['p.html','public/preguntas-preview.png']),'horarios')
+ assert.equal(classify(['src/lib/brujulaReadings.js','src/pages/BrujulaReadings.jsx','tests/offer2027a.test.mjs']),'horarios')
+ assert.equal(classify(['src/pages/BrujulaReadings.jsx','supabase/brujula/07_student_readings.sql']),'full')
 })
 test('mixed, shared, unknown, migration, workflow and empty diffs fail closed',()=>{
  for(const path of ['src/App.jsx','src/index.css','src/components/philosophy/system2d/mobilePerformance.js','package-lock.json','vite.config.js','.github/workflows/quality.yml','scripts/qa-impact.mjs','supabase/brujula/07_new.sql','src/pages/BrujulaFuture.jsx','src/data/tasks.js','tests/brujula-supabase-read-smoke.mjs'])assert.equal(classify(['src/pages/BrujulaQuestions.jsx',path]),'full',path)

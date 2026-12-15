@@ -7,8 +7,8 @@ import {pathToFileURL} from 'node:url'
 export const horariosPaths=new Set([
  'brujula.html','p.html','public/brujula.svg','public/preguntas-preview.png',
  'src/brujula.jsx','src/data/brujulaFilters.js','src/data/brujulaSchedule.js','src/data/offer2027a.js',
- 'src/lib/brujulaComments.js','src/lib/brujulaPublicConfig.js','src/lib/brujulaPublished.js','src/lib/brujulaQuestions.js',
- 'src/pages/BrujulaComments.jsx','src/pages/BrujulaFilters.jsx','src/pages/BrujulaPlanner.jsx','src/pages/BrujulaQuestions.jsx',
+ 'src/lib/brujulaComments.js','src/lib/brujulaPublicConfig.js','src/lib/brujulaPublished.js','src/lib/brujulaQuestions.js','src/lib/brujulaReadings.js',
+ 'src/pages/BrujulaComments.jsx','src/pages/BrujulaFilters.jsx','src/pages/BrujulaPlanner.jsx','src/pages/BrujulaQuestions.jsx','src/pages/BrujulaReadings.jsx',
  'src/pages/CarbonIcon.jsx','src/pages/Offer2027A.css','src/pages/Offer2027A.jsx',
  'tests/offer2027a.test.mjs','tests/offer2027a-browser-smoke.mjs','docs/brujula-academica.md',
 ])
