@@ -1,17 +1,51 @@
 import {useEffect,useState,useRef} from 'react'
 import CarbonIcon from './CarbonIcon.jsx'
-import {commentsEnabled,readComments,submitComment,opinionQuestions,composeOpinionBody,opinionBodyLimit,toggleOpinionMethod} from '../lib/brujulaComments.js'
+import {commentsEnabled,readComments,submitComment,opinionQuestions,composeOpinionBody,opinionBodyLimit,toggleOpinionMethod,preparationLimit,searchPreparation,resolvePreparation,movePreparation,parseOpinionPreparation} from '../lib/brujulaComments.js'
+import {weekdays,formatTime} from '../data/brujulaSchedule.js'
 import {mergePublished} from '../lib/brujulaPublished.js'
 const labels={yes:'Sí la recomienda',no:'No la recomienda',neutral:'Sin recomendación'}
+
+function PreparationCard({section}){
+ return <div className="ba-prep-info"><strong>{section.name}</strong><small><CarbonIcon name="clock" size={14}/> {weekdays.filter(([day])=>section.days.includes(day)).map(([,name])=>name).join(' y ')} · {formatTime(section.time)}</small><small><CarbonIcon name="user" size={14}/> {section.teacher}</small><small>NRC {section.nrc}</small></div>
+}
+function PreparationPath({route,course,onChange,disabled=false}){
+ return <ol className="ba-prep-path">
+  {route.map((section,index)=><li key={section.nrc}><span className="ba-prep-step">{index+1}</span><div className="ba-prep-node"><PreparationCard section={section}/>{onChange&&<div className="ba-prep-controls">
+   <button type="button" className="oa-button" aria-label={'Subir '+section.name} disabled={disabled||index===0} onClick={()=>onChange(movePreparation(route.map(s=>s.nrc),index,-1))}>↑</button>
+   <button type="button" className="oa-button" aria-label={'Bajar '+section.name} disabled={disabled||index===route.length-1} onClick={()=>onChange(movePreparation(route.map(s=>s.nrc),index,1))}>↓</button>
+   <button type="button" className="oa-button" aria-label={'Quitar '+section.name} disabled={disabled} onClick={()=>onChange(route.filter(s=>s.nrc!==section.nrc).map(s=>s.nrc))}><CarbonIcon name="close" size={16}/></button>
+  </div>}</div></li>)}
+  <li className="ba-prep-destination"><span className="ba-prep-step"><CarbonIcon name="check" size={16}/></span><div className="ba-prep-node"><small>Materia de destino</small><strong>{course.name}</strong></div></li>
+ </ol>
+}
+function PreparationEditor({course,value,onChange,disabled}){
+ const [query,setQuery]=useState('')
+ const route=resolvePreparation(value,course.id)
+ const results=searchPreparation(query,course.id,value)
+ return <details className="ba-review-optional ba-preparation-editor">
+  <summary><span>Materias que recomienda cursar antes</span><small>Opcional · {route.length} de {preparationLimit} materias</small></summary>
+  <div className="ba-prep-content">
+   <p className="oa-meta">Sugiera una ruta desde los conocimientos básicos hasta esta materia. Es una recomendación estudiantil, no un requisito oficial del plan de estudios.</p>
+   <label>Buscar materia, profesor o NRC<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ej. Filosofía de…" disabled={disabled||value.length>=preparationLimit}/></label>
+   {query.trim().length>=2&&<div className="ba-prep-results" aria-label="Materias encontradas">{results.length?results.map(section=><button type="button" key={section.nrc} className="ba-prep-result" disabled={disabled} onClick={()=>{onChange([...value,section.nrc]);setQuery('')}}><PreparationCard section={section}/><CarbonIcon name="add" size={20}/></button>):<p className="oa-meta">{value.length>=preparationLimit?'Se alcanzó el máximo de materias.':'No se encontraron otros grupos para esa búsqueda.'}</p>}</div>}
+   {route.length>0&&<><strong>Orden recomendado · de primero a último</strong><PreparationPath route={route} course={course} onChange={onChange} disabled={disabled}/></>}
+  </div>
+ </details>
+}
+function OpinionBody({row,course}){
+ const {text,route}=parseOpinionPreparation(row.body,row.nrc)
+ return <><p>{text}</p>{route.length>0&&<section className="ba-prep-published" aria-label="Ruta de preparación sugerida"><strong>Ruta de preparación sugerida</strong><small>Recomendación estudiantil · No es seriación oficial</small><PreparationPath route={route} course={course}/></section>}</>
+}
+
 export default function BrujulaComments({course,summary,onRefreshStats}){
  const [rows,setRows]=useState([]),[error,setError]=useState(''),[loading,setLoading]=useState(commentsEnabled),[refresh,setRefresh]=useState(0)
  const lock=useRef(false),epoch=useRef(0)
- const [writing,setWriting]=useState(false),[name,setName]=useState(''),[body,setBody]=useState(''),[recommendation,setRecommendation]=useState(''),[answers,setAnswers]=useState({}),[accepted,setAccepted]=useState(false),[sending,setSending]=useState(false),[receipt,setReceipt]=useState('')
+ const [writing,setWriting]=useState(false),[name,setName]=useState(''),[body,setBody]=useState(''),[recommendation,setRecommendation]=useState(''),[answers,setAnswers]=useState({}),[preparation,setPreparation]=useState([]),[accepted,setAccepted]=useState(false),[sending,setSending]=useState(false),[receipt,setReceipt]=useState('')
  useEffect(()=>{if(!commentsEnabled)return;const controller=new AbortController(),version=++epoch.current;readComments(course.id,controller.signal).then(items=>{if(!controller.signal.aborted&&version===epoch.current){setRows(items);setError('')}}).catch(e=>{if(!controller.signal.aborted&&version===epoch.current)setError(e.message)}).finally(()=>{if(!controller.signal.aborted&&version===epoch.current)setLoading(false)});return()=>controller.abort()},[course.id,refresh])
- const composed=composeOpinionBody(body,answers)
+ const composed=composeOpinionBody(body,answers,preparation,course.id)
  const answered=Object.values(answers).filter(value=>Array.isArray(value)?value.length>0:value.trim()).length
  const complete=Boolean(recommendation)&&body.trim().length>=10&&composed.length<=opinionBodyLimit
- async function submit(e){e.preventDefault();if(lock.current)return;lock.current=true;setSending(true);setReceipt('');setError('');try{const row=await submitComment(course.id,{name,body,recommendation,accepted,answers});epoch.current++;if(row)setRows(old=>mergePublished(old,[row]).slice(0,100));setReceipt(row?'¡Opinión publicada!':'Opinión recibida. Consultando la publicación…');setBody('');setRecommendation('');setAnswers({});setAccepted(false);setWriting(false);setLoading(false);setRefresh(v=>v+1);onRefreshStats?.(row)}catch(e){setError(e.message)}finally{lock.current=false;setSending(false)}}
+ async function submit(e){e.preventDefault();if(lock.current)return;lock.current=true;setSending(true);setReceipt('');setError('');try{const row=await submitComment(course.id,{name,body,recommendation,accepted,answers,preparation});epoch.current++;if(row)setRows(old=>mergePublished(old,[row]).slice(0,100));setReceipt(row?'¡Opinión publicada!':'Opinión recibida. Consultando la publicación…');setBody('');setRecommendation('');setAnswers({});setPreparation([]);setAccepted(false);setWriting(false);setLoading(false);setRefresh(v=>v+1);onRefreshStats?.(row)}catch(e){setError(e.message)}finally{lock.current=false;setSending(false)}}
  return <section className="ba-comments" aria-label="Conversación de materia">
  <h3 className="ba-conversation-heading"><CarbonIcon name="chat" size={24}/> Opiniones de este grupo</h3><p className="oa-meta">Opiniones sobre esta materia con este docente, compartidas entre sus horarios; no verificadas. Los nombres son elegidos por quien escribe y no acreditan identidad.</p>
  {!commentsEnabled?<p className="oa-warning">La conversación todavía no está habilitada. El horario sigue funcionando sin conexión a la base de datos.</p>:<>
@@ -31,12 +65,13 @@ export default function BrujulaComments({course,summary,onRefreshStats}){
   <p className="oa-meta">Responda únicamente lo que conozca de primera mano. Puede omitir todas estas preguntas.</p>
   <div className="ba-review-prompts">{opinionQuestions.map((q,index)=>q.multiple?<fieldset className="ba-review-multiple" key={q.id}><legend>{index+3}. {q.question}</legend><small>{q.hint}</small>{q.options.map(([value,label])=><label className="ba-review-check" key={value}><input type="checkbox" checked={(answers[q.id]||[]).includes(value)} onChange={e=>{const checked=e.target.checked;setAnswers(old=>({...old,[q.id]:toggleOpinionMethod(old[q.id]||[],value,checked)}))}} disabled={sending}/><span>{label}</span></label>)}</fieldset>:<label key={q.id}>{index+3}. {q.question}{q.hint&&<small>{q.hint}</small>}{q.options?<select value={answers[q.id]||''} onChange={e=>setAnswers(old=>({...old,[q.id]:e.target.value}))} disabled={sending}><option value="">Sin responder</option>{q.options.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>:<textarea rows={3} maxLength={q.maxLength} value={answers[q.id]||''} onChange={e=>setAnswers(old=>({...old,[q.id]:e.target.value}))} disabled={sending} placeholder="Autor, título o capítulos que le habrían ayudado"/>}</label>)}</div>
  </details>
+ <PreparationEditor course={course} value={preparation} onChange={setPreparation} disabled={sending}/>
  <small className="ba-review-length" aria-live="polite">{composed.length}/{opinionBodyLimit} caracteres de la publicación completa</small>
- {composed.length>opinionBodyLimit&&<p className="oa-warning" role="status">Reduzca el motivo o las respuestas opcionales para publicar. No se recortará su texto.</p>}
+ {composed.length>opinionBodyLimit&&<p className="oa-warning" role="status">Reduzca el motivo, las respuestas opcionales o la ruta para publicar. No se recortará su texto.</p>}
  <label className="ba-consent"><input type="checkbox" required checked={accepted} onChange={e=>setAccepted(e.target.checked)}/> Acepto las reglas y entiendo que mi opinión y recomendación serán públicas.</label>
  <button className="ba-primary" type="submit" disabled={sending||!accepted||!complete}>{sending?'Enviando…':'Publicar opinión'}</button>
  </form>}
- {loading&&rows.length===0?<p role="status">Cargando opiniones…</p>:error&&rows.length===0?<p>No se pudo consultar la conversación. Use Actualizar.</p>:rows.length===0?<div className="ba-community-empty"><CarbonIcon name="chat" size={32}/><strong>Sea la primera persona en compartir su experiencia.</strong></div>:<div className="ba-feed">{rows.map(row=><article key={row.id} className="ba-message"><div><CarbonIcon name="user"/><strong>{row.display_name}</strong><span className={'ba-vote ba-vote-'+row.recommendation}><CarbonIcon name={row.recommendation==='yes'?'check':row.recommendation==='no'?'close':'minus'} size={16}/>{labels[row.recommendation]}</span></div><p>{row.body}</p><small>{new Date(row.created_at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</small></article>)}</div>}
+ {loading&&rows.length===0?<p role="status">Cargando opiniones…</p>:error&&rows.length===0?<p>No se pudo consultar la conversación. Use Actualizar.</p>:rows.length===0?<div className="ba-community-empty"><CarbonIcon name="chat" size={32}/><strong>Sea la primera persona en compartir su experiencia.</strong></div>:<div className="ba-feed">{rows.map(row=><article key={row.id} className="ba-message"><div><CarbonIcon name="user"/><strong>{row.display_name}</strong><span className={'ba-vote ba-vote-'+row.recommendation}><CarbonIcon name={row.recommendation==='yes'?'check':row.recommendation==='no'?'close':'minus'} size={16}/>{labels[row.recommendation]}</span></div><OpinionBody row={row} course={course}/><small>{new Date(row.created_at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</small></article>)}</div>}
  </>}
  </section>
 }

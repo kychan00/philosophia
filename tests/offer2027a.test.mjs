@@ -574,3 +574,50 @@ test('dinámica de clase: varias modalidades, orden estable, sin duplicados y no
  assert.throws(()=>composeOpinionBody('Motivo válido',{method:['unknown','lecture']}),/Respuesta no válida/)
  assert.throws(()=>composeOpinionBody('Motivo válido',{method:['inventado']}),/Respuesta no válida/)
 })
+
+import {searchPreparation,resolvePreparation,movePreparation,parseOpinionPreparation,preparationLimit} from '../src/lib/brujulaComments.js'
+test('ruta de preparación: busca por título, código, NRC y docente con acentos y números romanos',()=>{
+ const target='55655'
+ const results=searchPreparation('Filosofía de',target)
+ assert.ok(results.length>0&&results.length<=8)
+ assert.ok(results.every(s=>s.name&&s.teacher&&s.days&&s.time))
+ assert.ok(searchPreparation('lógica 2',target).some(s=>s.nrc==='60407'||s.nrc==='55107'))
+ assert.ok(searchPreparation('55732',target).some(s=>s.nrc==='55732'))
+ assert.ok(searchPreparation('Grajeda',target).every(s=>s.teacher.includes('GRAJEDA')))
+ assert.equal(searchPreparation('estética i','55655').some(s=>s.nrc==='55655'),false)
+ assert.equal(searchPreparation('lógica 1',target,['55101']).some(s=>s.code==='FI107'),false)
+ assert.deepEqual(searchPreparation('f',target),[])
+})
+test('ruta de preparación: orden, reordenamiento, integridad y compatibilidad textual',()=>{
+ const target='56035',ids=['55101','60407']
+ const route=resolvePreparation(ids,target)
+ assert.deepEqual(route.map(s=>s.nrc),ids)
+ assert.deepEqual(movePreparation(ids,1,-1),['60407','55101'])
+ assert.deepEqual(movePreparation(ids,0,-1),ids)
+ assert.throws(()=>resolvePreparation(['55101','60402'],target),/repetida/)
+ assert.throws(()=>resolvePreparation(['56034'],target),/repetida/)
+ assert.throws(()=>resolvePreparation(['999999'],target),/inválida/)
+ assert.throws(()=>resolvePreparation(Array(preparationLimit+1).fill('55101'),target),/inválida/)
+ const reason='Una opinión anterior.'
+ assert.equal(composeOpinionBody(reason),reason)
+ const body=composeOpinionBody(reason,{retake:'yes'},ids,target)
+ const parsed=parseOpinionPreparation(body,target)
+ assert.equal(parsed.text,composeOpinionBody(reason,{retake:'yes'}))
+ assert.deepEqual(parsed.route.map(s=>s.nrc),ids)
+ const tampered=body.replace('NRC 55101','NRC 999999')
+ assert.deepEqual(parseOpinionPreparation(tampered,target),{text:tampered,route:[]})
+ assert.deepEqual(parseOpinionPreparation(reason,target),{text:reason,route:[]})
+})
+test('publicación de ruta preserva cuerpo legible y no escribe columnas nuevas',async()=>{
+ let payload
+ const publish=createCommentPublisher('https://example.invalid','test',async(url,opts)=>{
+  payload=JSON.parse(opts.body)
+  return {ok:true,json:async()=>[{...payload,id:'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',created_at:'2026-12-15T00:00:00Z'}]}
+ })
+ const base={name:'Ana',body:'Recomiendo conocer lógica antes.',recommendation:'yes',accepted:true,preparation:['55101','60407']}
+ const row=await publish('56035',base)
+ assert.deepEqual(parseOpinionPreparation(row.body,'56035').route.map(s=>s.nrc),base.preparation)
+ assert.equal(Object.hasOwn(payload,'preparation'),false)
+ await assert.rejects(publish('56035',{...base,preparation:['56034']}))
+ await assert.rejects(publish('56035',{...base,body:'x'.repeat(1000)}))
+})
