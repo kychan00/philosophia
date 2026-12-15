@@ -396,3 +396,17 @@ test('actividad: histórico inicial silencioso, novedades una sola vez y sin rev
  const removed=advanceActivity(tie.cursor,[old]);assert.deepEqual(removed.fresh,[]);assert.equal(removed.cursor.watermark,tie.cursor.watermark)
  const returned=advanceActivity(removed.cursor,[same,next,old]);assert.deepEqual(returned.fresh,[])
 })
+
+import {scheduleColor,schedulePalette,scheduleWeek} from '../src/data/brujulaSchedule.js'
+test('calendario recurrente: orden cronológico, colores estables y sábado solo si corresponde',()=>{
+ const groups=[{nrc:'2',code:'FI203',days:'L.I...',time:'1900-2025'},{nrc:'1',code:'FI196',days:'L...V.',time:'1100-1350'}]
+ const week=scheduleWeek(groups)
+ assert.deepEqual(week.map(d=>d.day),['L','M','I','J','V'])
+ assert.deepEqual(week[0].groups.map(s=>s.nrc),['1','2'])
+ assert.deepEqual(week[1].groups,[])
+ assert.equal(week[2].groups[0].nrc,'2')
+ assert.deepEqual(scheduleColor('FI203'),scheduleColor('FI203'))
+ assert.ok(schedulePalette.includes(scheduleColor('FI203')))
+ assert.equal(scheduleWeek([...groups,{nrc:'3',code:'FI1',days:'.....S',time:'0800-0900'}]).at(-1).day,'S')
+ assert.equal(scheduleWeek([]).length,5)
+})
