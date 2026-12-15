@@ -263,3 +263,14 @@
 .ba-activity-row[data-activity-kind=recommendation]:has(.ba-activity-recommendation-no){border-inline-start-color:#da1e28}
 .ba-activity-row[data-activity-kind=opinion]{border-inline-start:3px solid #8d8d8d}
 @media(max-width:420px){.ba-touch .ba-activity-filters{padding:8px;gap:3px}.ba-touch .ba-activity-filters button{padding:5px 7px;font-size:12px}}
+
+/* Student readings: independent amber lane, roomy action grid for all cards. */
+.ba-touch .ba-detail-tabs,.ba-touch .ba-course-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ba-touch .ba-detail-tabs .ba-readings-tab,.ba-touch .ba-course-actions .ba-open-readings{background:#fcf4d6;color:#684e00;border-bottom-color:#f1c21b}
+.ba-touch .ba-detail-tabs .ba-readings-tab[aria-pressed=true]{background:#f9e7a2;color:#513d00;border-bottom-color:#a56a00;font-weight:600}
+.ba-reading-disclaimer{display:flex;align-items:flex-start;gap:8px;background:#fcf4d6;border-left:3px solid #a56a00;padding:12px;color:#513d00}
+.ba-reading-disclaimer .ba-icon{flex:none}.ba-reading-disclaimer p{margin:0;font-size:13px;line-height:1.5}
+.ba-reading-card{background:#f4f4f4;border:1px solid #e0e0e0;border-left:3px solid #a56a00;padding:12px;min-width:0;overflow-wrap:anywhere}
+.ba-reading-title{display:flex;align-items:flex-start;gap:10px;color:#684e00}.ba-reading-title .ba-icon{flex:none}
+.ba-reading-title strong,.ba-reading-title span{display:block}.ba-reading-title strong{color:#161616;font-size:16px}.ba-reading-title span{font-size:13px;color:#525252;margin-top:3px}
+.ba-reading-card>p{white-space:pre-wrap;margin:12px 0}.ba-reading-form{margin-top:12px}
