@@ -7,6 +7,8 @@ on:
       - 'release/**'
       - 'feat/teoria-critica-protocolo-arte-20261128'
   workflow_dispatch:
+  schedule:
+    - cron: '0 9 * * 0' # Weekly full QA, Sunday 03:00 Guadalajara (UTC-6)
 
 permissions:
   contents: read
@@ -22,6 +24,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
 
       - name: Setup Node
         uses: actions/setup-node@v6
@@ -32,82 +36,121 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Determine QA impact
+        id: impact
+        env:
+          QA_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/qa-impact.mjs
+
+      - name: Validate impact selector
+        run: node --test tests/qa-impact.test.mjs
+
+      - name: Validate Horarios unit tests (focused)
+        if: steps.impact.outputs.scope == 'horarios'
+        run: node --test tests/offer2027a.test.mjs
+
       - name: Validate 2D invariants
+        if: steps.impact.outputs.scope != 'horarios'
         run: npm run test:2d
 
       - name: Validate editorial pilot
+        if: steps.impact.outputs.scope != 'horarios'
         run: npm run test:editorial
 
       - name: Validate dialectical archive and source integrity
+        if: steps.impact.outputs.scope != 'horarios'
         run: node --test tests/critical-art-protocol.test.mjs tests/critical-closure.test.mjs tests/critical-dialectical-archive.test.mjs tests/critical-class18-thematic.test.mjs tests/critical-theory-image-licensing.test.mjs tests/critical-class18-section-study.test.mjs tests/critical-class20-study.test.mjs tests/critical-class25-study.test.mjs tests/critical-class27-study.test.mjs tests/critical-class01sep-study.test.mjs tests/critical-class03sep-study.test.mjs tests/critical-class10sep-study.test.mjs tests/critical-class17sep-study.test.mjs tests/critical-class22sep-study.test.mjs tests/critical-class24sep-study.test.mjs tests/critical-class15oct-study.test.mjs tests/critical-class20oct-study.test.mjs tests/critical-class22oct-study.test.mjs tests/critical-theory-29oct.test.mjs
 
       - name: Lint dialectical archive
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/data/criticalArtProtocol.js src/pages/CriticalArtProtocol.jsx tests/critical-art-protocol.test.mjs src/data/criticalClosure.js src/pages/CriticalTheoryClosure.jsx tests/critical-closure.test.mjs tests/critical-closure-browser-smoke.mjs src/data/dialecticalArchive.js src/data/critical18Themes.js src/data/critical18Sections.js src/data/critical20Themes.js src/data/critical20Sections.js src/data/critical25Themes.js src/data/critical25Sections.js src/data/critical25Image.js src/data/critical27Themes.js src/data/critical27Sections.js src/data/critical27Image.js src/data/critical01SepThemes.js src/data/critical01SepSections.js src/data/critical01SepImage.js src/data/critical03SepThemes.js src/data/critical03SepSections.js src/data/critical03SepImage.js src/data/critical10SepThemes.js src/data/critical10SepSections.js src/data/critical10SepImage.js src/data/critical17SepThemes.js src/data/critical17SepSections.js src/data/critical17SepImage.js src/data/critical22SepThemes.js src/data/critical22SepSections.js src/data/critical22SepImage.js src/data/critical24SepThemes.js src/data/critical24SepSections.js src/data/critical24SepSourceSections.js src/data/critical24SepImage.js src/data/critical15OctThemes.js src/data/critical15OctSections.js src/data/critical15OctSourceSections.js src/data/critical15OctImage.js src/data/critical20OctThemes.js src/data/critical20OctSections.js src/data/critical20OctSourceSections.js src/data/critical20OctImage.js src/data/criticalTheoryImages.js src/components/critical/Critical18ThematicAtlas.jsx src/components/critical/Critical18SectionStudy.jsx src/components/critical/Critical20ThematicAtlas.jsx src/components/critical/Critical20SectionStudy.jsx src/components/critical/Critical25ThematicAtlas.jsx src/components/critical/Critical25SectionStudy.jsx src/components/critical/Critical27ThematicAtlas.jsx src/components/critical/Critical27SectionStudy.jsx src/components/critical/Critical01SepThematicAtlas.jsx src/components/critical/Critical01SepSectionStudy.jsx src/components/critical/Critical03SepThematicAtlas.jsx src/components/critical/Critical03SepSectionStudy.jsx src/components/critical/Critical10SepThematicAtlas.jsx src/components/critical/Critical10SepSectionStudy.jsx src/components/critical/Critical17SepThematicAtlas.jsx src/components/critical/Critical17SepSectionStudy.jsx src/components/critical/Critical22SepThematicAtlas.jsx src/components/critical/Critical22SepSectionStudy.jsx src/components/critical/Critical24SepThematicAtlas.jsx src/components/critical/Critical24SepSectionStudy.jsx src/components/critical/Critical15OctThematicAtlas.jsx src/components/critical/Critical15OctSectionStudy.jsx src/components/critical/Critical20OctThematicAtlas.jsx src/components/critical/Critical20OctSectionStudy.jsx src/pages/DialecticalArchive.jsx src/pages/CriticalTheoryClass18Aug.jsx src/pages/CriticalTheoryClass20Aug.jsx src/pages/CriticalTheoryClass25Aug.jsx src/pages/CriticalTheoryClass27Aug.jsx src/pages/CriticalTheoryClass01Sep.jsx src/pages/CriticalTheoryClass03Sep.jsx src/pages/CriticalTheoryClass10Sep.jsx src/pages/CriticalTheoryClass17Sep.jsx src/pages/CriticalTheoryClass22Sep.jsx src/pages/CriticalTheoryClass24Sep.jsx src/pages/CriticalTheoryClass15Oct.jsx src/pages/CriticalTheoryClass20Oct.jsx tests/critical-dialectical-archive.test.mjs tests/critical-class18-thematic.test.mjs tests/critical-class18-section-study.test.mjs tests/critical-class20-study.test.mjs tests/critical-class25-study.test.mjs tests/critical-class27-study.test.mjs tests/critical-class01sep-study.test.mjs tests/critical-class03sep-study.test.mjs tests/critical-class10sep-study.test.mjs tests/critical-class17sep-study.test.mjs tests/critical-class22sep-study.test.mjs tests/critical-class24sep-study.test.mjs tests/critical-class15oct-study.test.mjs tests/critical-class20oct-study.test.mjs tests/critical-theory-image-licensing.test.mjs tests/critical-class18-browser-smoke.mjs tests/critical-class20-browser-smoke.mjs tests/critical-class25-browser-smoke.mjs tests/critical-class27-browser-smoke.mjs tests/critical-class01sep-browser-smoke.mjs tests/critical-class03sep-browser-smoke.mjs tests/critical-class10sep-browser-smoke.mjs tests/critical-class17sep-browser-smoke.mjs tests/critical-class22sep-browser-smoke.mjs tests/critical-class24sep-browser-smoke.mjs tests/critical-class15oct-browser-smoke.mjs tests/critical-class20oct-browser-smoke.mjs src/data/critical22OctThemes.js src/data/critical22OctSections.js src/data/critical22OctSourceSections.js src/data/critical22OctImage.js src/components/critical/Critical22OctThematicAtlas.jsx src/components/critical/Critical22OctSectionStudy.jsx src/pages/CriticalTheoryClass22Oct.jsx tests/critical-class22oct-study.test.mjs tests/critical-class22oct-browser-smoke.mjs src/pages/CriticalTheoryClass29Oct.jsx tests/critical-theory-29oct.test.mjs tests/critical-class29oct-browser-smoke.mjs
 
       - name: Validate library catalogue
+        if: steps.impact.outputs.scope != 'horarios'
         run: node --test tests/library-catalog.test.mjs tests/library-navigation.test.mjs tests/library-timeline.test.mjs tests/library-academic-connections.test.mjs tests/library-governance.test.mjs tests/library-apa.test.mjs tests/library-graph.test.mjs tests/library-class-references.test.mjs
 
       - name: Validate Nava technoscience 2D
+        if: steps.impact.outputs.scope != 'horarios'
         run: node --test tests/nava-technoscience.test.mjs
 
       - name: Lint library source
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/data/libraryCatalog.js src/data/libraryCatalogUtils.js src/pages/PhilosophiaLibrary.jsx src/data/libraryTimelines.js src/data/libraryClassReferences.js src/data/libraryReferenceTimelines.js src/data/classReferences/*.js src/data/libraryAcademicConnections.js src/data/libraryApa.js src/data/libraryApaMetadata.js src/data/libraryGraph.js src/pages/LibraryCartography.jsx
 
       - name: Lint Lukács ontology system
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/data/lukacsOntologySystem.js src/components/lukacs/LukacsOntologyNode.jsx src/pages/LukacsOntologySystem.jsx tests/lukacs-ontology-system.test.mjs tests/lukacs-ontology-browser-smoke.mjs
 
       - name: Lint Methods 19 October system
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/pages/MethodsClass19Oct.jsx tests/methods-class-19oct.test.mjs
 
       - name: Lint Methods 21 October system
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/pages/MethodsClass21Oct.jsx tests/methods-class-21oct.test.mjs tests/methods-class21-browser-smoke.mjs
 
       - name: Lint phenomenology projection system
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/pages/MethodsPhenomenologySystem2D.jsx tests/methods-phenomenology-system2d.test.mjs tests/methods-phenomenology-browser-smoke.mjs
 
       - name: Lint Analytic Philosophy 19 October class
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/pages/AnalyticClass19Oct.jsx src/data/glockClass19Oct.js tests/analytic-class-19oct.test.mjs tests/analytic-class19-browser-smoke.mjs
 
       - name: Lint Nava 2D and source model
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/pages/NavaTechnoscienceSystem.jsx src/data/navaTechnoscience2026.js tests/nava-technoscience.test.mjs tests/nava-technoscience-browser-smoke.mjs
 
       - name: Lint Marx Bloch Feuerbach independent atlas
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/data/marxHegelThreeReadings.js src/pages/MarxHegelThreeReadingsSystem.jsx tests/marx-hegel-three-readings-system.test.mjs tests/marx-hegel-three-readings-browser-smoke.mjs
 
       - name: Lint Hartmann functional browser test
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint tests/hartmann-chapter1-browser-smoke.mjs
 
       - name: Lint mobile 2D survival regression
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/components/philosophy/system2d/mobilePerformance.js tests/system2d-mobile-performance.test.mjs tests/system2d-mobile-survival-browser-smoke.mjs
 
       - name: Validate Café Filosófico 05 editorial data
+        if: steps.impact.outputs.scope != 'horarios'
         run: node --test tests/cafe-redes-sociales.test.mjs
 
       - name: Lint Café Filosófico 05
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/pages/CafeRedesSocialesEvent.tsx tests/cafe-redes-sociales.test.mjs tests/cafe-redes-sociales-browser-smoke.mjs
 
       - name: Validate Ontología II class 4 November
+        if: steps.impact.outputs.scope != 'horarios'
         run: node --test tests/ontologia-class-04nov.test.mjs
 
       - name: Lint Ontología II class 4 November
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/pages/OntologiaClass04Nov.jsx tests/ontologia-class-04nov.test.mjs tests/ontologia-class04nov-browser-smoke.mjs
 
       - name: Validate Ontología II class 9 November
+        if: steps.impact.outputs.scope != 'horarios'
         run: node --test tests/ontologia-class-09nov.test.mjs
 
       - name: Lint Ontología II class 9 November
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/pages/OntologiaClass09Nov.jsx tests/ontologia-class-09nov.test.mjs tests/ontologia-class09nov-browser-smoke.mjs
 
       - name: Lint Séneca firmness 2D
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/data/senecaFirmnessSystem.js src/pages/SenecaFirmnessSystem.jsx tests/seneca-firmness-2d.test.mjs tests/seneca-firmness-browser-smoke.mjs tests/seneca-firmness-production-smoke.mjs
 
       - name: Lint Nietzsche canonical 2D
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/data/nietzscheTruthSystem24to33.js src/data/nietzscheTruthSystem33to37.js src/data/nietzscheTruthCrossRelations.js src/data/nietzscheTruthSystem2D.js src/components/nietzsche/NietzscheTruthNode.jsx src/components/nietzsche/NietzscheTruthSystem2D.jsx tests/nietzsche-truth-system-24-33.test.mjs tests/nietzsche-truth-system-33-37.test.mjs tests/nietzsche-cross-relations.test.mjs tests/nietzsche-system2d-canonical.test.mjs tests/nietzsche-system2d-browser-smoke.mjs tests/nietzsche-production-smoke.mjs
 
       - name: Validate art exhibition registry and routes
+        if: steps.impact.outputs.scope != 'horarios'
         run: node --test tests/critical-art-exhibition.test.mjs
 
       - name: Lint art exhibition
+        if: steps.impact.outputs.scope != 'horarios'
         run: npx eslint src/data/criticalArtExhibition.js src/pages/CriticalArtExhibition.jsx src/components/critical/exhibition/ExhibitionIntroduction.jsx src/components/critical/exhibition/ExhibitionResearchProblem.jsx src/components/critical/exhibition/ExhibitionHypothesis.jsx src/components/critical/exhibition/ExhibitionNegativeDialectics.jsx src/components/critical/exhibition/ExhibitionDoubleCharacter.jsx src/components/critical/exhibition/ExhibitionLechowski.jsx src/components/critical/exhibition/ExhibitionNach.jsx src/components/critical/exhibition/ExhibitionGuernica.jsx src/data/criticalArtGuernica.js src/components/critical/exhibition/ExhibitionModernTimes.jsx src/data/criticalArtModernTimes.js src/components/critical/exhibition/ExhibitionSynthesis.jsx src/data/criticalArtSynthesis.js src/data/criticalArtConclusion.js src/components/critical/exhibition/ExhibitionConclusion.jsx src/data/criticalArtVisuals.js src/components/critical/exhibition/ExhibitionArtwork.jsx
 
       - name: Lint oferta 2027-A
@@ -122,120 +165,160 @@ jobs:
         run: node tests/offer2027a-browser-smoke.mjs
 
       - name: Validate historical calendar dates on built artifact
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-theory-29oct-production-smoke.mjs --local
 
       - name: Smoke responsive art exhibition
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-art-exhibition-browser-smoke.mjs
 
       - name: Validate Ontología II class 4 November (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/ontologia-class04nov-browser-smoke.mjs
 
       - name: Validate Ontología II class 9 November (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/ontologia-class09nov-browser-smoke.mjs
 
       - name: Validate Café Filosófico 05 (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/cafe-redes-sociales-browser-smoke.mjs
 
       - name: Validate Ethics class 29 October (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/ethics-class-29oct-browser-smoke.mjs
 
       - name: Validate Ethics class 10 November (wide desktop, desktop, tablet and phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/ethics-class-10nov-browser-smoke.mjs
 
       - name: Validate Ethics final class (wide desktop, desktop, tablet and phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/ethics-class-final-browser-smoke.mjs
 
       - name: Validate Séneca firmness 2D (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/seneca-firmness-browser-smoke.mjs
 
       - name: Validate Nietzsche canonical 2D (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/nietzsche-system2d-browser-smoke.mjs
 
       - name: Validate dialectics presentation isolation (33 slides · desktop and phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/dialectica-presentacion-browser-smoke.mjs
 
       - name: Validate Critical Theory class 18 August (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-class18-browser-smoke.mjs
 
       - name: Validate Critical Theory class 20 August (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-class20-browser-smoke.mjs
 
       - name: Validate Critical Theory class 25 August (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-class25-browser-smoke.mjs
 
       - name: Validate Critical Theory class 27 August (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-class27-browser-smoke.mjs
 
       - name: Validate Critical Theory class 1 September (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-class01sep-browser-smoke.mjs
 
       - name: Validate Critical Theory class 3 September (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-class03sep-browser-smoke.mjs
 
       - name: Validate Critical Theory class 10 September (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-class10sep-browser-smoke.mjs
 
       - name: Validate Critical Theory class 17 September (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-class17sep-browser-smoke.mjs
 
       - name: Validate Critical Theory class 22 September (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-class22sep-browser-smoke.mjs
 
       - name: Validate Critical Theory class 24 September (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-class24sep-browser-smoke.mjs
 
       - name: Validate Critical Theory class 15 October (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-class15oct-browser-smoke.mjs
 
       - name: Validate Critical Theory class 20 October (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-class20oct-browser-smoke.mjs
 
       - name: Validate Critical Theory class 22 October (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-class22oct-browser-smoke.mjs
 
       - name: Validate Critical Theory class 29 October (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-class29oct-browser-smoke.mjs
       - name: Smoke responsive del cierre de Teoría Crítica
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/critical-closure-browser-smoke.mjs
 
       - name: Validate Freud Chapter I 2D and floating folios (desktop, tablet, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/freud-capitulo-i-browser-smoke.mjs
 
       - name: Validate Methods 21 October in Chromium (desktop, iPad and phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/methods-class21-browser-smoke.mjs
 
       - name: Validate phenomenology projection system (desktop, iPad and phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/methods-phenomenology-browser-smoke.mjs
 
       - name: Validate Glock in headless browser (desktop, phone and iPad)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/glock-browser-smoke.mjs
 
       - name: Validate Analytic Philosophy 19 October class in Chromium
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/analytic-class19-browser-smoke.mjs
 
       - name: Validate Kołakowski positivism 2D (desktop, iPad, phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/kolakowski-positivism-browser-smoke.mjs
 
       - name: Validate Nava 2D in Chromium (desktop, phone and iPad)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/nava-technoscience-browser-smoke.mjs
 
       - name: Validate library in headless browser (phone and iPad)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/library-browser-smoke.mjs
 
       - name: Validate Lukács ontology in headless browser (phone and iPad)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/lukacs-ontology-browser-smoke.mjs
 
       - name: Validate Hegel teacher folios in Chromium (tablet)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/hegel-teacher-browser-smoke.mjs
 
       - name: Validate Marx Bloch Feuerbach 2D in Chromium (desktop, phone, iPad)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/marx-hegel-three-readings-browser-smoke.mjs
 
       - name: Validate Hartmann chapter I 2D in Chromium (desktop, tablet and phone)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/hartmann-chapter1-browser-smoke.mjs
 
       - name: Validate legacy 2D survival in Chromium mobile
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/system2d-mobile-survival-browser-smoke.mjs
 
       - name: Validate Café del Agua in Chromium (phone and tablet)
+        if: steps.impact.outputs.scope != 'horarios'
         run: node tests/cafe-agua-browser-smoke.mjs

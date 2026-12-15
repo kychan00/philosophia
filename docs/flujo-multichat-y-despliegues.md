@@ -52,11 +52,19 @@ Poder trabajar desde varias conversaciones en paralelo —biblioteca, clases, ta
 - Las páginas históricas aún no revisadas quedan en estado **pendiente-de-cotejo-de-imágenes**; no afirmar falsamente que todas están adaptadas.
 - Si falta imagen segura o licencia trazable, **no dar la clase por terminada ni publicarla como conforme a la norma**.
 
+## CI selectivo por impacto (etapa inicial)
+
+- `quality.yml` conserva el check obligatorio `validate` y todos los pasos históricos. Detecta el diff íntegro entre el checkout de integración PR y su padre base comprobado; no depende de listas de archivos truncadas ni filtros que omitan el workflow.
+- En PR hacia main que cambien exclusivamente las rutas Horarios auditadas en `scripts/qa-impact.mjs`, se ejecutan pruebas unitarias de oferta, lint del módulo, build general y Chromium responsive (incluidas rutas independiente y de preguntas). El selector también se prueba en cada ejecución. No se omite ninguna validación de Horarios.
+- La suite completa sigue siendo obligatoria para cambios mixtos, rutas no clasificadas, código compartido, dependencias, configuración, workflows, migraciones SQL, releases, ejecuciones manuales y la ejecución semanal (domingo 03:00 Guadalajara, horario aproximado por GitHub). Ante un diff vacío, error de git o padre base distinto, se elige full. No hay bypass manual de las comprobaciones.
+- Biblioteca y clases siguen en full por ahora; la expansión se hará mediante clasificación de dependencias revisada y pruebas de regresión. Se conserva el procedimiento de revisión y despliegue de ambos repositorios.
+- La modificación inicial del propio workflow requiere la suite completa. El check verde se refiere al conjunto seleccionado por el detector, no a pruebas que fueron omitidas. El deploy y las verificaciones de producción existentes no se modifican.
+
 ## Barrera obligatoria antes del merge a producción
 
 - [ ] Cambios delimitados, sin archivos ajenos ni conflictos con otro chat.
 - [ ] PR abierto con base actualizada y código revisado.
-- [ ] Suite de calidad completa verde **sobre la integración final** (no solamente sobre cada feature aislada).
+- [ ] Suite de calidad seleccionada por impacto verde **sobre la integración final**; suite completa obligatoria para release, infraestructura compartida o impacto desconocido.
 - [ ] Notas Obsidian y MOC correspondientes enlazados.
 - [ ] Manifest de lote (PRs, rutas, SHAs, pruebas, exclusiones) en la descripción del PR final.
 - [ ] Tras la fusión, GitHub Pages con resultado `success` y comprobación funcional de la ruta; si no, queda en estado `fusionado-no-publicado`.
