@@ -9,6 +9,7 @@ import BrujulaQuestions from './BrujulaQuestions.jsx'
 import BrujulaFilters from './BrujulaFilters.jsx'
 import CarbonIcon from './CarbonIcon.jsx'
 import {emptyFilters,activeFilters,filterLabel,filterCourses,offeredGroups,parseQuestionLink} from '../data/brujulaFilters.js'
+import {addOpinionCount} from '../lib/brujulaPublished.js'
 import {commentsEnabled,readOpinionStats} from '../lib/brujulaComments.js'
 import './Offer2027A.css'
 
@@ -147,7 +148,8 @@ export default function Offer2027A(){
  const [mapArea,setMapArea]=useState('')
  const [stats,setStats]=useState(null)
  const [statsRefresh,setStatsRefresh]=useState(0)
- useEffect(()=>{if(!commentsEnabled)return;const controller=new AbortController();readOpinionStats(controller.signal).then(s=>{if(!controller.signal.aborted)setStats(s)}).catch(()=>{if(!controller.signal.aborted)setStats(null)});return()=>controller.abort()},[statsRefresh])
+ const statsEpoch=useRef(0)
+ useEffect(()=>{if(!commentsEnabled)return;const controller=new AbortController(),version=++statsEpoch.current;readOpinionStats(controller.signal).then(s=>{if(!controller.signal.aborted&&version===statsEpoch.current)setStats(s)}).catch(()=>{if(!controller.signal.aborted&&version===statsEpoch.current)setStats(null)});return()=>controller.abort()},[statsRefresh])
  const view=viewChoice??'list'
  const effectiveFilters=useMemo(()=>stats?filters:{...filters,opinions:'all',sort:filters.sort==='opinions'?'name':filters.sort},[filters,stats])
  const items=useMemo(()=>filterCourses(query,effectiveFilters,ids,stats),[query,effectiveFilters,ids,stats])
@@ -168,7 +170,7 @@ export default function Offer2027A(){
  function clear(){setFilters({...emptyFilters});setQuery('');closeCourse()}
  function change(patch){setFilters(old=>({...old,...patch}));closeCourse()}
  function apply(next){setFilters(next);closeCourse();setFiltersOpen(false)}
- const inspectorProps={course:current,onClose:closeCourse,onSelect:openRelated,ids,onAdd:add,onRemove:remove,tab,setTab,stats,sharedQuestion,onClearQuestion:clearQuestion,onRefreshStats:()=>setStatsRefresh(v=>v+1)}
+ const inspectorProps={course:current,onClose:closeCourse,onSelect:openRelated,ids,onAdd:add,onRemove:remove,tab,setTab,stats,sharedQuestion,onClearQuestion:clearQuestion,onRefreshStats:row=>{statsEpoch.current++;if(row&&current)setStats(old=>addOpinionCount(old,current.id,row.recommendation));setStatsRefresh(v=>v+1)}}
  return <main className={'oa-shell ba-touch'+(compact?' oa-compact':'')}>
   <header className="oa-top"><strong>Horarios FILOSOFIA 2027-A</strong><button className="ba-top-schedule" type="button" onClick={openPlanner}><CarbonIcon name="calendar"/> Mi horario ({ids.length})</button></header>
   <div className="oa-heading"><p>CUCSH · Licenciatura en Filosofía</p><h1>Horarios FILOSOFIA 2027-A</h1><p>{courses.length} materias · {sections.length} NRC oficiales</p></div>
