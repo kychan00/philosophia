@@ -298,3 +298,26 @@
 .ba-comment-form .ba-review-multiple label.ba-review-check{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;font-weight:400;cursor:pointer}
 .ba-review-check input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#007d79}
 .ba-review-check span{min-width:0;overflow-wrap:anywhere}
+
+/* Preparation route: compact catalogue results, then ordered vertical nodes. */
+.ba-prep-content{padding:12px;display:grid;gap:10px;min-width:0}
+.ba-prep-content>.oa-meta{margin:0}
+.ba-prep-results{display:grid;gap:1px;background:#e0e0e0;border:1px solid #e0e0e0;max-height:320px;overflow:auto}
+.ba-prep-result{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:72px;padding:10px;text-align:left;background:#fff;color:#161616;border:0;cursor:pointer}
+.ba-prep-result:hover,.ba-prep-result:focus-visible{background:#edf5ff}
+.ba-prep-result>.ba-icon{flex:none;color:#0f62fe}
+.ba-prep-info{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.ba-prep-info strong{font-size:12px;line-height:1.35}
+.ba-prep-info small{display:flex;align-items:flex-start;gap:5px;color:#525252;font-size:11px;line-height:1.35}
+.ba-prep-info small .ba-icon{flex:none}
+.ba-prep-path{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:12px;min-width:0}
+.ba-prep-path>li{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;min-width:0}
+.ba-prep-path>li:not(:last-child)::after{content:'';position:absolute;left:11px;top:24px;bottom:-12px;border-left:2px solid #78a9ff}
+.ba-prep-step{position:relative;z-index:1;display:grid;place-items:center;width:24px;height:24px;background:#d0e2ff;color:#0043ce;font-size:12px;font-weight:600}
+.ba-prep-node{border:1px solid #c6c6c6;background:#fff;padding:10px;min-width:0;overflow-wrap:anywhere}
+.ba-prep-controls{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.ba-prep-controls button{min-height:44px;min-width:44px;padding:6px}
+.ba-prep-destination .ba-prep-step{background:#007d79;color:#fff}
+.ba-prep-destination .ba-prep-node{display:grid;gap:4px;border-color:#007d79;background:#d9fbfb;color:#004144;font-size:13px}
+.ba-prep-published{margin:12px 0;border-top:1px solid #c6c6c6;padding-top:12px;min-width:0}
+.ba-prep-published>small{display:block;margin-top:4px}

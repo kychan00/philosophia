@@ -1,4 +1,5 @@
 import {summarizeOpinions,communityNrcFilter,groupForNrc} from '../data/brujulaFilters.js'
+import {sections,normalize} from '../data/offer2027a.js'
 import {confirmedPost,activitySnapshot,activityLimit} from './brujulaPublished.js'
 import {publicSupabaseUrl,publicSupabaseKey} from './brujulaPublicConfig.js'
 const env=import.meta.env||{}
@@ -37,8 +38,60 @@ export function toggleOpinionMethod(current,id,checked){
  if(id==='unknown')return ['unknown']
  return [...new Set([...current.filter(key=>key!=='unknown'),id])]
 }
+
+/* Optional preparation path: exact offered NRCs in student-defined order.
+   Keep the canonical human-readable suffix in the existing public body so
+   old clients and the moderation process can still read the recommendation. */
+export const preparationLimit=5
+const preparationMarker='\n\nRuta de preparación sugerida (no oficial):\n'
+const sectionsByNrc=new Map(sections.map(s=>[s.nrc,s]))
+const searchTerms=value=>normalize(value).replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean).map(word=>({'1':'i','2':'ii','3':'iii','4':'iv','5':'v'}[word]||word))
+export function searchPreparation(query,targetNrc,selected=[]){
+ const words=searchTerms(query)
+ const target=groupForNrc(targetNrc)
+ if(!target||normalize(query).trim().length<2||!words.length||selected.length>=preparationLimit)return []
+ const blocked=new Set([target.courseId,...selected.map(nrc=>groupForNrc(nrc)?.courseId)])
+ return sections.filter(s=>!blocked.has(groupForNrc(s.nrc)?.courseId)).map(s=>{
+  const title=searchTerms(s.name+' '+s.code)
+  const all=[...title,...searchTerms(s.teacher+' '+s.nrc)]
+  if(!words.every(word=>all.some(token=>token.startsWith(word))))return null
+  const rank=words.every(word=>title.some(token=>token.startsWith(word)))?0:1
+  return {s,rank}
+ }).filter(Boolean).sort((a,b)=>a.rank-b.rank||a.s.name.localeCompare(b.s.name,'es')||a.s.time.localeCompare(b.s.time)||a.s.nrc.localeCompare(b.s.nrc)).slice(0,8).map(x=>x.s)
+}
+export function resolvePreparation(nrcs,targetNrc){
+ if(!Array.isArray(nrcs)||nrcs.length>preparationLimit)throw Error('Ruta de preparación inválida.')
+ if(!nrcs.length)return []
+ const target=groupForNrc(targetNrc)
+ if(!target)throw Error('Materia de destino inválida.')
+ const seen=new Set([target.courseId])
+ return nrcs.map(nrc=>{
+  const section=sectionsByNrc.get(nrc),group=groupForNrc(nrc)
+  if(!section||!group||seen.has(group.courseId))throw Error('La ruta contiene una materia repetida o inválida.')
+  seen.add(group.courseId);return section
+ })
+}
+export function movePreparation(nrcs,index,delta){
+ if(!Number.isInteger(index)||![-1,1].includes(delta)||index<0||index>=nrcs.length||index+delta<0||index+delta>=nrcs.length)return nrcs
+ const next=[...nrcs];[next[index],next[index+delta]]=[next[index+delta],next[index]];return next
+}
+function preparationText(route){
+ return route.length?preparationMarker+route.map((s,index)=>(index+1)+'. '+s.name+' (NRC '+s.nrc+')').join('\n'):''
+}
+export function parseOpinionPreparation(body,targetNrc){
+ const index=body.lastIndexOf(preparationMarker)
+ if(index<0)return {text:body,route:[]}
+ const suffix=body.slice(index)
+ const ids=suffix.slice(preparationMarker.length).split('\n').map(line=>/ \(NRC (\d{4,6})\)$/.exec(line)?.[1])
+ try{
+  const route=resolvePreparation(ids,targetNrc)
+  if(route.length&&preparationText(route)===suffix)return {text:body.slice(0,index),route}
+ }catch{/* Preserve legacy or malformed text verbatim. */}
+ return {text:body,route:[]}
+}
+
 export const opinionBodyLimit=1000
-export function composeOpinionBody(reason,answers={}){
+export function composeOpinionBody(reason,answers={},preparation=[],targetNrc){
  if(typeof reason!=='string'||!answers||typeof answers!=='object'||Array.isArray(answers))throw Error('Revise las respuestas.')
  if(Object.keys(answers).some(id=>!opinionQuestions.some(q=>q.id===id)))throw Error('Pregunta no válida.')
  const parts=[]
@@ -61,13 +114,13 @@ export function composeOpinionBody(reason,answers={}){
    parts.push(q.label+': '+value.trim())
   }
  }
- return reason.trim()+(parts.length?'\n\nRespuestas opcionales:\n'+parts.join('\n'):'')
+ return reason.trim()+(parts.length?'\n\nRespuestas opcionales:\n'+parts.join('\n'):'')+preparationText(resolvePreparation(preparation,targetNrc))
 }
 
 export function createCommentPublisher(base,key,request=fetch){
- return async function publish(nrc,{name,body,recommendation,accepted,answers={}}){
+ return async function publish(nrc,{name,body,recommendation,accepted,answers={},preparation=[]}){
   if(!groupForNrc(nrc))throw new Error('NRC inválido.')
-  const display_name=name.trim(),reason=body.trim(),message=composeOpinionBody(reason,answers)
+  const display_name=name.trim(),reason=body.trim(),message=composeOpinionBody(reason,answers,preparation,nrc)
   if(display_name.length<2||display_name.length>60||reason.length<10||message.length>opinionBodyLimit||!['yes','no','neutral'].includes(recommendation)||!accepted)throw new Error('Revise su nombre, motivo, recomendación y aceptación de reglas. El texto completo no puede superar 1000 caracteres.')
   const payload={nrc:groupForNrc(nrc).id,display_name,body:message,recommendation,accepted_rules:true}
   const select=new URLSearchParams({select:'id,nrc,display_name,body,recommendation,created_at'})
