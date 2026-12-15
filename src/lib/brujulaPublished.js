@@ -62,3 +62,24 @@ export function addQuestionToStats(stats,row,resolveGroup){
 export function questionCount(stats,groupId){
  return stats===null||stats===undefined?null:(stats[groupId]?.length||0)
 }
+
+/* A recommendation has an explicit yes/no; a neutral opinion is distinct.
+   The filters describe the existing recent snapshot, not lifetime totals. */
+export const activityFilters=[
+ {id:'all',label:'Todo'},
+ {id:'question',label:'Preguntas'},
+ {id:'recommendation',label:'Recomendaciones'},
+ {id:'answer',label:'Respuestas'},
+ {id:'opinion',label:'Opiniones'},
+]
+export function activityCategory(event){
+ return event.kind==='opinion'&&['yes','no'].includes(event.recommendation)?'recommendation':event.kind
+}
+export function filterActivity(events,filter='all'){
+ return filter==='all'?events:events.filter(event=>activityCategory(event)===filter)
+}
+export function activityCounts(events){
+ const counts={all:events.length,question:0,recommendation:0,answer:0,opinion:0}
+ for(const event of events){const category=activityCategory(event);if(Object.hasOwn(counts,category)&&category!=='all')counts[category]++}
+ return counts
+}
