@@ -466,3 +466,24 @@ test('actividad: filtros distinguen preguntas, respuestas, recomendaciones posit
  assert.deepEqual(activityCounts(events),{all:5,question:1,recommendation:2,answer:1,opinion:1})
  assert.deepEqual(activityCounts([]),{all:0,question:0,recommendation:0,answer:0,opinion:0})
 })
+
+import {createReadingsClient,readingDisclaimer} from '../src/lib/brujulaReadings.js'
+test('lecturas compartidas por materia, sin mezclar títulos con misma clave y confirmación real',async()=>{
+ const calls=[]
+ const row={id:'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',course_id:'FI179:el liberalismo',display_name:'Alumno',title:'Obra de prueba',author:'Autor de prueba',body:'Motivo de prueba válido',created_at:'2026-12-15T00:00:00Z'}
+ const api=createReadingsClient('https://example.invalid','public-test',async(url,opts)=>{calls.push({url:new URL(url),opts});return {ok:true,json:async()=>[row]}})
+ const first=groupForNrc('55176'),second=groupForNrc('55177')
+ assert.equal(first.courseId,second.courseId)
+ assert.notEqual(groupForNrc('55742').courseId,groupForNrc('55743').courseId)
+ assert.equal((await api.read(first.courseId)).rows.length,1)
+ assert.equal(calls[0].url.searchParams.get('course_id'),'eq.'+second.courseId)
+ assert.equal(calls[0].url.searchParams.get('limit'),'21')
+ assert.deepEqual(await api.publish(second.courseId,{name:' Alumno ',title:row.title,author:row.author,body:row.body,accepted:true}),row)
+ assert.equal(calls[1].opts.headers.Prefer,'return=representation')
+ assert.equal(JSON.parse(calls[1].opts.body).course_id,first.courseId)
+ assert.equal(JSON.parse(calls[1].opts.body).display_name,'Alumno')
+ await assert.rejects(api.publish(first.courseId,{name:'Alumno',title:'',author:'A',body:row.body,accepted:true}))
+ await assert.rejects(api.publish(first.courseId,{name:'Alumno',title:'Obra',author:'A',body:row.body,accepted:false}))
+ await assert.rejects(api.read('inventada'))
+ assert.match(readingDisclaimer,/no reemplazan las lecturas que los profesores/)
+})

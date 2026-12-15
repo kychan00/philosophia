@@ -16,3 +16,9 @@ for(const [table,select] of [['brujula_questions_2027a','id,nrc,display_name,bod
  assert.ok(Array.isArray(await r.json()))
 }
 console.log('OK Q&A anonymous read, no writes')
+
+const readingQuery=new URLSearchParams({course_id:'eq.FI179:el liberalismo',select:'id,course_id,display_name,title,author,body,created_at',limit:'1'})
+const readingResponse=await fetch(url+'/rest/v1/brujula_readings_2027a?'+readingQuery,{headers:{apikey:key},signal:AbortSignal.timeout(15000)})
+assert.ok(readingResponse.ok,'Public readings read HTTP '+readingResponse.status)
+assert.ok(Array.isArray(await readingResponse.json()))
+console.log('OK readings anonymous read, no writes')
