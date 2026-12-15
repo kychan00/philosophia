@@ -15,7 +15,7 @@ test('mixed, shared, unknown, migration, workflow and empty diffs fail closed',(
  assert.equal(classify(null),'full')
 })
 test('manual, weekly and release integration always run full',()=>{
- for(const event of ['workflow_dispatch','schedule','push'])assert.equal(classifyImpact({...input,event,paths:['p.html']}),'full')
+ for(const event of ['workflow_dispatch','schedule'])assert.equal(classifyImpact({...input,event,paths:['p.html']}),'full')
  assert.equal(classifyImpact({...input,baseRef:'release/2026-12-14',paths:['p.html']}),'full')
 })
 test('exact base verification and NUL diff; no rename loophole',()=>{
@@ -26,4 +26,24 @@ test('exact base verification and NUL diff; no rename loophole',()=>{
  assert.equal(detectImpact({...input,git:()=>{throw Error('git failed')}}).scope,'full')
  assert.equal(detectImpact({...input,baseSha:'bad',git}).scope,'full')
  assert.equal(detectImpact({...input,git:(cmd,args)=>args[0]==='rev-parse'?sha:'p.html'}).scope,'full')
+})
+
+import {verifyPublicArtifacts,publicArtifacts} from '../scripts/verify-pages-artifact.mjs'
+test('deployment impact requires known successful baseline and exact single parent',()=>{
+ const git=(cmd,args)=>args[0]==='rev-parse'?sha:'brujula.html\0src/pages/Offer2027A.jsx\0'
+ const push={...input,event:'push',git}
+ assert.equal(detectImpact(push).scope,'full')
+ assert.equal(detectImpact({...push,previousVerified:true}).scope,'horarios')
+ assert.equal(detectImpact({...push,previousVerified:true,baseRef:'other'}).scope,'full')
+ assert.equal(detectImpact({...push,previousVerified:true,git:()=> 'b'.repeat(40)}).scope,'full')
+ assert.equal(detectImpact({...push,previousVerified:true,git:(cmd,args)=>args[0]==='rev-parse'?sha:'src/App.jsx\0p.html\0'}).scope,'full')
+ assert.equal(detectImpact({...push,previousVerified:true,git:(cmd,args)=>args[0]==='rev-parse'?sha:'.github/workflows/deploy.yml\0'}).scope,'full')
+})
+test('published artifact check requires exact bytes and checks every entry',async()=>{
+ const visited=[]
+ const read=async p=>Buffer.from(p)
+ const request=async url=>{visited.push(url.pathname);assert.equal(url.searchParams.get('qa'),sha);return new Response('dist/'+url.pathname.split('/').at(-1))}
+ await verifyPublicArtifacts({pageUrl:'https://example.invalid/philosophia/',sha,request,read,wait:async()=>{}})
+ assert.deepEqual(visited,publicArtifacts.map(p=>'/philosophia/'+p))
+ await assert.rejects(verifyPublicArtifacts({pageUrl:'https://example.invalid/philosophia/',sha,request:async()=>new Response('stale'),read,wait:async()=>{},attempts:2}),/differs from build/)
 })

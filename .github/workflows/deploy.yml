@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -26,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
 
       - name: Setup Node
         uses: actions/setup-node@v6
@@ -35,6 +38,29 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Verify previous deployment baseline
+        id: baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          verified=false
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then
+            if runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?per_page=10"); then
+              if printf '%s' "$runs" | jq -e --arg id "$GITHUB_RUN_ID" --arg before "$BEFORE_SHA" '[.workflow_runs[] | select((.id|tostring) != $id)][0] | .head_sha == $before and .head_branch == "main" and .status == "completed" and .conclusion == "success"' >/dev/null; then
+                verified=true
+              fi
+            fi
+          fi
+          echo "verified=$verified" >> "$GITHUB_OUTPUT"
+
+      - name: Determine deployment impact
+        id: impact
+        env:
+          QA_BASE_SHA: ${{ github.event.before }}
+          QA_PREVIOUS_VERIFIED: ${{ steps.baseline.outputs.verified }}
+        run: node scripts/qa-impact.mjs
 
       # Las comprobaciones académicas y los smoke tests de cada
       # sistema 2D se ejecutan en quality.yml (PR/manual).
@@ -48,7 +74,7 @@ jobs:
         run: npm run build
 
       - name: Verify built artifact
-        run: test -s dist/index.html && test -s dist/brujula.html
+        run: test -s dist/index.html && test -s dist/brujula.html && test -s dist/p.html && test -s dist/preguntas-preview.png
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
@@ -62,6 +88,11 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
 
+      - name: Verify deployed public artifacts
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node scripts/verify-pages-artifact.mjs
+
       - name: Verify public Horarios comments API (read-only)
         env:
           VITE_BRUJULA_SUPABASE_URL: ${{ vars.BRUJULA_SUPABASE_URL }}
@@ -69,31 +100,37 @@ jobs:
         run: node tests/brujula-supabase-read-smoke.mjs
 
       - name: Verify public Séneca axial route
+        if: steps.impact.outputs.scope != 'horarios'
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node tests/seneca-firmness-production-smoke.mjs "${PAGE_URL}#/semestre/5/etica/seneca/firmeza-del-sabio/sistema-2d"
 
       - name: Verify public Kołakowski route
+        if: steps.impact.outputs.scope != 'horarios'
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node tests/kolakowski-production-smoke.mjs "${PAGE_URL}#/tareas/ontologia-ii/kolakowski-positivismo"
 
       - name: Verify public Nietzsche route
+        if: steps.impact.outputs.scope != 'horarios'
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node tests/nietzsche-production-smoke.mjs "${PAGE_URL}#/tareas/ontologia-ii/nietzsche-verdad-metafisica"
 
       - name: Verify public art exhibition (10 chapters)
+        if: steps.impact.outputs.scope != 'horarios'
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node tests/critical-art-exhibition-browser-smoke.mjs "${PAGE_URL}"
 
       - name: Verify public Teoría Crítica 29 October and calendar
+        if: steps.impact.outputs.scope != 'horarios'
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node tests/critical-theory-29oct-production-smoke.mjs "${PAGE_URL}"
 
       - name: Verify public Ethics final class and exam
+        if: steps.impact.outputs.scope != 'horarios'
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node tests/ethics-class-final-production-smoke.mjs "${PAGE_URL}#/semestre/5/etica/clase/ultima-clase"

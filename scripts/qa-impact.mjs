@@ -13,13 +13,13 @@ export const horariosPaths=new Set([
  'tests/offer2027a.test.mjs','tests/offer2027a-browser-smoke.mjs','docs/brujula-academica.md',
 ])
 export function classifyImpact({event,baseRef,paths}){
- if(event!=='pull_request')return 'full'
+ if(!['pull_request','push'].includes(event))return 'full'
  if(baseRef!=='main')return 'full'
  if(!Array.isArray(paths)||!paths.length)return 'full'
  return paths.every(path=>horariosPaths.has(path))?'horarios':'full'
 }
-export function detectImpact({event,baseRef,baseSha,git=execFileSync}){
- if(event!=='pull_request'||baseRef!=='main'||!/^[0-9a-f]{40}$/.test(baseSha||''))return {scope:'full',reason:'manual, scheduled, integration or unknown base',paths:[]}
+export function detectImpact({event,baseRef,baseSha,previousVerified=false,git=execFileSync}){
+ if(!['pull_request','push'].includes(event)||baseRef!=='main'||event==='push'&&!previousVerified||!/^[0-9a-f]{40}$/.test(baseSha||''))return {scope:'full',reason:'manual, scheduled, integration or unknown base',paths:[]}
  try{
   // Compare the exact tree under test with its verified base parent. No API
   // truncation and no rename detection (both old and new paths are considered).
@@ -32,7 +32,7 @@ export function detectImpact({event,baseRef,baseSha,git=execFileSync}){
  }catch{return {scope:'full',reason:'unable to determine complete impact',paths:[]}}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const result=detectImpact({event:process.env.GITHUB_EVENT_NAME,baseRef:process.env.GITHUB_BASE_REF,baseSha:process.env.QA_BASE_SHA})
+ const result=detectImpact({event:process.env.GITHUB_EVENT_NAME,baseRef:process.env.GITHUB_EVENT_NAME==='push'?process.env.GITHUB_REF_NAME:process.env.GITHUB_BASE_REF,baseSha:process.env.QA_BASE_SHA,previousVerified:process.env.QA_PREVIOUS_VERIFIED==='true'})
  console.log(JSON.stringify(result,null,2))
  if(!process.env.GITHUB_OUTPUT)throw Error('GITHUB_OUTPUT missing')
  appendFileSync(process.env.GITHUB_OUTPUT,'scope='+result.scope+'\n')
