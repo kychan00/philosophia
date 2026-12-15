@@ -16,11 +16,46 @@ export async function readComments(nrc,signal){
   if(!response.ok)throw new Error('No se pudieron consultar los comentarios.')
   return response.json()
 }
+
+/* Optional prompts are saved as readable plain text in the existing opinion.
+   No schema change: old clients, moderation and public counts still work. */
+const yesNo=[['yes','Sí'],['no','No'],['partial','Parcialmente'],['unknown','No puedo valorarlo']]
+export const opinionQuestions=[
+ {id:'retake',question:'¿Volvería a tomar esta materia con este profesor?',label:'Volvería a cursar',options:[['yes','Sí'],['no','No'],['maybe','Tal vez'],['unknown','No puedo valorarlo']]},
+ {id:'readings',question:'¿Qué lecturas le hubieran ayudado a aprovechar mejor el curso?',label:'Lecturas de apoyo',maxLength:240},
+ {id:'method',question:'¿Cómo describiría la dinámica de clase?',hint:'Por ejemplo, explicaciones didácticas, cátedra o taller.',label:'Dinámica de clase',options:[['guided','Explicaciones y actividades guiadas'],['lecture','Cátedra o exposición'],['workshop','Taller o práctica'],['mixed','Combinación de métodos'],['other','Otra modalidad'],['unknown','No puedo valorarlo']]},
+ {id:'debates',question:'¿El profesor realiza debates o fomenta la discusión en clase?',label:'Debates y discusión',options:[['often','Con frecuencia'],['sometimes','En ocasiones'],['never','No'],['unknown','No puedo valorarlo']]},
+ {id:'respect',question:'¿El profesor mantiene un trato respetuoso con los alumnos?',label:'Trato respetuoso',options:yesNo},
+ {id:'attendance',question:'¿El profesor asiste con regularidad y avisa con anticipación cuando no puede asistir?',label:'Asistencia y avisos',options:[['regular','Asiste con regularidad'],['notified','Cuando falta, avisa con anticipación'],['mixed','Algunas ausencias sin aviso previo'],['frequent','Ausencias frecuentes sin aviso previo'],['unknown','No puedo valorarlo']]},
+ {id:'syllabus',question:'¿Se abordaron los temas propuestos en el encuadre inicial?',label:'Temario del encuadre',options:[['yes','Sí, en su totalidad'],['partial','Parcialmente'],['no','No'],['unknown','No puedo valorarlo']]},
+ {id:'assessment',question:'¿El profesor respetó el método de evaluación acordado al inicio del semestre?',label:'Evaluación acordada',options:yesNo},
+]
+export const opinionBodyLimit=1000
+export function composeOpinionBody(reason,answers={}){
+ if(typeof reason!=='string'||!answers||typeof answers!=='object'||Array.isArray(answers))throw Error('Revise las respuestas.')
+ if(Object.keys(answers).some(id=>!opinionQuestions.some(q=>q.id===id)))throw Error('Pregunta no válida.')
+ const parts=[]
+ for(const q of opinionQuestions){
+  const value=answers[q.id]??''
+  if(typeof value!=='string')throw Error('Respuesta no válida.')
+  if(!value.trim())continue
+  if(q.options){
+   const option=q.options.find(([id])=>id===value)
+   if(!option)throw Error('Respuesta no válida.')
+   parts.push(q.label+': '+option[1])
+  }else{
+   if(value.trim().length>q.maxLength)throw Error('La sugerencia de lecturas es demasiado extensa.')
+   parts.push(q.label+': '+value.trim())
+  }
+ }
+ return reason.trim()+(parts.length?'\n\nRespuestas opcionales:\n'+parts.join('\n'):'')
+}
+
 export function createCommentPublisher(base,key,request=fetch){
- return async function publish(nrc,{name,body,recommendation,accepted}){
+ return async function publish(nrc,{name,body,recommendation,accepted,answers={}}){
   if(!groupForNrc(nrc))throw new Error('NRC inválido.')
-  const display_name=name.trim(),message=body.trim()
-  if(display_name.length<2||display_name.length>60||message.length<10||message.length>1000||!['yes','no','neutral'].includes(recommendation)||!accepted)throw new Error('Revise su nombre, comentario y aceptación de reglas.')
+  const display_name=name.trim(),reason=body.trim(),message=composeOpinionBody(reason,answers)
+  if(display_name.length<2||display_name.length>60||reason.length<10||message.length>opinionBodyLimit||!['yes','no','neutral'].includes(recommendation)||!accepted)throw new Error('Revise su nombre, motivo, recomendación y aceptación de reglas. El texto completo no puede superar 1000 caracteres.')
   const payload={nrc:groupForNrc(nrc).id,display_name,body:message,recommendation,accepted_rules:true}
   const select=new URLSearchParams({select:'id,nrc,display_name,body,recommendation,created_at'})
   const response=await request(base+'/rest/v1/brujula_group_comments_2027a?'+select,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(payload)})

@@ -277,3 +277,17 @@
 
 .ba-touch .ba-readings-tab,.ba-touch .ba-open-readings{flex-wrap:wrap}
 .ba-touch .ba-reading-count{background:#f9e7a2;color:#513d00;padding-inline:4px}
+
+/* Guided reviews: optional prompts remain collapsed on first open. */
+.ba-review-section,.ba-review-prompts{display:grid;gap:12px;min-width:0}
+.ba-review-section{padding:12px;border-left:3px solid #007d79;background:#f4f4f4}
+.ba-review-section>strong{color:#005d5d;font-size:14px}
+.ba-review-required{font-size:11px;font-weight:400;color:#525252}
+.ba-review-optional{border:1px solid #c6c6c6;background:#fff;min-width:0}
+.ba-review-optional>summary{cursor:pointer;padding:12px;min-height:44px;color:#005d5d;font-size:14px;font-weight:600;list-style-position:inside}
+.ba-review-optional>summary small{display:block;color:#525252;font-weight:400;margin-top:4px}
+.ba-review-optional[open]>summary{border-bottom:1px solid #e0e0e0}
+.ba-review-optional>.oa-meta{margin:12px 12px 0}
+.ba-review-prompts{padding:12px}
+.ba-review-prompts label small{font-weight:400;color:#525252}
+.ba-review-length{color:#525252}
