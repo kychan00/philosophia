@@ -23,20 +23,33 @@ const yesNo=[['yes','Sí'],['no','No'],['partial','Parcialmente'],['unknown','No
 export const opinionQuestions=[
  {id:'retake',question:'¿Volvería a tomar esta materia con este profesor?',label:'Volvería a cursar',options:[['yes','Sí'],['no','No'],['maybe','Tal vez'],['unknown','No puedo valorarlo']]},
  {id:'readings',question:'¿Qué lecturas le hubieran ayudado a aprovechar mejor el curso?',label:'Lecturas de apoyo',maxLength:240},
- {id:'method',question:'¿Cómo describiría la dinámica de clase?',hint:'Por ejemplo, explicaciones didácticas, cátedra o taller.',label:'Dinámica de clase',options:[['guided','Explicaciones y actividades guiadas'],['lecture','Cátedra o exposición'],['workshop','Taller o práctica'],['mixed','Combinación de métodos'],['other','Otra modalidad'],['unknown','No puedo valorarlo']]},
+ {id:'method',question:'¿Cómo describiría la dinámica de clase?',hint:'Puede seleccionar varias opciones.',label:'Dinámica de clase',multiple:true,options:[['guided','Explicaciones didácticas y actividades guiadas'],['lecture','Cátedra o exposición'],['workshop','Taller o práctica'],['other','Otra modalidad'],['unknown','No puedo valorarlo']]},
  {id:'debates',question:'¿El profesor realiza debates o fomenta la discusión en clase?',label:'Debates y discusión',options:[['often','Con frecuencia'],['sometimes','En ocasiones'],['never','No'],['unknown','No puedo valorarlo']]},
  {id:'respect',question:'¿El profesor mantiene un trato respetuoso con los alumnos?',label:'Trato respetuoso',options:yesNo},
  {id:'attendance',question:'¿El profesor asiste con regularidad y avisa con anticipación cuando no puede asistir?',label:'Asistencia y avisos',options:[['regular','Asiste con regularidad'],['notified','Cuando falta, avisa con anticipación'],['mixed','Algunas ausencias sin aviso previo'],['frequent','Ausencias frecuentes sin aviso previo'],['unknown','No puedo valorarlo']]},
  {id:'syllabus',question:'¿Se abordaron los temas propuestos en el encuadre inicial?',label:'Temario del encuadre',options:[['yes','Sí, en su totalidad'],['partial','Parcialmente'],['no','No'],['unknown','No puedo valorarlo']]},
  {id:'assessment',question:'¿El profesor respetó el método de evaluación acordado al inicio del semestre?',label:'Evaluación acordada',options:yesNo},
 ]
+export function toggleOpinionMethod(current,id,checked){
+ const options=opinionQuestions.find(q=>q.id==='method').options
+ if(!options.some(([key])=>key===id))throw Error('Respuesta no válida.')
+ if(!checked)return current.filter(key=>key!==id)
+ if(id==='unknown')return ['unknown']
+ return [...new Set([...current.filter(key=>key!=='unknown'),id])]
+}
 export const opinionBodyLimit=1000
 export function composeOpinionBody(reason,answers={}){
  if(typeof reason!=='string'||!answers||typeof answers!=='object'||Array.isArray(answers))throw Error('Revise las respuestas.')
  if(Object.keys(answers).some(id=>!opinionQuestions.some(q=>q.id===id)))throw Error('Pregunta no válida.')
  const parts=[]
  for(const q of opinionQuestions){
-  const value=answers[q.id]??''
+  const value=answers[q.id]??(q.multiple?[]:'')
+  if(q.multiple){
+   if(!Array.isArray(value)||value.some(id=>typeof id!=='string'||!q.options.some(([key])=>key===id))||value.includes('unknown')&&value.length>1)throw Error('Respuesta no válida.')
+   const selected=q.options.filter(([id])=>value.includes(id)).map(([,label])=>label)
+   if(selected.length)parts.push(q.label+': '+selected.join('; '))
+   continue
+  }
   if(typeof value!=='string')throw Error('Respuesta no válida.')
   if(!value.trim())continue
   if(q.options){

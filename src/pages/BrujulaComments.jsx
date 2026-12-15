@@ -1,6 +1,6 @@
 import {useEffect,useState,useRef} from 'react'
 import CarbonIcon from './CarbonIcon.jsx'
-import {commentsEnabled,readComments,submitComment,opinionQuestions,composeOpinionBody,opinionBodyLimit} from '../lib/brujulaComments.js'
+import {commentsEnabled,readComments,submitComment,opinionQuestions,composeOpinionBody,opinionBodyLimit,toggleOpinionMethod} from '../lib/brujulaComments.js'
 import {mergePublished} from '../lib/brujulaPublished.js'
 const labels={yes:'Sí la recomienda',no:'No la recomienda',neutral:'Sin recomendación'}
 export default function BrujulaComments({course,summary,onRefreshStats}){
@@ -9,7 +9,7 @@ export default function BrujulaComments({course,summary,onRefreshStats}){
  const [writing,setWriting]=useState(false),[name,setName]=useState(''),[body,setBody]=useState(''),[recommendation,setRecommendation]=useState(''),[answers,setAnswers]=useState({}),[accepted,setAccepted]=useState(false),[sending,setSending]=useState(false),[receipt,setReceipt]=useState('')
  useEffect(()=>{if(!commentsEnabled)return;const controller=new AbortController(),version=++epoch.current;readComments(course.id,controller.signal).then(items=>{if(!controller.signal.aborted&&version===epoch.current){setRows(items);setError('')}}).catch(e=>{if(!controller.signal.aborted&&version===epoch.current)setError(e.message)}).finally(()=>{if(!controller.signal.aborted&&version===epoch.current)setLoading(false)});return()=>controller.abort()},[course.id,refresh])
  const composed=composeOpinionBody(body,answers)
- const answered=Object.values(answers).filter(value=>value.trim()).length
+ const answered=Object.values(answers).filter(value=>Array.isArray(value)?value.length>0:value.trim()).length
  const complete=Boolean(recommendation)&&body.trim().length>=10&&composed.length<=opinionBodyLimit
  async function submit(e){e.preventDefault();if(lock.current)return;lock.current=true;setSending(true);setReceipt('');setError('');try{const row=await submitComment(course.id,{name,body,recommendation,accepted,answers});epoch.current++;if(row)setRows(old=>mergePublished(old,[row]).slice(0,100));setReceipt(row?'¡Opinión publicada!':'Opinión recibida. Consultando la publicación…');setBody('');setRecommendation('');setAnswers({});setAccepted(false);setWriting(false);setLoading(false);setRefresh(v=>v+1);onRefreshStats?.(row)}catch(e){setError(e.message)}finally{lock.current=false;setSending(false)}}
  return <section className="ba-comments" aria-label="Conversación de materia">
@@ -29,7 +29,7 @@ export default function BrujulaComments({course,summary,onRefreshStats}){
  <details className="ba-review-optional">
   <summary><span>Preguntas opcionales</span><small>{answered} de {opinionQuestions.length} respondidas</small></summary>
   <p className="oa-meta">Responda únicamente lo que conozca de primera mano. Puede omitir todas estas preguntas.</p>
-  <div className="ba-review-prompts">{opinionQuestions.map((q,index)=><label key={q.id}>{index+3}. {q.question}{q.hint&&<small>{q.hint}</small>}{q.options?<select value={answers[q.id]||''} onChange={e=>setAnswers(old=>({...old,[q.id]:e.target.value}))} disabled={sending}><option value="">Sin responder</option>{q.options.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>:<textarea rows={3} maxLength={q.maxLength} value={answers[q.id]||''} onChange={e=>setAnswers(old=>({...old,[q.id]:e.target.value}))} disabled={sending} placeholder="Autor, título o capítulos que le habrían ayudado"/>}</label>)}</div>
+  <div className="ba-review-prompts">{opinionQuestions.map((q,index)=>q.multiple?<fieldset className="ba-review-multiple" key={q.id}><legend>{index+3}. {q.question}</legend><small>{q.hint}</small>{q.options.map(([value,label])=><label className="ba-review-check" key={value}><input type="checkbox" checked={(answers[q.id]||[]).includes(value)} onChange={e=>{const checked=e.target.checked;setAnswers(old=>({...old,[q.id]:toggleOpinionMethod(old[q.id]||[],value,checked)}))}} disabled={sending}/><span>{label}</span></label>)}</fieldset>:<label key={q.id}>{index+3}. {q.question}{q.hint&&<small>{q.hint}</small>}{q.options?<select value={answers[q.id]||''} onChange={e=>setAnswers(old=>({...old,[q.id]:e.target.value}))} disabled={sending}><option value="">Sin responder</option>{q.options.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>:<textarea rows={3} maxLength={q.maxLength} value={answers[q.id]||''} onChange={e=>setAnswers(old=>({...old,[q.id]:e.target.value}))} disabled={sending} placeholder="Autor, título o capítulos que le habrían ayudado"/>}</label>)}</div>
  </details>
  <small className="ba-review-length" aria-live="polite">{composed.length}/{opinionBodyLimit} caracteres de la publicación completa</small>
  {composed.length>opinionBodyLimit&&<p className="oa-warning" role="status">Reduzca el motivo o las respuestas opcionales para publicar. No se recortará su texto.</p>}
