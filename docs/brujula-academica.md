@@ -76,3 +76,6 @@ Nombre visible Horarios FILOSOFIA 2027-A, título de pestaña y favicon propios,
 
 ## Cabecera persistente Carbon · 14 diciembre 2026
 - Barra de 56 px de alto, nombre público completo Horarios FILOSOFIA 2027-A, campana con contador y calendario con número de materias. Sticky durante scroll; filtros rápidos y encabezados de diálogo respetan su altura. El panel de actividad se abre bajo la barra sin desplazar el catálogo; botones disponibles también en ficha y filtros modales, con panel único activo y foco contextual. Mi horario cierra diálogos y vuelve al inicio de su vista. Impresión no incluye cabecera. Sin cambios a datos, Supabase ni workflows. Pruebas responsive de scroll, actividad en diálogos y acceso directo al planificador.
+
+## Limpieza de referencias visibles · 14 diciembre 2026
+- Se eliminan las etiquetas de archivo y página de cada NRC, la nota de procedencia de la ficha y el detalle técnico de fuentes y duplicados del pie público. Se conserva el aviso de proyecto estudiantil independiente, no inscripción y ausencia de cupos en tiempo real. Se mantiene el catálogo original con source/page y pruebas de trazabilidad, sin alterar créditos, docentes, NRC ni horarios. Se agrega smoke de ausencia de referencias en ficha y pie. Sin cambios de infraestructura.
