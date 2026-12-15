@@ -25,7 +25,7 @@ function ReadingForm({courseId,onDone,onCancel}){
   <div className="ba-qa-form-actions"><button type="button" className="oa-button" onClick={onCancel} disabled={sending}>Cancelar</button><button type="submit" className="ba-primary" disabled={sending||!form.accepted}>{sending?'Publicando…':'Publicar lectura'}</button></div>
  </form>
 }
-export default function BrujulaReadings({course}){
+export default function BrujulaReadings({course,onRefreshReadings}){
  const [page,setPage]=useState(0),[refresh,setRefresh]=useState(0),[writing,setWriting]=useState(false),[receipt,setReceipt]=useState('')
  const [state,setState]=useState({rows:[],more:false,loading:true,error:''})
  const epoch=useRef(0)
@@ -38,6 +38,7 @@ export default function BrujulaReadings({course}){
  },[courseId,page,refresh])
  function reload(next=page){epoch.current++;setState(old=>({...old,loading:true,error:''}));setPage(next);setRefresh(n=>n+1)}
  function published(row){
+  onRefreshReadings?.(row)
   epoch.current++;setWriting(false);setReceipt(row?'¡Lectura publicada!':'Recomendación recibida. Consultando la publicación…')
   setState(old=>({...old,rows:row?mergePublished(page===0?old.rows:[],[row]):[],loading:!row,error:''}));setPage(0);setRefresh(n=>n+1)
  }
@@ -46,7 +47,7 @@ export default function BrujulaReadings({course}){
   <div className="ba-reading-disclaimer" role="note"><CarbonIcon name="info"/><p>{readingDisclaimer}</p></div>
   <p className="oa-meta">Bibliografía complementaria compartida por alumnos de la misma materia, independientemente del docente. No es un programa oficial.</p>
   {!readingsEnabled?<p className="oa-warning">Lecturas todavía no disponibles en esta versión.</p>:<>
-  <div className="ba-comment-actions"><button type="button" className="ba-primary" onClick={()=>{setWriting(v=>!v);setReceipt('')}}><CarbonIcon name={writing?'close':'add'}/> {writing?'Cancelar':'Recomendar lectura'}</button><button type="button" className="oa-button ba-icon-button" aria-label="Actualizar lecturas" onClick={()=>reload()}><CarbonIcon name="refresh"/></button></div>
+  <div className="ba-comment-actions"><button type="button" className="ba-primary" onClick={()=>{setWriting(v=>!v);setReceipt('')}}><CarbonIcon name={writing?'close':'add'}/> {writing?'Cancelar':'Recomendar lectura'}</button><button type="button" className="oa-button ba-icon-button" aria-label="Actualizar lecturas" onClick={()=>{reload();onRefreshReadings?.()}}><CarbonIcon name="refresh"/></button></div>
   {receipt&&<p role="status" className="ba-notice">{receipt}</p>}
   {writing&&<ReadingForm courseId={courseId} onDone={published} onCancel={()=>setWriting(false)}/>}
   {state.loading&&!state.rows.length?<p role="status">Cargando lecturas…</p>:state.error?<p role="alert" className="oa-warning">{state.error}</p>:state.rows.length?<div className="ba-qa-feed">{state.rows.map(row=><article className="ba-reading-card" key={row.id}><div className="ba-reading-title"><CarbonIcon name="book" size={24}/><div><strong>{row.title}</strong><span>{row.author}</span></div></div><p>{row.body}</p><div className="ba-qa-author"><CarbonIcon name="user" size={16}/><strong>{row.display_name}</strong><small>{new Date(row.created_at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</small></div></article>)}</div>:<div className="ba-community-empty"><CarbonIcon name="book" size={32}/><strong>Aún no hay lecturas recomendadas.</strong><p>Sea la primera persona en compartir una obra.</p></div>}

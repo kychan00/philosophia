@@ -33,6 +33,35 @@ export function createReadingsClient(base,key,request=fetch){
   if(!res.ok)throw Error('No se pudo publicar. Intente más tarde.')
   return confirmedPost(await res.json().catch(()=>null),{course_id:courseId,title:payload.title,author:payload.author})
  }
- return {read,publish}
+ async function stats(signal){
+  let result={}
+  for(let page=0;page<10;page++){
+   const q=new URLSearchParams({select:'id,course_id',order:'id.asc',limit:'500',offset:String(page*500)})
+   const res=await request(endpoint+'?'+q,{headers,signal,cache:'no-store'})
+   if(!res.ok)throw Error('No se pudieron consultar los recuentos de lecturas.')
+   const rows=await res.json()
+   if(!Array.isArray(rows)||rows.length>500)throw Error('Recuento de lecturas inválido.')
+   for(const row of rows)result=addReadingToStats(result,row)
+   if(rows.length<500)return result
+  }
+  throw Error('Recuento de lecturas demasiado amplio.')
+ }
+ return {read,publish,stats}
 }
 export const readingsClient=createReadingsClient(url,key)
+
+/* Count actual published recommendations by curricular title + code.
+   Keep UUIDs so immediate publication and reconciliation cannot double count. */
+export function addReadingToStats(stats,row){
+ if(!stats||!row||!knownCourses.has(row.course_id)||typeof row.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(row.id))return stats
+ const previous=stats[row.course_id]||[]
+ if(previous.includes(row.id))return stats
+ return {...stats,[row.course_id]:[...previous,row.id]}
+}
+export function readingCount(stats,courseId){
+ return stats==null?null:(stats[courseId]?.length||0)
+}
+export async function readReadingStats(signal){
+ if(!readingsEnabled)throw Error('Lecturas todavía no disponibles.')
+ return readingsClient.stats(signal)
+}

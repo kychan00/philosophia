@@ -274,3 +274,6 @@
 .ba-reading-title{display:flex;align-items:flex-start;gap:10px;color:#684e00}.ba-reading-title .ba-icon{flex:none}
 .ba-reading-title strong,.ba-reading-title span{display:block}.ba-reading-title strong{color:#161616;font-size:16px}.ba-reading-title span{font-size:13px;color:#525252;margin-top:3px}
 .ba-reading-card>p{white-space:pre-wrap;margin:12px 0}.ba-reading-form{margin-top:12px}
+
+.ba-touch .ba-readings-tab,.ba-touch .ba-open-readings{flex-wrap:wrap}
+.ba-touch .ba-reading-count{background:#f9e7a2;color:#513d00;padding-inline:4px}

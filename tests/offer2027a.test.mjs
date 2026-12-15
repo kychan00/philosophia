@@ -487,3 +487,41 @@ test('lecturas compartidas por materia, sin mezclar títulos con misma clave y c
  await assert.rejects(api.read('inventada'))
  assert.match(readingDisclaimer,/no reemplazan las lecturas que los profesores/)
 })
+
+import {addReadingToStats,readingCount} from '../src/lib/brujulaReadings.js'
+test('lecturas: recuento por materia compartida entre docentes, cero confirmado y UUID único',async()=>{
+ const first='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',second='bbbbbbbb-bbbb-cccc-dddd-eeeeeeeeeeee',third='cccccccc-bbbb-cccc-dddd-eeeeeeeeeeee'
+ const courseId=groupForNrc('55176').courseId,other=groupForNrc('55655').courseId
+ const calls=[]
+ const api=createReadingsClient('https://example.invalid','public-test',async(url,opts)=>{
+  calls.push({url:new URL(url),opts})
+  return {ok:true,json:async()=>[{id:first,course_id:courseId},{id:first,course_id:courseId},{id:second,course_id:courseId},{id:third,course_id:'inventada'}]}
+ })
+ const stats=await api.stats()
+ assert.equal(calls.length,1)
+ assert.ok(calls[0].url.pathname.endsWith('/brujula_readings_2027a'))
+ assert.equal(calls[0].url.searchParams.get('select'),'id,course_id')
+ assert.equal(calls[0].url.searchParams.get('limit'),'500')
+ assert.equal(calls[0].opts.cache,'no-store')
+ assert.equal(readingCount(stats,courseId),2)
+ assert.equal(readingCount(stats,groupForNrc('55177').courseId),2)
+ assert.equal(readingCount(stats,other),0)
+ assert.equal(readingCount(null,other),null)
+ assert.equal(addReadingToStats(stats,{id:first,course_id:courseId}),stats)
+ assert.equal(readingCount(addReadingToStats(stats,{id:third,course_id:courseId}),courseId),3)
+ assert.equal(addReadingToStats(null,{id:third,course_id:courseId}),null)
+ const unavailable=createReadingsClient('https://example.invalid','test',async()=>({ok:false}))
+ await assert.rejects(unavailable.stats(),/recuentos/)
+})
+test('recuento de lecturas pagina y falla cerrado si la consulta queda incompleta',async()=>{
+ const id='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',courseId=groupForNrc('55176').courseId,pages=[]
+ const batch=Array.from({length:500},()=>({id,course_id:courseId}))
+ const api=createReadingsClient('https://example.invalid','test',async url=>{
+  const offset=new URL(url).searchParams.get('offset');pages.push(offset)
+  return {ok:true,json:async()=>offset==='0'?batch:[]}
+ })
+ assert.equal(readingCount(await api.stats(),courseId),1)
+ assert.deepEqual(pages,['0','500'])
+ const incomplete=createReadingsClient('https://example.invalid','test',async()=>({ok:true,json:async()=>batch}))
+ await assert.rejects(incomplete.stats(),/demasiado amplio/)
+})
