@@ -23,9 +23,9 @@ function PreparationEditor({course,value,onChange,disabled}){
  const route=resolvePreparation(value,course.id)
  const results=searchPreparation(query,course.id,value)
  return <details className="ba-review-optional ba-preparation-editor">
-  <summary><span>Materias que recomienda cursar antes</span><small>Opcional · {route.length} de {preparationLimit} materias</small></summary>
+  <summary><span>Materias que recomienda cursar antes</span><small>Opcional · {route.length} {route.length===1?'materia seleccionada':'materias seleccionadas'} · Máximo {preparationLimit}</small></summary>
   <div className="ba-prep-content">
-   <p className="oa-meta">Sugiera una ruta desde los conocimientos básicos hasta esta materia. Es una recomendación estudiantil, no un requisito oficial del plan de estudios.</p>
+   <p className="oa-meta">Agregue solo las materias que considere útiles, hasta un máximo de 10. Puede dejar esta sección vacía. Ordene desde los conocimientos básicos hasta esta materia. Es una recomendación estudiantil, no un requisito oficial del plan de estudios.</p>
    <label>Buscar materia, profesor o NRC<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ej. Filosofía de…" disabled={disabled||value.length>=preparationLimit}/></label>
    {query.trim().length>=2&&<div className="ba-prep-results" aria-label="Materias encontradas">{results.length?results.map(section=><button type="button" key={section.nrc} className="ba-prep-result" disabled={disabled} onClick={()=>{onChange([...value,section.nrc]);setQuery('')}}><PreparationCard section={section}/><CarbonIcon name="add" size={20}/></button>):<p className="oa-meta">{value.length>=preparationLimit?'Se alcanzó el máximo de materias.':'No se encontraron otros grupos para esa búsqueda.'}</p>}</div>}
    {route.length>0&&<><strong>Orden recomendado · de primero a último</strong><PreparationPath route={route} course={course} onChange={onChange} disabled={disabled}/></>}

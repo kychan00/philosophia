@@ -621,3 +621,25 @@ test('publicación de ruta preserva cuerpo legible y no escribe columnas nuevas'
  await assert.rejects(publish('56035',{...base,preparation:['56034']}))
  await assert.rejects(publish('56035',{...base,body:'x'.repeat(1000)}))
 })
+
+test('ruta opcional admite de cero a diez materias distintas y conserva el orden publicado',async()=>{
+ assert.equal(preparationLimit,10)
+ const target='56035',targetCourse=groupForNrc(target).courseId
+ const available=courses.filter(c=>c.id!==targetCourse).slice(0,11).map(c=>c.sections[0].nrc)
+ assert.equal(available.length,11)
+ for(const count of [0,1,5,6,9,10]){
+  const ids=available.slice(0,count)
+  assert.deepEqual(resolvePreparation(ids,target).map(s=>s.nrc),ids)
+  const body=composeOpinionBody('Recomiendo preparar los fundamentos.',{},ids,target)
+  assert.ok(body.length<=opinionBodyLimit)
+  assert.deepEqual(parseOpinionPreparation(body,target).route.map(s=>s.nrc),ids)
+ }
+ assert.throws(()=>resolvePreparation(available,target),/inválida/)
+ assert.deepEqual(searchPreparation('filosofía',target,available.slice(0,10)),[])
+ const publish=createCommentPublisher('https://example.invalid','test',async(url,opts)=>{
+  const payload=JSON.parse(opts.body)
+  return {ok:true,json:async()=>[{...payload,id:'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',created_at:'2026-12-15T00:00:00Z'}]}
+ })
+ const row=await publish(target,{name:'Ana',body:'Recomiendo preparar los fundamentos.',recommendation:'yes',accepted:true,preparation:available.slice(0,10)})
+ assert.deepEqual(parseOpinionPreparation(row.body,target).route.map(s=>s.nrc),available.slice(0,10))
+})
