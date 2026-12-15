@@ -48,3 +48,17 @@ export function advanceActivity(previous,events){
 export function activityLabel(event){
  return event.kind==='question'?'Nueva pregunta':event.kind==='answer'?'Nueva respuesta':event.recommendation==='yes'?'Nueva recomendación':event.recommendation==='no'?'Nueva opinión · No recomienda':'Nueva opinión'
 }
+
+/* Keep confirmed question IDs, not just counters, so a POST and a concurrent
+   refresh cannot count the same question twice. */
+export function addQuestionToStats(stats,row,resolveGroup){
+ if(!stats||!row||typeof row.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(row.id))return stats
+ const group=resolveGroup(row.nrc)
+ if(!group)return stats
+ const previous=stats[group.id]||[]
+ if(previous.includes(row.id))return stats
+ return {...stats,[group.id]:[...previous,row.id]}
+}
+export function questionCount(stats,groupId){
+ return stats===null||stats===undefined?null:(stats[groupId]?.length||0)
+}

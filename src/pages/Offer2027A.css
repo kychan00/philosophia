@@ -242,3 +242,7 @@
 .ba-touch .oa-mobile-dialog .ba-activity-toast{top:var(--ba-header-height)}
 @media(max-width:520px){.ba-touch .ba-header-dock .oa-top{padding:0 8px 0 12px}.ba-touch .ba-tool-name{font-size:13px}.ba-touch .ba-header-dock .ba-top-schedule,.ba-touch .ba-header-dock .ba-activity-bell{padding:0 8px}}
 @media print{.ba-touch .ba-header-dock{display:none!important}.ba-touch.oa-compact .oa-navigation{position:static}}
+
+/* Question badges use the existing Carbon counter without narrowing mobile tabs. */
+.ba-touch .ba-questions-tab,.ba-touch .ba-open-questions{flex-wrap:wrap}
+.ba-touch .ba-question-count{background:#bae6ff;color:#003a6d;padding-inline:4px}
