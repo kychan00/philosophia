@@ -367,3 +367,46 @@ test('opinión confirmada se devuelve, integra sin duplicar e incrementa el recu
  assert.equal(confirmedPost([{...row,id:'fake'}],{nrc:'55691'}),null)
  await assert.rejects(publish('invalid',{name:'Ana',body:'Opinión de prueba',recommendation:'yes',accepted:true}))
 })
+
+import {createActivityClient} from '../src/lib/brujulaComments.js'
+import {activitySnapshot,advanceActivity,activityLabel} from '../src/lib/brujulaPublished.js'
+test('actividad pública: consulta limitada, sin cuerpos ni nombres, resuelve horarios y preguntas',async()=>{
+ const id='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',later='bbbbbbbb-bbbb-cccc-dddd-eeeeeeeeeeee'
+ const calls=[]
+ const client=createActivityClient('https://example.invalid','test',async(url,opts)=>{
+  const u=new URL(url);calls.push({u,opts})
+  const row={id,nrc:'55704',created_at:'2026-12-14T00:00:00Z',display_name:'No mostrar',body:'No mostrar'}
+  return {ok:true,json:async()=>u.pathname.includes('answers')?[{...row,id:later,question_id:id,created_at:'2026-12-14T00:01:00Z'}]:u.pathname.includes('comments')?[{...row,recommendation:'yes'}]:[row]}
+ })
+ const events=await client()
+ assert.equal(calls.length,3)
+ for(const {u,opts} of calls){assert.equal(u.searchParams.get('limit'),'24');assert.equal(opts.cache,'no-store');assert.ok(!u.searchParams.get('select').includes('body'));assert.ok(!u.searchParams.get('select').includes('display_name'))}
+ assert.equal(events[0].kind,'answer');assert.equal(events[0].questionId,id);assert.equal(events[0].nrc,'55691')
+ assert.equal(events.length,3);assert.equal(new Set(events.map(e=>e.key)).size,3)
+ assert.ok(events.every(e=>!('body' in e)&&!('display_name' in e)))
+ assert.equal(activityLabel(events.find(e=>e.kind==='opinion')),'Nueva recomendación')
+ assert.equal(activitySnapshot({question:[{id,nrc:'999999',created_at:'2026-12-14T00:00:00Z'}]},groupForNrc).length,0)
+})
+test('actividad: histórico inicial silencioso, novedades una sola vez y sin revivir publicaciones antiguas',()=>{
+ const old={key:'question:a',created_at:'2026-12-14T00:00:00Z'},next={key:'opinion:b',created_at:'2026-12-14T00:01:00Z'},same={key:'answer:c',created_at:next.created_at}
+ const initial=advanceActivity(null,[old]);assert.deepEqual(initial.fresh,[])
+ const update=advanceActivity(initial.cursor,[next,old]);assert.deepEqual(update.fresh,[next])
+ const repeated=advanceActivity(update.cursor,[next,old]);assert.deepEqual(repeated.fresh,[])
+ const tie=advanceActivity(repeated.cursor,[same,next,old]);assert.deepEqual(tie.fresh,[same])
+ const removed=advanceActivity(tie.cursor,[old]);assert.deepEqual(removed.fresh,[]);assert.equal(removed.cursor.watermark,tie.cursor.watermark)
+ const returned=advanceActivity(removed.cursor,[same,next,old]);assert.deepEqual(returned.fresh,[])
+})
+
+import {scheduleColor,schedulePalette,scheduleWeek} from '../src/data/brujulaSchedule.js'
+test('calendario recurrente: orden cronológico, colores estables y sábado solo si corresponde',()=>{
+ const groups=[{nrc:'2',code:'FI203',days:'L.I...',time:'1900-2025'},{nrc:'1',code:'FI196',days:'L...V.',time:'1100-1350'}]
+ const week=scheduleWeek(groups)
+ assert.deepEqual(week.map(d=>d.day),['L','M','I','J','V'])
+ assert.deepEqual(week[0].groups.map(s=>s.nrc),['1','2'])
+ assert.deepEqual(week[1].groups,[])
+ assert.equal(week[2].groups[0].nrc,'2')
+ assert.deepEqual(scheduleColor('FI203'),scheduleColor('FI203'))
+ assert.ok(schedulePalette.includes(scheduleColor('FI203')))
+ assert.equal(scheduleWeek([...groups,{nrc:'3',code:'FI1',days:'.....S',time:'0800-0900'}]).at(-1).day,'S')
+ assert.equal(scheduleWeek([]).length,5)
+})

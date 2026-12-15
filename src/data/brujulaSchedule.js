@@ -27,3 +27,19 @@ export function scheduleSummary(ids){
 }
 export function loadSchedule(storage){try{return sanitizeSchedule(JSON.parse(storage.getItem(storageKey)||'[]'))}catch{return []}}
 export function saveSchedule(storage,ids){try{storage.setItem(storageKey,JSON.stringify(sanitizeSchedule(ids)));return true}catch{return false}}
+
+// Stable Carbon-inspired paired surface/ink colors, independent of selection order.
+export const schedulePalette=[
+ ['#002d9c','#d0e2ff'],['#004144','#9ef0f0'],['#491d8b','#e8daff'],['#740937','#ffd6e8'],
+ ['#044317','#a7f0ba'],['#5d3b00','#fddc69'],['#003a6d','#bae6ff'],['#6f1a00','#ffd7d9'],
+]
+export function scheduleColor(code){
+ let hash=0
+ for(const char of String(code))hash=(Math.imul(hash,31)+char.charCodeAt(0))>>>0
+ return schedulePalette[hash%schedulePalette.length]
+}
+export function scheduleWeek(groups){
+ return weekdays.filter(([day])=>day!=='S'||groups.some(s=>s.days.includes(day))).map(([day,name])=>({
+  day,name,groups:groups.filter(s=>s.days.includes(day)).sort((a,b)=>a.time.localeCompare(b.time)||a.nrc.localeCompare(b.nrc))
+ }))
+}
