@@ -58,7 +58,13 @@ Poder trabajar desde varias conversaciones en paralelo —biblioteca, clases, ta
 - En PR hacia main que cambien exclusivamente las rutas Horarios auditadas en `scripts/qa-impact.mjs`, se ejecutan pruebas unitarias de oferta, lint del módulo, build general y Chromium responsive (incluidas rutas independiente y de preguntas). El selector también se prueba en cada ejecución. No se omite ninguna validación de Horarios.
 - La suite completa sigue siendo obligatoria para cambios mixtos, rutas no clasificadas, código compartido, dependencias, configuración, workflows, migraciones SQL, releases, ejecuciones manuales y la ejecución semanal (domingo 03:00 Guadalajara, horario aproximado por GitHub). Ante un diff vacío, error de git o padre base distinto, se elige full. No hay bypass manual de las comprobaciones.
 - Biblioteca y clases siguen en full por ahora; la expansión se hará mediante clasificación de dependencias revisada y pruebas de regresión. Se conserva el procedimiento de revisión y despliegue de ambos repositorios.
-- La modificación inicial del propio workflow requiere la suite completa. El check verde se refiere al conjunto seleccionado por el detector, no a pruebas que fueron omitidas. El deploy y las verificaciones de producción existentes no se modifican.
+- La modificación inicial del propio workflow requiere la suite completa. El check verde se refiere al conjunto seleccionado por el detector, no a pruebas que fueron omitidas. El despliegue también selecciona verificaciones públicas según el impacto; conserva el build y las comprobaciones de artefactos y API.
+
+## Verificación selectiva posterior al despliegue
+
+- `deploy.yml` comparte el detector de rutas de `quality.yml`. Para reducir verificaciones debe ser push a main, el run inmediatamente anterior del workflow debe haber terminado success en el SHA anterior del push, y el HEAD actual debe tener ese SHA como primer padre. Si no se puede demostrar, si hubo cancelación/fallo, despliegue manual, múltiples commits o rutas ajenas/compartidas, se ejecutan todas las verificaciones públicas.
+- Siempre: instalación, build global, verificación local de index/brujula/p y preview, despliegue Pages, comparación SHA-256 de los cuatro archivos públicos contra el artefacto del SHA de GitHub (reintentos acotados), lectura anónima de opiniones/preguntas/respuestas. Las seis verificaciones públicas académicas se ejecutan en alcance full y no se eliminan. No se cambia concurrencia ni protección del merge.
+- El cambio inicial de infraestructura exige CI completo y un despliegue completo. La primera futura actualización exclusiva de Horarios con línea base confirmada probará el carril corto. El PR #119 previo también toca deploy/quality y requiere reconciliación explícita si se retoma.
 
 ## Barrera obligatoria antes del merge a producción
 
