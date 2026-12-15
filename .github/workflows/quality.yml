@@ -42,6 +42,9 @@ jobs:
           QA_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node scripts/qa-impact.mjs
 
+      - name: Validate Pages artifact readiness guard
+        run: node --test tests/pages-artifact-readiness.test.mjs
+
       - name: Validate impact selector
         run: node --test tests/qa-impact.test.mjs
 
