@@ -107,6 +107,8 @@ try{
     assert.ok(await evaluate("document.querySelector('.oa-course-cards').innerText.includes('55691') && document.querySelector('.oa-course-cards').innerText.includes('55704')"))
     await click('.oa-mobile-card')
     await until(()=>evaluate("document.querySelectorAll('dialog[open] .ba-add').length===2"),'dos horarios seleccionables')
+    assert.ok(await evaluate("!/(pág\\.|PDF del Departamento|catálogo curricular|Oferta (?:Lunes|Martes|Viernes))/i.test(document.querySelector('dialog[open] .oa-inspector').innerText)"),'sin referencias de archivo o página en ficha')
+    assert.ok(await evaluate("!/(PDF|NRC 60662|Fuente exclusiva|SIIAU)/i.test(document.querySelector('.oa-footer').innerText)"),'pie público limpio')
     await click('dialog [aria-label=\"Cerrar ficha\"]')
     await until(()=>evaluate("!document.querySelector('dialog[open]')"),'cerrar horarios')
     await query('55732')

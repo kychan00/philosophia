@@ -88,14 +88,13 @@ function Inspector({course,onSelect,onClose,compact=false,ids,onAdd,onRemove,tab
     {course.sections.map(s=><section className="oa-section" key={s.nrc}>
       <div className="oa-section-head"><strong>NRC {s.nrc}</strong><button type="button" className="oa-button" onClick={()=>copy(s.nrc)}><CarbonIcon name={copyState===s.nrc?'check':'copy'} size={16}/>{copyState===s.nrc?'Copiado':'Copiar'}</button></div>
       <p>{daysLabel(s.days)} · {timeLabel(s.time)}</p><p>{s.teacher}</p>
-      <small>Oferta {s.source} · pág. {s.page}</small>
       <button className={ids.includes(s.nrc)?"oa-button ba-add":"ba-primary ba-add"} type="button" aria-pressed={ids.includes(s.nrc)} onClick={()=>ids.includes(s.nrc)?onRemove(s.nrc):onAdd(s.nrc)}><CarbonIcon name={ids.includes(s.nrc)?"check":"add"}/>{ids.includes(s.nrc)?"En mi horario · Quitar":"Agregar a mi horario"}</button>
       {s.note&&<p className="oa-warning">{s.note} Confirmar reconocimiento de créditos con coordinación.</p>}
     </section>)}
     {copyState==='error'&&<p role="status">No se pudo copiar; seleccione el NRC manualmente.</p>}
     <h3>Conexiones de estudio ({links.length})</h3><p className="oa-meta">Afinidades temáticas, no orden recomendado ni requisitos de inscripción.</p>
     {links.length?links.map(r=>{const c=offeredGroups.find(v=>v.id===r.id);return <button key={r.id} className="oa-relation" type="button" onClick={()=>onSelect(r.id)}><span>{c.name}<small>{c.sections.length} NRC · {c.sections[0].teacher} · {r.kind}</small></span><span aria-hidden="true">↗</span></button>}):<p>Sin conexiones específicas registradas.</p>}
-    <p className="oa-meta">Créditos: catálogo curricular de Filosofía. Grupos y horarios: exclusivamente los PDF del Departamento. No indican cupos.</p></>}
+    </>}
   </aside>
 }
 function MobileInspector({course,onSelect,onClose,ids,onAdd,onRemove,tab,setTab,stats,onRefreshStats,sharedQuestion,onClearQuestion,activityToast,headerDock,onEscape}){
@@ -285,6 +284,6 @@ export default function Offer2027A(){
    </section>
    {compact?<MobileInspector {...inspectorProps} activityToast={<ActivityToast activity={activity} onOpen={openActivity}/>} headerDock={headerDock('inspector')} onEscape={()=>{if(activity.open)activity.close();else closeCourse()}}/>:<div className="oa-inspector-anchor"><Inspector key={current?.id||'empty'} {...inspectorProps}/></div>}
   </div>}
-  <footer className="oa-footer">Fuente exclusiva: PDF departamentales 2027-A Lunes–Miércoles, Martes–Jueves y Viernes. Créditos: catálogo curricular. No se incluye la oferta anterior de SIIAU. NRC 60662 duplicado en la fuente, contado una sola vez. Solo previsualización, sin cupos en tiempo real.</footer>
+  <footer className="oa-footer">Proyecto estudiantil independiente · Sin cupos en tiempo real.</footer>
  </main>
 }
