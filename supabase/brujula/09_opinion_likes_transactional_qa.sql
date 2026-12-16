@@ -52,20 +52,20 @@ insert into brujula_reactions_private.opinion_likes_2027a(comment_id,browser_has
 select md5('like-qa-'||i)::uuid,sha256(convert_to('bfac5d38-a614-4db6-ae39-7b62a74d0203','UTF8'))
 from generate_series(1,30) i;
 set local role anon;
-do $
+do $$
 begin
   begin
     perform public.brujula_set_opinion_like_2027a('a8556867-0608-45b4-b0a8-d9aa5df4cd01','bfac5d38-a614-4db6-ae39-7b62a74d0203',true);
     raise exception 'QA: límite por navegador omitido' using errcode='22023';
   exception when raise_exception then null; end;
-end $;
+end $$;
 reset role;
 -- Reach the shared limit; a repeat or withdrawal must still work.
 insert into brujula_reactions_private.opinion_likes_2027a(comment_id,browser_hash)
 select 'a8556867-0608-45b4-b0a8-d9aa5df4cd01',sha256(convert_to('global-qa-'||i,'UTF8'))
 from generate_series(1,90) i;
 set local role anon;
-do $
+do $$
 declare r record;
 begin
   begin
@@ -76,7 +76,7 @@ begin
   if r.like_count<>91 or not r.liked then raise exception 'QA: reintento tras límite'; end if;
   select * into strict r from public.brujula_set_opinion_like_2027a('a8556867-0608-45b4-b0a8-d9aa5df4cd01','bfac5d38-a614-4db6-ae39-7b62a74d0202',false);
   if r.like_count<>90 or r.liked then raise exception 'QA: retirada tras límite'; end if;
-end $;
+end $$;
 reset role;
 update public.brujula_group_comments_2027a set status='rejected' where id='a8556867-0608-45b4-b0a8-d9aa5df4cd01';
 set local role authenticated;
