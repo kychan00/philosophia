@@ -1,6 +1,6 @@
 import {useEffect,useState,useRef} from 'react'
 import CarbonIcon from './CarbonIcon.jsx'
-import {commentsEnabled,readComments,submitComment,opinionQuestions,composeOpinionBody,opinionBodyLimit,toggleOpinionMethod,preparationLimit,searchPreparation,resolvePreparation,movePreparation,parseOpinionPreparation} from '../lib/brujulaComments.js'
+import {commentsEnabled,readComments,submitComment,opinionQuestions,composeOpinionBody,opinionBodyLimit,toggleOpinionMethod,preparationLimit,searchPreparation,resolvePreparation,movePreparation,parseOpinionPreparation,opinionBrowserToken,readOpinionLikes,setOpinionLike} from '../lib/brujulaComments.js'
 import {weekdays,formatTime} from '../data/brujulaSchedule.js'
 import {mergePublished} from '../lib/brujulaPublished.js'
 const labels={yes:'Sí la recomienda',no:'No la recomienda',neutral:'Sin recomendación'}
@@ -40,6 +40,33 @@ function OpinionBody({row,course}){
 export default function BrujulaComments({course,summary,onRefreshStats}){
  const [rows,setRows]=useState([]),[error,setError]=useState(''),[loading,setLoading]=useState(commentsEnabled),[refresh,setRefresh]=useState(0)
  const lock=useRef(false),epoch=useRef(0)
+ const [browserToken]=useState(()=>commentsEnabled?opinionBrowserToken():null)
+ const [likes,setLikes]=useState({}),[likeBusy,setLikeBusy]=useState(''),[likeReadError,setLikeReadError]=useState(false),[likeActionError,setLikeActionError]=useState(''),[likeRefresh,setLikeRefresh]=useState(0)
+ const likeLock=useRef(false),likeEpoch=useRef(0)
+ useEffect(()=>{
+  if(!commentsEnabled||!rows.length)return
+  const controller=new AbortController(),version=++likeEpoch.current
+  readOpinionLikes(rows.map(row=>row.id),browserToken,controller.signal).then(items=>{
+   if(!controller.signal.aborted&&version===likeEpoch.current){setLikes(items);setLikeReadError(false)}
+  }).catch(()=>{
+   if(!controller.signal.aborted&&version===likeEpoch.current){setLikes({});setLikeReadError(true)}
+  })
+  return()=>controller.abort()
+ },[rows,browserToken,likeRefresh])
+ async function reactToOpinion(id){
+  if(likeLock.current||!browserToken||!likes[id])return
+  likeLock.current=true;likeEpoch.current++;setLikeBusy(id);setLikeActionError('')
+  try{
+   const reaction=await setOpinionLike(id,browserToken,!likes[id].liked)
+   likeEpoch.current++;setLikes(old=>({...old,[id]:reaction}))
+  }catch(e){
+   likeEpoch.current++;setLikes(old=>Object.fromEntries(Object.entries(old).filter(([key])=>key!==id)))
+   setLikeActionError(e.message)
+  }finally{
+   likeLock.current=false;setLikeBusy('');setLikeRefresh(v=>v+1)
+  }
+ }
+
  const [writing,setWriting]=useState(false),[name,setName]=useState(''),[body,setBody]=useState(''),[recommendation,setRecommendation]=useState(''),[answers,setAnswers]=useState({}),[preparation,setPreparation]=useState([]),[accepted,setAccepted]=useState(false),[sending,setSending]=useState(false),[receipt,setReceipt]=useState('')
  useEffect(()=>{if(!commentsEnabled)return;const controller=new AbortController(),version=++epoch.current;readComments(course.id,controller.signal).then(items=>{if(!controller.signal.aborted&&version===epoch.current){setRows(items);setError('')}}).catch(e=>{if(!controller.signal.aborted&&version===epoch.current)setError(e.message)}).finally(()=>{if(!controller.signal.aborted&&version===epoch.current)setLoading(false)});return()=>controller.abort()},[course.id,refresh])
  const composed=composeOpinionBody(body,answers,preparation,course.id)
@@ -52,6 +79,9 @@ export default function BrujulaComments({course,summary,onRefreshStats}){
  <div className="ba-community-summary" aria-label="Resumen de recomendaciones">{[['yes','Recomiendan','check'],['neutral','Sin recomendación','minus'],['no','No recomiendan','close']].map(([id,label,icon])=><div key={id} className={'ba-community-'+id}><CarbonIcon name={icon}/><strong>{summary?summary[id]:(loading||error?'—':rows.filter(r=>r.recommendation===id).length)}</strong><small>{label}</small></div>)}</div><p className="oa-meta">{summary?summary.total+' opiniones publicadas':'Resumen de las últimas 100 opiniones disponibles'} · Experiencias individuales, no evaluación oficial.</p>
  <div className="ba-comment-actions"><button type="button" className="ba-primary ba-write-opinion" onClick={()=>setWriting(v=>!v)}><CarbonIcon name={writing?'close':'edit'}/>{writing?'Cancelar':'Escribir opinión'}</button><button type="button" className="oa-button ba-icon-button" aria-label="Actualizar opiniones" onClick={()=>{setLoading(true);setRefresh(v=>v+1);onRefreshStats?.()}}><CarbonIcon name="refresh"/></button></div>
  {receipt&&<p role="status" className="ba-notice">{receipt}</p>}
+ {rows.length>0&&likeReadError&&<p role="status" className="oa-meta">No se pudieron consultar los Me gusta. Use Actualizar opiniones.</p>}
+ {rows.length>0&&!browserToken&&<p className="oa-meta">Para dar Me gusta, habilite el almacenamiento de su navegador.</p>}
+ {likeActionError&&<p role="alert" className="oa-warning">{likeActionError}</p>}
  {error&&<p role="alert" className="oa-warning">{error}</p>}
  {writing&&<form className="ba-comment-form" onSubmit={submit}>
  <div className="ba-rules"><strong>Antes de publicar</strong><ul><li>Comparta su experiencia académica de buena fe.</li><li>Critique contenidos o experiencias, no ataque a personas. Sin insultos, acoso ni discriminación.</li><li>No publique datos privados, rumores, acusaciones no verificables ni información de terceros.</li><li>Use un nombre o seudónimo propio; no suplante a nadie. </li></ul></div>
@@ -71,7 +101,7 @@ export default function BrujulaComments({course,summary,onRefreshStats}){
  <label className="ba-consent"><input type="checkbox" required checked={accepted} onChange={e=>setAccepted(e.target.checked)}/> Acepto las reglas y entiendo que mi opinión y recomendación serán públicas.</label>
  <button className="ba-primary" type="submit" disabled={sending||!accepted||!complete}>{sending?'Enviando…':'Publicar opinión'}</button>
  </form>}
- {loading&&rows.length===0?<p role="status">Cargando opiniones…</p>:error&&rows.length===0?<p>No se pudo consultar la conversación. Use Actualizar.</p>:rows.length===0?<div className="ba-community-empty"><CarbonIcon name="chat" size={32}/><strong>Sea la primera persona en compartir su experiencia.</strong></div>:<div className="ba-feed">{rows.map(row=><article key={row.id} className="ba-message"><div><CarbonIcon name="user"/><strong>{row.display_name}</strong><span className={'ba-vote ba-vote-'+row.recommendation}><CarbonIcon name={row.recommendation==='yes'?'check':row.recommendation==='no'?'close':'minus'} size={16}/>{labels[row.recommendation]}</span></div><OpinionBody row={row} course={course}/><small>{new Date(row.created_at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</small></article>)}</div>}
+ {loading&&rows.length===0?<p role="status">Cargando opiniones…</p>:error&&rows.length===0?<p>No se pudo consultar la conversación. Use Actualizar.</p>:rows.length===0?<div className="ba-community-empty"><CarbonIcon name="chat" size={32}/><strong>Sea la primera persona en compartir su experiencia.</strong></div>:<div className="ba-feed">{rows.map(row=><article key={row.id} className="ba-message"><div><CarbonIcon name="user"/><strong>{row.display_name}</strong><span className={'ba-vote ba-vote-'+row.recommendation}><CarbonIcon name={row.recommendation==='yes'?'check':row.recommendation==='no'?'close':'minus'} size={16}/>{labels[row.recommendation]}</span></div><OpinionBody row={row} course={course}/><footer className="ba-opinion-footer"><small>{new Date(row.created_at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</small><button type="button" className="ba-opinion-like" aria-pressed={likes[row.id]?.liked??false} aria-label={(likes[row.id]?.liked?'Quitar Me gusta':'Dar Me gusta')+' · '+(likes[row.id]?.count??'recuento no disponible')} disabled={!browserToken||!likes[row.id]||Boolean(likeBusy)} onClick={()=>reactToOpinion(row.id)}><CarbonIcon name="heart" size={18}/><span>Me gusta</span><strong aria-live="polite">{likes[row.id]?.count??'—'}</strong></button></footer></article>)}</div>}
  </>}
  </section>
 }

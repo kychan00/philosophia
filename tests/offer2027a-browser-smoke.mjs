@@ -12,7 +12,7 @@ assert.ok(chrome,'Chromium no disponible')
 
 const preview=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4193','--strictPort'],{stdio:'ignore'})
 const profile=mkdtempSync(join(tmpdir(),'philosophia-offer-'))
-let browser,ws
+let browser,ws,likesDev
 const pending=new Map()
 let seq=0
 const sleep=(ms)=>new Promise(resolve=>setTimeout(resolve,ms))
@@ -262,9 +262,64 @@ try{
   await noOverflow()
   await click('dialog [aria-label="Cerrar ficha"]')
   await until(()=>evaluate("location.pathname.endsWith('/brujula.html')&&!location.search.includes('q=')"),'cerrar enlace corto')
+
+  // Dedicated Vite dev session with a fake API, never the production project.
+  likesDev=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','4194','--strictPort'],{stdio:'ignore',env:{...process.env,VITE_BRUJULA_COMMENTS_LIVE:'false',VITE_BRUJULA_SUPABASE_URL:'https://brujulaqa.supabase.co',VITE_BRUJULA_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fixture'}})
+  await until(async()=>{try{return(await fetch('http://127.0.0.1:4194/philosophia/brujula.html')).ok}catch{return false}},'Vite likes fixture',300)
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{
+   const original=window.fetch.bind(window),a='aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',b='bbbbbbbb-bbbb-4ccc-8ddd-eeeeeeeeeeee'
+   const opinions=[
+    {id:a,nrc:'55177',display_name:'Fixture A',body:'Recomendación de prueba.',recommendation:'yes',created_at:'2026-12-15T00:00:00Z'},
+    {id:b,nrc:'55177',display_name:'Fixture B',body:'Comentario neutral de prueba.',recommendation:'neutral',created_at:'2026-12-14T00:00:00Z'}
+   ]
+   const state=JSON.parse(sessionStorage.getItem('fixture-likes')||'{}')
+   const response=(data,status=200)=>Promise.resolve(new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json'}}))
+   const row=(id,token)=>({comment_id:id,like_count:(id===a?2:0)+(state[id]===token&&token?1:0),liked:Boolean(token&&state[id]===token)})
+   window.fetch=(resource,options)=>{
+    const u=new URL(resource instanceof Request?resource.url:String(resource),location.href)
+    if(u.hostname!=='brujulaqa.supabase.co')return original(resource,options)
+    if(u.pathname.includes('/rpc/brujula_opinion_like_stats_2027a')){
+     if(window.fixtureLikesUnavailable)return response({},503)
+     const p=JSON.parse(options.body);return response(p.p_comment_ids.map(id=>row(id,p.p_browser)))
+    }
+    if(u.pathname.includes('/rpc/brujula_set_opinion_like_2027a')){
+     if(window.fixtureLikesUnavailable)return response({},503)
+     const p=JSON.parse(options.body)
+     if(p.p_liked)state[p.p_comment_id]=p.p_browser
+     else delete state[p.p_comment_id]
+     sessionStorage.setItem('fixture-likes',JSON.stringify(state))
+     return response([row(p.p_comment_id,p.p_browser)])
+    }
+    if(u.pathname.endsWith('/brujula_group_comments_2027a'))return response(opinions)
+    return response([])
+   }
+  })()`})
+  await send('Page.navigate',{url:'http://127.0.0.1:4194/philosophia/brujula.html'})
+  await until(()=>evaluate("document.querySelectorAll('.ba-course-tile').length===175"),'catálogo conectado al fixture',300)
+  await evaluate("[...document.querySelectorAll('.ba-course-tile')].find(el=>el.innerText.includes('55177')).querySelector('.ba-open-opinions').click()")
+  await until(()=>evaluate("document.querySelectorAll('.ba-opinion-like').length===2 && document.querySelectorAll('.ba-opinion-like strong')[0].textContent==='2'"),'recuentos independientes')
+  assert.equal(await evaluate("document.querySelectorAll('.ba-opinion-like strong')[1].textContent"),'0')
+  assert.ok(await evaluate("[...document.querySelectorAll('.ba-opinion-like')].every(b=>b.getBoundingClientRect().height>=44)"))
+  await click('.ba-opinion-like')
+  await until(()=>evaluate("document.querySelector('.ba-opinion-like').getAttribute('aria-pressed')==='true' && document.querySelector('.ba-opinion-like strong').textContent==='3' && !document.querySelector('.ba-opinion-like').disabled"),'Me gusta confirmado')
+  await click('dialog [aria-label="Cerrar ficha"]')
+  await until(()=>evaluate("!document.querySelector('dialog[open]')"),'cerrar opinión de prueba')
+  await evaluate("[...document.querySelectorAll('.ba-course-tile')].find(el=>el.innerText.includes('55177')).querySelector('.ba-open-opinions').click()")
+  await until(()=>evaluate("document.querySelector('.ba-opinion-like')?.getAttribute('aria-pressed')==='true' && document.querySelector('.ba-opinion-like strong').textContent==='3' && !document.querySelector('.ba-opinion-like').disabled"),'Me gusta persistente al reabrir')
+  await click('.ba-opinion-like')
+  await until(()=>evaluate("document.querySelector('.ba-opinion-like').getAttribute('aria-pressed')==='false' && document.querySelector('.ba-opinion-like strong').textContent==='2' && !document.querySelector('.ba-opinion-like').disabled"),'quitar Me gusta')
+  await evaluate("window.fixtureLikesUnavailable=true")
+  await click('.ba-opinion-like')
+  await until(()=>evaluate("document.querySelector('.ba-opinion-like strong')?.textContent==='—' && document.querySelector('.ba-opinion-like').disabled"),'fallo sin recuento ficticio')
+  await evaluate("window.fixtureLikesUnavailable=false")
+  await click('[aria-label="Actualizar opiniones"]')
+  await until(()=>evaluate("document.querySelector('.ba-opinion-like strong')?.textContent==='2' && !document.querySelector('.ba-opinion-like').disabled"),'recuperar recuento')
+  await noOverflow()
+  console.log('OK opinion likes fixture mobile')
 } finally {
   ws?.close()
   browser?.kill('SIGTERM')
+  likesDev?.kill('SIGTERM')
   preview.kill('SIGTERM')
   await sleep(250)
   try{rmSync(profile,{recursive:true,force:true,maxRetries:4,retryDelay:120})}catch{}
