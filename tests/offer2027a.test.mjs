@@ -636,3 +636,64 @@ test('burbujas del mapa: solo recuentos positivos confirmados y destino correcto
  assert.deepEqual(bubbles(first),['comments','questions','readings'])
  assert.deepEqual(bubbles(second),['readings'])
 })
+
+import {createOpinionLikesClient,opinionBrowserToken,opinionLikeStorageKey} from '../src/lib/brujulaComments.js'
+const likeId='aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',likeId2='bbbbbbbb-bbbb-4ccc-8ddd-eeeeeeeeeeee',browserId='cccccccc-cccc-4ccc-8ddd-eeeeeeeeeeee'
+test('Me gusta: token aleatorio persistente, aislado de la identidad pública, sin fallback débil',()=>{
+ const data=new Map(),storage={getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value)}
+ assert.equal(opinionBrowserToken(storage,()=>browserId),browserId)
+ assert.equal(data.get(opinionLikeStorageKey),browserId)
+ assert.equal(opinionBrowserToken(storage,()=>{throw Error('no debe regenerar')}),browserId)
+ assert.equal(opinionBrowserToken({getItem(){throw Error('bloqueado')}}),null)
+ assert.equal(opinionBrowserToken({getItem:()=>null,setItem:()=>{}},()=>browserId),null)
+ assert.equal(opinionBrowserToken({getItem:()=>null,setItem:()=>{}},()=> 'invalid'),null)
+})
+test('Me gusta: consulta única, ceros confirmados, ausentes desconocidos, sin identificar otros votantes',async()=>{
+ const requests=[],signal=new AbortController().signal
+ const client=createOpinionLikesClient('https://example.invalid','public',async(url,opts)=>{
+  requests.push({url,opts})
+  return {ok:true,json:async()=>[{comment_id:likeId,like_count:0,liked:false}]}
+ })
+ assert.deepEqual(await client.read([likeId,likeId2,likeId],browserId,signal),{[likeId]:{count:0,liked:false}})
+ assert.equal(requests.length,1)
+ assert.ok(requests[0].url.endsWith('/rpc/brujula_opinion_like_stats_2027a'))
+ assert.deepEqual(JSON.parse(requests[0].opts.body),{p_comment_ids:[likeId,likeId2],p_browser:browserId})
+ assert.equal(requests[0].opts.signal,signal)
+ assert.deepEqual(await client.read([],null),{})
+ assert.equal(requests.length,1)
+ await client.read([likeId],null)
+ assert.equal(JSON.parse(requests[1].opts.body).p_browser,null)
+})
+test('Me gusta: confirmar estado absoluto (idempotente), quitar y conservar recuento del servidor',async()=>{
+ const payloads=[]
+ const client=createOpinionLikesClient('https://example.invalid','public',async(url,opts)=>{
+  assert.ok(url.endsWith('/rpc/brujula_set_opinion_like_2027a'))
+  const p=JSON.parse(opts.body);payloads.push(p)
+  return {ok:true,json:async()=>[{comment_id:p.p_comment_id,like_count:p.p_liked?7:6,liked:p.p_liked}]}
+ })
+ assert.deepEqual(await client.set(likeId,browserId,true),{count:7,liked:true})
+ assert.deepEqual(await client.set(likeId,browserId,true),{count:7,liked:true})
+ assert.deepEqual(await client.set(likeId,browserId,false),{count:6,liked:false})
+ assert.deepEqual(payloads,[true,true,false].map(p_liked=>({p_comment_id:likeId,p_browser:browserId,p_liked})))
+})
+test('Me gusta: entradas, respuestas falsas y fallos no producen confirmación',async()=>{
+ let calls=0,rows=[]
+ const client=createOpinionLikesClient('https://example.invalid','public',async()=>{
+  calls++;return {ok:true,json:async()=>rows}
+ })
+ await assert.rejects(client.read(Array(101).fill(likeId),browserId))
+ await assert.rejects(client.read(['not-a-uuid'],browserId))
+ await assert.rejects(client.set(likeId,null,true))
+ await assert.rejects(client.set(likeId,browserId,'true'))
+ assert.equal(calls,0)
+ for(const value of [{comment_id:likeId2,like_count:0,liked:false},{comment_id:likeId,like_count:-1,liked:false},{comment_id:likeId,like_count:0,liked:true},{comment_id:likeId,like_count:'9',liked:false}]){
+  rows=[value];await assert.rejects(client.read([likeId],browserId))
+ }
+ rows=[{comment_id:likeId,like_count:2,liked:false},{comment_id:likeId,like_count:2,liked:false}]
+ await assert.rejects(client.read([likeId],browserId))
+ rows=[];await assert.rejects(client.set(likeId,browserId,true))
+ rows=[{comment_id:likeId,like_count:2,liked:false}];await assert.rejects(client.set(likeId,browserId,true))
+ const offline=createOpinionLikesClient('https://example.invalid','public',async()=>({ok:false}))
+ await assert.rejects(offline.read([likeId],browserId))
+ await assert.rejects(offline.set(likeId,browserId,true))
+})

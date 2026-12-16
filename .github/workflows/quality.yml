@@ -52,6 +52,25 @@ jobs:
         if: steps.impact.outputs.scope == 'horarios'
         run: node --test tests/offer2027a.test.mjs
 
+      - name: Validate Horarios reaction SQL (isolated PostgreSQL)
+        if: steps.impact.outputs.scope != 'horarios'
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_bin="$(pg_config --bindir)"
+          pg_dir="$(mktemp -d)"
+          trap '"$pg_bin/pg_ctl" -D "$pg_dir/data" -m fast stop >/dev/null 2>&1 || true; rm -rf "$pg_dir"' EXIT
+          "$pg_bin/initdb" -D "$pg_dir/data" --auth=trust --no-locale --encoding=UTF8 >/dev/null
+          "$pg_bin/pg_ctl" -D "$pg_dir/data" -l "$pg_dir/server.log" -o "-c listen_addresses='' -k '$pg_dir' -p 55433" -w start
+          export PGHOST="$pg_dir" PGPORT=55433 PGDATABASE=postgres PGUSER="$(id -un)"
+          psql -v ON_ERROR_STOP=1 -c 'create role anon nologin; create role authenticated nologin;'
+          for migration in 01_comments_reviewed_setup 03_group_comments_by_nrc 04_questions_answers_by_nrc 05_questions_auto_publish 06_answers_opinions_auto_publish 08_opinion_likes; do
+            psql -v ON_ERROR_STOP=1 -f "supabase/brujula/$migration.sql"
+          done
+          psql -v ON_ERROR_STOP=1 -f supabase/brujula/09_opinion_likes_transactional_qa.sql
+          test "$(psql -At -v ON_ERROR_STOP=1 -c 'select count(*) from brujula_reactions_private.opinion_likes_2027a;')" = 0
+          test "$(psql -At -v ON_ERROR_STOP=1 -c 'select count(*) from public.brujula_group_comments_2027a;')" = 0
+
       - name: Validate 2D invariants
         if: steps.impact.outputs.scope != 'horarios'
         run: npm run test:2d

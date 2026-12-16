@@ -334,3 +334,11 @@
 .oa-bubble-legend{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .oa-legend .oa-bubble-legend span{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px}
 .oa-legend .oa-bubble-legend .oa-bubble-comments{color:#005d5d}.oa-legend .oa-bubble-legend .oa-bubble-questions{color:#00539a}.oa-legend .oa-bubble-legend .oa-bubble-readings{color:#684e00}
+/* Opinion reactions: separate from the recommendation itself. */
+.ba-opinion-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-top:8px}
+.ba-opinion-like{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;padding:6px 10px;border:1px solid #a8a8a8;border-radius:6px;background:#fff;color:#393939;white-space:nowrap;font-size:13px}
+.ba-opinion-like strong{font-variant-numeric:tabular-nums}
+.ba-opinion-like[aria-pressed=true]{border-color:#007d79;background:#defbe6;color:#005d5d}
+.ba-opinion-like[aria-pressed=true] .ba-icon{fill:currentColor}
+.ba-opinion-like:hover:not(:disabled){border-color:#007d79;color:#005d5d;background:#e5f6f5}
+.ba-opinion-like:disabled{opacity:.72;cursor:default}

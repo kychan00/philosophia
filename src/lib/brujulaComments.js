@@ -176,3 +176,59 @@ export async function readActivity(signal){
  if(!commentsEnabled)throw Error('Actividad no disponible.')
  return activityClient(signal)
 }
+
+/* Reactions are aggregate server state, never a local counter. A random
+   browser capability permits undo without creating accounts or exposing voters. */
+export const opinionLikeStorageKey='brujula-opinion-likes-browser-v1'
+const likeUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const browserUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+const validUuid=(value,pattern)=>typeof value==='string'&&pattern.test(value)
+export function opinionBrowserToken(storage,generate=()=>globalThis.crypto.randomUUID()){
+ try{
+  const target=storage??globalThis.localStorage
+  const existing=target.getItem(opinionLikeStorageKey)
+  if(validUuid(existing,browserUuid))return existing.toLowerCase()
+  const token=generate()
+  if(!validUuid(token,browserUuid))return null
+  target.setItem(opinionLikeStorageKey,token.toLowerCase())
+  const saved=target.getItem(opinionLikeStorageKey)
+  return validUuid(saved,browserUuid)?saved.toLowerCase():null
+ }catch{return null}
+}
+
+export function createOpinionLikesClient(base,key,request=fetch){
+ async function rpc(method,body,ids,signal){
+  const response=await request(base+'/rest/v1/rpc/'+method,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(body),signal,cache:'no-store'})
+  if(!response.ok)throw Error('No se pudieron consultar o guardar los Me gusta. Intente actualizar.')
+  const rows=await response.json(),result={}
+  if(!Array.isArray(rows))throw Error('Respuesta de reacciones inválida.')
+  for(const row of rows){
+   if(!row||!ids.includes(row.comment_id)||Object.hasOwn(result,row.comment_id)||!Number.isSafeInteger(row.like_count)||row.like_count<0||typeof row.liked!=='boolean'||row.liked&&row.like_count===0)throw Error('Respuesta de reacciones inválida.')
+   result[row.comment_id]={count:row.like_count,liked:row.liked}
+  }
+  return result
+ }
+ return {
+  async read(ids,browser,signal){
+   if(!Array.isArray(ids)||ids.length>100||ids.some(id=>!validUuid(id,likeUuid))||browser!==null&&!validUuid(browser,browserUuid))throw Error('Consulta de reacciones inválida.')
+   const unique=[...new Set(ids)]
+   if(!unique.length)return {}
+   return rpc('brujula_opinion_like_stats_2027a',{p_comment_ids:unique,p_browser:browser},unique,signal)
+  },
+  async set(id,browser,liked){
+   if(!validUuid(id,likeUuid)||!validUuid(browser,browserUuid)||typeof liked!=='boolean')throw Error('Reacción inválida.')
+   const result=await rpc('brujula_set_opinion_like_2027a',{p_comment_id:id,p_browser:browser,p_liked:liked},[id])
+   if(!Object.hasOwn(result,id)||result[id].liked!==liked)throw Error('No se pudo confirmar el Me gusta. Actualice las opiniones.')
+   return result[id]
+  }
+ }
+}
+const opinionLikesClient=createOpinionLikesClient(url,key)
+export async function readOpinionLikes(ids,browser,signal){
+ if(!commentsEnabled)throw Error('Reacciones no disponibles.')
+ return opinionLikesClient.read(ids,browser,signal)
+}
+export async function setOpinionLike(id,browser,liked){
+ if(!commentsEnabled)throw Error('Reacciones no disponibles.')
+ return opinionLikesClient.set(id,browser,liked)
+}
