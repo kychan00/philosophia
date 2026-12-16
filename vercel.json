@@ -4,9 +4,7 @@
   "buildCommand": "npm run build -- --base=/",
   "outputDirectory": "dist",
   "git": {
-    "deploymentEnabled": {
-      "main": false
-    }
+    "deploymentEnabled": false
   },
   "headers": [
     {

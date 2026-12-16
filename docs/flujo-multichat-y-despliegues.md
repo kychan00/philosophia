@@ -72,6 +72,13 @@ Poder trabajar desde varias conversaciones en paralelo —biblioteca, clases, ta
 - Se recupera la mitigación ya probada del PR #119 sobre main actual, sin revertir el selector de impacto ni la verificación por hash. Antes de deploy-pages, `scripts/wait-for-pages-artifact.mjs` exige dos lecturas consecutivas del artefacto único vigente con el ID exacto devuelto por upload. Máximo 16 intentos, pausas de 5 s, consultas acotadas y timeout de 5 min. Si no hay confirmación, aborta sin publicar.
 - Cuatro pruebas del control se ejecutan en quality.yml, tanto full como Horarios. No se omiten verificaciones públicas. El run fallido no se relanza con el workflow defectuoso; el merge del fix inicia un nuevo despliegue. Cierre requiere comprobar guard, Pages, SHA y rutas públicas.
 
+## Control de despliegues automáticos de Vercel · 15 diciembre 2026
+
+- GitHub Pages es el canal de producción de PHILOSOPHIA; `quality.yml` y `deploy.yml` conservan todas sus validaciones, concurrencia y verificación del SHA. Vercel se reserva para previsualizaciones manuales justificadas, no para cada commit o PR.
+- `vercel.json`: `git.deploymentEnabled: false` deshabilita el disparo automático por Git en todas las ramas; una lista que solo excluye `main` deja habilitadas las restantes por defecto. Las ramas existentes con la configuración anterior deben integrar esta regla antes de volver a publicar cambios. No se altera el build ni los encabezados de Vercel.
+- Evidencia: los PR #138–#149 recibieron previsualizaciones Ready en `philosophia-preview-fi265`; aviso del equipo de Vercel por 75% de su cuota Hobby de Deployment Storage (10 GB). No se puede atribuir todo el consumo a PHILOSOPHIA sin el desglose de Vercel.
+- No eliminar el proyecto ni su despliegue de producción/alias vigente, ni tocar los despliegues de otros proyectos. Para liberar almacenamiento, inventariar primero las previsualizaciones obsoletas de ramas fusionadas/cerradas, conservar las necesarias para revisión y recuperación y verificar posteriormente su eliminación y el consumo. La auditoría de Vercel requiere autorización del equipo; no afirmar limpieza sin evidencia.
+
 ## Barrera obligatoria antes del merge a producción
 
 - [ ] Cambios delimitados, sin archivos ajenos ni conflictos con otro chat.
