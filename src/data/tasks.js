@@ -817,6 +817,40 @@ export const tasks = [
 
 
   {
+    id: 'etica-2026-09-30-casos-contingentes-virtud-bien',
+    subject: 'Ética · Escuelas clásicas',
+    subjectCode: 'FI194',
+    assignedDate: '2026-09-30',
+    dueDate: null,
+    title: 'Casos contingentes de la actuación en función de la virtud y el bien',
+    type: 'Ejercicio de juicio ético',
+    weight: '100 pts',
+    priority: 'Alta',
+    description: 'Presentar ejemplos de actuación conforme a la virtud y el bien en circunstancias contingentes. Se preparan cinco pares de situaciones desde una interpretación socrática, sin atribuir fecha límite ni cantidad obligatoria a la consigna.',
+    readingScope: 'Virtud · bien · contingencia · examen racional · justicia',
+    sourceClass: 'Consigna del 30 de septiembre · aula virtual',
+    sourceRoute: '/tareas/etica/casos-contingentes-virtud-bien',
+    studyRoute: '/tareas/etica/casos-contingentes-virtud-bien',
+  },
+
+  {
+    id: 'etica-2026-09-30-ironia-socratica',
+    subject: 'Ética · Escuelas clásicas',
+    subjectCode: 'FI194',
+    assignedDate: '2026-09-30',
+    dueDate: null,
+    title: 'Ejemplos de ironía socrática',
+    type: 'Ejercicio de diálogo filosófico',
+    weight: '100 pts',
+    priority: 'Alta',
+    description: 'Elaborar ejemplos de ironía socrática. La consigna no establece cantidad ni fecha de entrega visible; se ofrecen cinco diálogos originales.',
+    readingScope: 'Ironía socrática · aparente ignorancia · interrogación · refutación',
+    sourceClass: 'Consigna del 30 de septiembre · aula virtual',
+    sourceRoute: '/tareas/etica/ironia-socratica',
+    studyRoute: '/tareas/etica/ironia-socratica',
+  },
+
+  {
     id: 'etica-2026-10-08-reduccion-absurdo',
     subject: 'Ética · Escuelas clásicas',
     subjectCode: 'FI194',
